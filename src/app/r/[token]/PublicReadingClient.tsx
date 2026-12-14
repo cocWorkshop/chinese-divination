@@ -15,10 +15,12 @@ import { T } from '@/lib/i18n'
 
 const typeLabels: Record<string, { zh: string; en: string }> = {
   bazi: { zh: '八字命理', en: 'BaZi Analysis' },
-  iching: { zh: '易經占卜', en: 'I Ching Divination' },
   ziwei: { zh: '紫微斗數', en: 'Zi Wei Dou Shu' },
+  liuyao: { zh: '六爻占卜', en: 'Liu Yao Divination' },
+  iching: { zh: '易經占卜', en: 'I Ching Divination' },
+  meihua: { zh: '梅花易數', en: 'Mei Hua Numerology' },
   qimen: { zh: '奇門遁甲', en: 'Qi Men Dun Jia' },
-  fengshui: { zh: '風水分析', en: 'Feng Shui Analysis' },
+  fengshui: { zh: '風水佈局', en: 'Feng Shui Analysis' },
   other: { zh: '梅花易數 / 六壬', en: 'Meihua / Liuren' },
 }
 
@@ -39,11 +41,12 @@ interface ReadingData {
   language: string
   createdAt: string
   question: string | null
-  inputData: Record<string, unknown>
+  inputData?: Record<string, unknown>
   subjectName: string | null
   birthInfo: { birthDate?: string; birthTime?: string; gender?: string; calendarType?: string } | null
   targetType: string
   chatMessages?: { role: 'user' | 'assistant'; content: string }[]
+  referralCode?: string | null
 }
 
 export default function PublicReadingClient({ token: initialToken }: { token?: string }) {
@@ -52,11 +55,16 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
   const [data, setData] = useState<ReadingData | null>(null)
   const [loading, setLoading] = useState(true)
   const [notFound, setNotFound] = useState(false)
-  const [shareBonus, setShareBonus] = useState<{divination: number, chat: number, shareBonus?: number, registerBonus?: number} | null>(null)
+  const [shareBonus, setShareBonus] = useState<{
+    divination: number
+    chat: number
+    shareBonus?: number
+    registerBonus?: number
+  } | null>(null)
   const { theme, toggleTheme } = useTheme()
   const { lang: visitorLang } = useLang()
 
-  // Hide navbar, chat widget, and remove top padding for public page
+  // Hide navbar, chat widget, and remove top padding for standalone public page
   useEffect(() => {
     const nav = document.querySelector('nav')
     const chat = document.querySelector('.fixed.bottom-6')
@@ -82,21 +90,35 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
     }
 
     fetch(`/api/public/reading/${token}`)
-      .then(r => {
-        if (!r.ok) { setNotFound(true); setLoading(false); return null }
+      .then((r) => {
+        if (!r.ok) {
+          setNotFound(true)
+          setLoading(false)
+          return null
+        }
         return r.json()
       })
-      .then(d => {
-        if (d) { setData(d); setLoading(false) }
+      .then((d) => {
+        if (d) {
+          setData(d)
+          setLoading(false)
+        }
       })
-      .catch((err) => { catchAndReport('/api/claim')(err); setNotFound(true); setLoading(false) })
-    fetch('/api/share/bonus').then(r => r.json()).then(setShareBonus).catch(catchAndReport('/api/share/bonus'))
+      .catch((err) => {
+        catchAndReport('/api/public/reading')(err)
+        setNotFound(true)
+        setLoading(false)
+      })
+    fetch('/api/share/bonus')
+      .then((r) => r.json())
+      .then(setShareBonus)
+      .catch(catchAndReport('/api/share/bonus'))
   }, [token])
 
   if (loading) {
     return (
       <div className="flex-1 flex items-center justify-center">
-        <MysticalLoader lang="zh-TW" variant="page" />
+        <MysticalLoader lang={visitorLang} variant="page" />
       </div>
     )
   }
@@ -109,58 +131,59 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
           <div className="flex items-center justify-between py-2 px-1 mb-6">
             <Link href="/" className="flex items-center gap-2 text-gold hover:opacity-80 transition-opacity">
               <YinYangIcon size={22} />
-              <span className="font-serif font-bold text-base tracking-wider">玄機 · Xuanji</span>
+              <span className="font-serif font-medium text-base tracking-wider">玄機 · Xuanji</span>
             </Link>
             <button
               onClick={toggleTheme}
-              className="p-1.5 px-2.5 rounded-lg border border-gold/30 bg-gold/10 text-gold hover:bg-gold/20 transition-colors flex items-center gap-1.5 text-xs font-medium"
+              className="p-1.5 px-2.5 rounded-lg border border-gold/25 bg-gold/5 text-gold hover:bg-gold/15 transition-colors flex items-center gap-1.5 text-xs font-serif cursor-pointer"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               <SunMoonIcon size={14} isDark={theme === 'dark'} />
-              <span>{theme === 'dark' ? T(visitorLang, '明亮', 'Light') : T(visitorLang, '幽暗', 'Dark')}</span>
+              <span>{theme === 'dark' ? T(visitorLang, '素箋', 'Light') : T(visitorLang, '玄墨', 'Dark')}</span>
             </button>
           </div>
 
           {/* Unavailable / Not Found Sanctuary Card */}
           <div className="flex-1 flex items-center justify-center py-6">
             <div className="oriental-sanctuary-card rounded-2xl p-6 sm:p-10 text-center max-w-lg w-full border border-gold/25 space-y-5">
-              {/* Double-ring Seal Emblem */}
-              <div className="mx-auto w-16 h-16 rounded-full border border-gold/30 bg-gold/10 flex items-center justify-center shadow-sm">
-                <div className="w-12 h-12 rounded-full border border-gold/40 bg-gold/10 flex items-center justify-center text-gold">
-                  <DivinationIcon type="other" size={24} />
-                </div>
+              <div className="mx-auto w-14 h-14 rounded-full border border-gold/30 bg-gold/10 flex items-center justify-center text-gold">
+                <DivinationIcon type="other" size={24} />
               </div>
 
               <div className="space-y-2">
-                <div className="text-[10px] uppercase tracking-[0.2em] text-gold/75 font-serif">
+                <div className="text-[10.5px] uppercase tracking-[0.2em] text-gold/75 font-serif">
                   {T(visitorLang, '連結無效 · 內容不存在', 'Link Unavailable')}
                 </div>
-                <h1 className="text-xl sm:text-2xl font-serif text-gold font-semibold">
+                <h1 className="text-xl sm:text-2xl font-serif text-gold font-medium">
                   {T(visitorLang, '找不到此推演分享', 'Shared Reading Not Found')}
                 </h1>
                 <p className="text-[var(--text-secondary)] text-sm leading-relaxed">
                   {T(
                     visitorLang,
                     '此分享連結無效或原推演記錄已被移除，目前無法查閱內容。',
-                    'This shared reading link is invalid or the original reading has been removed.'
+                    'This shared reading link is invalid or the original reading has been removed.',
                   )}
                 </p>
               </div>
 
               <div className="pt-4 border-t border-gold/15 space-y-3">
                 <p className="text-xs text-[var(--text-muted)] font-serif">
-                  {T(visitorLang, '想親自推演自己的八字命盤、紫微或易經卦象嗎？', 'Want to cast your own BaZi, Zi Wei, or I Ching reading?')}
+                  {T(
+                    visitorLang,
+                    '想親自推演自己的八字命盤、紫微或易經卦象嗎？',
+                    'Want to cast your own BaZi, Zi Wei, or I Ching reading?',
+                  )}
                 </p>
                 <div className="flex flex-wrap items-center justify-center gap-3">
                   <Link
                     href="/divination"
-                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif font-semibold bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] border border-[#c89b3c]/50 dark:border-[#f3d794]/50 shadow-sm hover:brightness-105 transition-all"
+                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif font-medium bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity"
                   >
                     {T(visitorLang, '前往玄機免費測算 →', 'Try Xuanji Free →')}
                   </Link>
                   <Link
                     href="/"
-                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif border border-gold/30 bg-gold/10 hover:bg-gold/20 text-gold transition-colors"
+                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif border border-gold/25 text-[var(--text-primary)] hover:border-gold hover:text-gold hover:bg-gold/5 transition-colors"
                   >
                     {T(visitorLang, '返回首頁', 'Home')}
                   </Link>
@@ -175,109 +198,129 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
 
   const lang = data.language === 'en' ? 'en' : 'zh-TW'
   const typeLabel = typeLabels[data.type]
-
-  // ResultRenderer expects the raw string and parses internally
   const resultString = data.result
+
+  // Closed-loop referral linkage: attach reading owner's active ShareLink code
+  const registerHref = data.referralCode ? `/register?ref=${data.referralCode}` : '/register'
+  const regBonus = shareBonus?.registerBonus ?? 6
+  const refBonus = data.referralCode ? (shareBonus?.shareBonus ?? 3) : 0
+  const totalBonus = regBonus + refBonus
 
   return (
     <div className="flex-1 py-6 sm:py-8 px-3 sm:px-4">
       <div className="max-w-3xl mx-auto">
-        {/* Top Control Bar (Issue #146 Theme Switching) */}
-        <div className="flex items-center justify-between py-2 px-1 mb-4">
+        {/* Top Control Bar */}
+        <div className="flex items-center justify-between py-2 px-1 mb-5 border-b border-gold/15 pb-3">
           <Link href="/" className="flex items-center gap-2 text-gold hover:opacity-80 transition-opacity">
             <YinYangIcon size={22} />
-            <span className="font-serif font-bold text-base tracking-wider">玄機 · Xuanji</span>
+            <span className="font-serif font-medium text-base tracking-wider">玄機 · Xuanji</span>
           </Link>
           <div className="flex items-center gap-2">
             <button
               onClick={toggleTheme}
-              className="p-1.5 px-2.5 rounded-lg border border-gold/30 bg-gold/10 text-gold hover:bg-gold/20 transition-colors flex items-center gap-1.5 text-xs font-medium"
+              className="p-1.5 px-2.5 rounded-lg border border-gold/25 bg-gold/5 text-gold hover:bg-gold/15 transition-colors flex items-center gap-1.5 text-xs font-serif cursor-pointer"
               title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
             >
               <SunMoonIcon size={14} isDark={theme === 'dark'} />
-              <span>{theme === 'dark' ? (T(lang, '明亮', 'Light')) : (T(lang, '幽暗', 'Dark'))}</span>
+              <span>{theme === 'dark' ? T(lang, '素箋', 'Light') : T(lang, '玄墨', 'Dark')}</span>
             </button>
             <Link
-              href="/divination"
-              className="px-3 py-1.5 text-xs rounded-lg bg-gold text-navy-950 font-medium hover:bg-gold-light transition-colors"
+              href={registerHref}
+              className="px-3.5 py-1.5 text-xs rounded-lg font-serif font-medium bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity"
             >
               {T(lang, '免費體驗', 'Try Free')}
             </Link>
           </div>
         </div>
 
-        {/* Header */}
-        <div className="oriental-sanctuary-card rounded-2xl p-4 sm:p-6 mb-4 sm:mb-6 text-center relative overflow-hidden">
-          <div className="mb-2"><DivinationIcon type={data.type} size={36} /></div>
-          <h1 className="text-2xl font-serif text-gold mb-1">
-            {typeLabel ? T(lang, typeLabel.zh, typeLabel.en) : data.type}
-          </h1>
-          {data.question && (
-            <p className="text-[var(--text-secondary)] text-sm mt-2">{data.question}</p>
-          )}
-          <div className="flex flex-wrap justify-center gap-4 mt-3 text-xs text-[var(--text-muted)] font-serif">
-            <span>{T(lang, '推演時間：', 'Date: ')}{new Date(data.createdAt).toLocaleDateString(T(lang, 'zh-TW', 'en-US'))}</span>
-            {data.subjectName && <span>{T(lang, '命主：', 'Querent: ')}{data.subjectName}</span>}
+        {/* Frameless Modern Sanctuary Header */}
+        <header className="mb-6 space-y-2 pb-5 border-b border-gold/15">
+          <div className="flex items-center gap-2 text-xs text-gold font-serif">
+            <DivinationIcon type={data.type} size={18} />
+            <span>{typeLabel ? T(lang, typeLabel.zh, typeLabel.en) : data.type}</span>
+            <span className="text-[var(--text-muted)]">·</span>
+            <span className="text-[var(--text-muted)]">
+              {new Date(data.createdAt).toLocaleDateString(T(lang, 'zh-TW', 'en-US'))}
+            </span>
           </div>
+
+          <h1 className="text-2xl sm:text-3xl font-serif font-medium text-[var(--text-primary)] tracking-wide leading-snug">
+            {data.question || (typeLabel ? T(lang, typeLabel.zh, typeLabel.en) : data.type)}
+          </h1>
+
           {data.birthInfo && (data.type === 'bazi' || data.type === 'ziwei' || data.type === 'qimen' || data.type === 'other') && (
-            <div className="flex flex-wrap justify-center gap-4 mt-2 text-xs text-[var(--text-secondary)] border-t border-gold/10 pt-2">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[var(--text-muted)] font-serif pt-0.5">
               {data.birthInfo.birthDate && (
-                <span>{T(lang, '生辰：', 'Birth: ')}{data.birthInfo.birthDate}{data.birthInfo.calendarType === 'lunar' ? ' (農曆)' : ''}</span>
+                <span>
+                  {data.birthInfo.birthDate}
+                  {data.birthInfo.calendarType === 'lunar' ? T(lang, '（農曆）', ' (Lunar)') : ''}
+                </span>
               )}
               {data.birthInfo.birthTime && (
-                <span>{T(lang, '時辰：', 'Hour: ')}{timeLabels[data.birthInfo.birthTime] || data.birthInfo.birthTime}</span>
+                <span>{timeLabels[data.birthInfo.birthTime] || data.birthInfo.birthTime}</span>
               )}
               {data.birthInfo.gender && (
-                <span>{T(lang, '乾坤：', 'Gender: ')}{T(lang, genderLabels[data.birthInfo.gender]?.zh, genderLabels[data.birthInfo.gender]?.en)}</span>
+                <span>{T(lang, genderLabels[data.birthInfo.gender]?.zh, genderLabels[data.birthInfo.gender]?.en)}</span>
               )}
             </div>
           )}
-        </div>
+        </header>
 
-        {/* Result */}
-        <div className="oriental-sanctuary-card relative rounded-2xl p-4 sm:p-8 mb-6">
+        {/* Reading Result */}
+        <div className="relative mb-8">
           <FullPageFlameEffect lang={lang} />
           <ResultRenderer type={data.type} result={resultString} isShared chatMessages={data.chatMessages} />
         </div>
 
-        {/* CTA */}
-        <div className="oriental-sanctuary-card rounded-2xl p-4 sm:p-6 text-center">
-          <p className="text-[var(--text-secondary)] text-sm mb-2">
-            {T(
-              lang,
-              '想知道自己的命運？來玄機免費體驗！',
-              'Want your own divination? Try Xuanji for free!'
-            )}
-          </p>
-          {shareBonus && (
-            <p className="text-xs mb-4" style={{ color: 'var(--gold)' }}>
-              {T(
-                lang,
-                `新用戶註冊即獲得 ${shareBonus.registerBonus || 6} 點機緣！`,
-                `Register now and get ${shareBonus.registerBonus || 6} Karma for free!`
-              )}
-            </p>
-          )}
-          <div className="flex justify-center gap-3">
-            <Link
-              href="/register"
-              className="px-6 py-2.5 bg-gold text-navy-950 rounded-xl font-semibold hover:bg-gold-light transition-colors"
-            >
-              {T(lang, '免費註冊', 'Register Free')}
-            </Link>
-            <Link
-              href="/divination"
-              className="px-6 py-2.5 border border-gold/30 text-gold rounded-xl hover:bg-gold/10 transition-colors"
-            >
-              {T(lang, '立即體驗', 'Try Now')}
-            </Link>
+        {/* Closed-Loop Referral Conversion Sanctuary Card */}
+        <div className="oriental-sanctuary-card divide-y divide-gold/15 text-center">
+          <div className="p-6 sm:p-7 space-y-3">
+            <div className="text-[11px] text-gold font-serif tracking-[0.16em]">
+              {data.referralCode
+                ? T(lang, '玄 機 · 友 人 推 薦', 'X U A N J I  ·  F R I E N D  R E F E R R A L')
+                : T(lang, '玄 機 · 東 方 命 理', 'X U A N J I  ·  O R A C L E')}
+            </div>
+
+            <h2 className="text-lg sm:text-xl font-serif font-medium text-[var(--text-primary)]">
+              {T(lang, '想親自推演您的命盤與流年嗎？', 'Want to cast your own personal chart?')}
+            </h2>
+
+            <div className="inline-flex items-baseline gap-2 px-4 py-2 rounded-xl bg-gold/10 border border-gold/25">
+              <span className="text-2xl font-serif font-semibold text-gold">+{totalBonus}</span>
+              <span className="text-xs text-[var(--text-secondary)] font-serif">
+                {data.referralCode
+                  ? T(
+                      lang,
+                      `點永久機緣（註冊禮 ${regBonus} ＋ 好友加贈 ${refBonus}）`,
+                      `Permanent Karma (${regBonus} welcome + ${refBonus} referral)`,
+                    )
+                  : T(lang, '點新友免費註冊機緣', 'Free Welcome Karma upon signup')}
+              </span>
+            </div>
+
+            <div className="flex flex-wrap justify-center gap-3 pt-2">
+              <Link
+                href={registerHref}
+                className="px-6 py-2.5 rounded-xl text-sm font-serif font-medium bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity"
+              >
+                {data.referralCode
+                  ? T(lang, `免費註冊領 ${totalBonus} 點機緣`, `Register for +${totalBonus} Karma`)
+                  : T(lang, '免費註冊', 'Register Free')}
+              </Link>
+              <Link
+                href="/divination"
+                className="px-5 py-2.5 rounded-xl text-sm font-serif border border-gold/25 text-[var(--text-primary)] hover:border-gold hover:text-gold hover:bg-gold/5 transition-colors"
+              >
+                {T(lang, '先看看占卜項目', 'Explore Readings')}
+              </Link>
+            </div>
           </div>
         </div>
 
         {/* Footer branding */}
-        <div className="text-center mt-6 text-[var(--text-muted)] text-xs">
-          <Link href="/" className="hover:text-gold/50 transition-colors">
-            玄機 · Xuanji — 古法智慧，現代傳承
+        <div className="text-center mt-6 text-[var(--text-muted)] text-xs font-serif">
+          <Link href="/" className="hover:text-gold transition-colors">
+            {T(lang, '玄機 · Xuanji — 古法智慧，現代傳承', 'Xuanji — Ancient Wisdom, Modern Heritage')}
           </Link>
         </div>
       </div>

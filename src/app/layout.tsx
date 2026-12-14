@@ -13,7 +13,6 @@ import ThemeProvider from '@/components/ThemeProvider'
 import MotionProvider from '@/components/MotionProvider'
 import ConsentPopup from '@/components/ConsentPopup'
 import CookieBanner from '@/components/CookieBanner'
-import Footer from '@/components/Footer'
 import NotificationPopup from '@/components/NotificationPopup'
 import NativeInitializer from '@/components/NativeInitializer'
 import InstallPrompt from '@/components/InstallPrompt'
@@ -180,7 +179,6 @@ export default function RootLayout({
             <InstallPrompt />
             <ConsentPopup />
             <CookieBanner />
-            <Footer />
             <MasterChatWidget />
             <ScrollToTop />
             <Toaster

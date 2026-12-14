@@ -70,8 +70,8 @@ interface Props {
   onSave: (data: FamilyMemberData) => Promise<void>
 }
 
-const inputCls = "w-full px-3 py-2 rounded-lg text-sm transition-colors focus:outline-none focus:ring-1"
-const inputStyle = { backgroundColor: 'var(--bg-input, #0d1526)', border: '1px solid var(--border-gold, rgba(212,175,55,0.2))', color: 'var(--text-primary)' }
+const inputCls =
+  'w-full px-3 py-2 rounded-xl text-sm bg-background/70 dark:bg-background/50 border border-gold/20 text-foreground transition-colors focus:outline-none focus:border-gold'
 
 export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
   const { lang } = useLang()
@@ -120,8 +120,8 @@ export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
             animate={{ x: 0 }}
             exit={{ x: '100%' }}
             transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-            className="fixed right-0 top-0 bottom-0 z-50 w-full sm:w-[400px] overflow-y-auto"
-            style={{ background: 'var(--bg-surface, #0d1526)', borderLeft: '1px solid var(--border-gold)' }}
+            className="fixed right-0 top-0 bottom-0 z-50 w-full sm:w-[400px] overflow-y-auto border-l border-gold/20"
+            style={{ background: 'var(--bg-surface)' }}
           >
             {/* Header */}
             <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 backdrop-blur-md" style={{ background: 'var(--nav-bg)', borderBottom: '1px solid var(--border-color)' }}>
@@ -136,8 +136,8 @@ export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
             <div className="p-5 space-y-4">
               {/* Relation — required */}
               <div>
-                <label className="text-sm mb-1 block" style={{ color: 'var(--text-secondary)' }}>{T(lang, '關係 *', 'Relation *')}</label>
-                <select value={form.relation} onChange={e => update({ relation: e.target.value })} className={inputCls} style={inputStyle}>
+                <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '關係 *', 'Relation *')}</label>
+                <select value={form.relation} onChange={e => update({ relation: e.target.value })} className={inputCls}>
                   <option value="">{T(lang, '請選擇', 'Select')}</option>
                   {relationPresets.map(r => (
                     <option key={r.value} value={r.value}>{T(lang, r.zh, r.en)}</option>
@@ -147,58 +147,90 @@ export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
 
               {form.relation === 'other' && (
                 <div>
-                  <label className="text-sm mb-1 block" style={{ color: 'var(--text-secondary)' }}>{T(lang, '具體關係 *', 'Specific Relation *')}</label>
-                  <input value={form.relationDetail || ''} onChange={e => update({ relationDetail: e.target.value })} placeholder={T(lang, '如：岳父、同事', 'e.g. father-in-law')} className={inputCls} style={inputStyle} />
+                  <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '具體關係 *', 'Specific Relation *')}</label>
+                  <input value={form.relationDetail || ''} onChange={e => update({ relationDetail: e.target.value })} placeholder={T(lang, '如：岳父、同事', 'e.g. father-in-law')} className={inputCls} />
                 </div>
               )}
 
               {/* Name */}
               <div>
-                <label className="text-sm mb-1 block" style={{ color: 'var(--text-secondary)' }}>{T(lang, '姓名', 'Name')}</label>
-                <input value={form.name || ''} onChange={e => update({ name: e.target.value || null })} placeholder={T(lang, '選填', 'Optional')} className={inputCls} style={inputStyle} />
+                <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '姓名', 'Name')}</label>
+                <input value={form.name || ''} onChange={e => update({ name: e.target.value || null })} placeholder={T(lang, '選填', 'Optional')} className={inputCls} />
               </div>
 
               {/* Birth Info — optional section */}
-              <div className="pt-2">
-                <p className="text-xs font-medium uppercase tracking-wider mb-3" style={{ color: 'var(--text-muted)' }}>
-                  {T(lang, '📅 生辰信息（可選）', '📅 Birth Info (optional)')}
+              <div className="pt-2 border-t border-gold/15">
+                <p className="text-xs font-serif tracking-widest uppercase mb-3 text-gold">
+                  {T(lang, '生辰資料（選填）', 'Birth Info (optional)')}
                 </p>
 
                 <div className="space-y-3">
                   {/* Calendar + Date */}
                   <div className="grid grid-cols-2 gap-3">
                     <div>
-                      <label className="text-xs mb-1 block" style={{ color: 'var(--text-muted)' }}>{T(lang, '曆法', 'Calendar')}</label>
-                      <div className="flex rounded-full border overflow-hidden text-xs" style={{ borderColor: 'var(--border-gold)' }}>
-                        <button type="button" onClick={() => update({ calendarType: 'solar' })} className={`flex-1 py-1.5 transition-colors ${form.calendarType === 'solar' ? 'bg-gold text-navy-950' : ''}`} style={form.calendarType !== 'solar' ? { color: 'var(--text-muted)' } : {}}>
+                      <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '曆法', 'Calendar')}</label>
+                      <div className="grid grid-cols-2 p-0.5 rounded-xl border border-gold/20 bg-background/60 dark:bg-background/40 text-xs gap-0.5">
+                        <button
+                          type="button"
+                          onClick={() => update({ calendarType: 'solar' })}
+                          className={`py-1.5 rounded-lg font-serif transition-colors cursor-pointer ${
+                            form.calendarType === 'solar'
+                              ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] font-medium'
+                              : 'text-foreground/65 hover:text-foreground'
+                          }`}
+                        >
                           {T(lang, '公曆', 'Solar')}
                         </button>
-                        <button type="button" onClick={() => update({ calendarType: 'lunar' })} className={`flex-1 py-1.5 transition-colors ${form.calendarType === 'lunar' || !form.calendarType ? 'bg-gold text-navy-950' : ''}`} style={form.calendarType !== 'lunar' && form.calendarType ? { color: 'var(--text-muted)' } : {}}>
+                        <button
+                          type="button"
+                          onClick={() => update({ calendarType: 'lunar' })}
+                          className={`py-1.5 rounded-lg font-serif transition-colors cursor-pointer ${
+                            form.calendarType === 'lunar' || !form.calendarType
+                              ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] font-medium'
+                              : 'text-foreground/65 hover:text-foreground'
+                          }`}
+                        >
                           {T(lang, '農曆', 'Lunar')}
                         </button>
                       </div>
                     </div>
                     <div>
-                      <label className="text-xs mb-1 block" style={{ color: 'var(--text-muted)' }}>{T(lang, '出生日期', 'Birth Date')}</label>
-                      <input type="date" value={form.birthDate || ''} onChange={e => update({ birthDate: e.target.value || null })} className={inputCls + ' text-xs'} style={inputStyle} />
+                      <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '出生日期', 'Birth Date')}</label>
+                      <input type="date" value={form.birthDate || ''} onChange={e => update({ birthDate: e.target.value || null })} className={`${inputCls} text-xs`} />
                     </div>
                   </div>
 
                   {/* Time mode + Time */}
                   <div>
-                    <label className="text-xs mb-1 block" style={{ color: 'var(--text-muted)' }}>{T(lang, '出生時間', 'Birth Time')}</label>
-                    <div className="flex rounded-full border overflow-hidden text-xs mb-2" style={{ borderColor: 'var(--border-gold)' }}>
-                      <button type="button" onClick={() => update({ timeMode: 'fuzzy' })} className={`flex-1 py-1.5 transition-colors ${form.timeMode !== 'precise' ? 'bg-gold text-navy-950' : ''}`} style={form.timeMode === 'precise' ? { color: 'var(--text-muted)' } : {}}>
+                    <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '出生時間', 'Birth Time')}</label>
+                    <div className="grid grid-cols-2 p-0.5 rounded-xl border border-gold/20 bg-background/60 dark:bg-background/40 text-xs gap-0.5 mb-2">
+                      <button
+                        type="button"
+                        onClick={() => update({ timeMode: 'fuzzy' })}
+                        className={`py-1.5 rounded-lg font-serif transition-colors cursor-pointer ${
+                          form.timeMode !== 'precise'
+                            ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] font-medium'
+                            : 'text-foreground/65 hover:text-foreground'
+                        }`}
+                      >
                         {T(lang, '時辰', 'Shichen')}
                       </button>
-                      <button type="button" onClick={() => update({ timeMode: 'precise' })} className={`flex-1 py-1.5 transition-colors ${form.timeMode === 'precise' ? 'bg-gold text-navy-950' : ''}`} style={form.timeMode !== 'precise' ? { color: 'var(--text-muted)' } : {}}>
+                      <button
+                        type="button"
+                        onClick={() => update({ timeMode: 'precise' })}
+                        className={`py-1.5 rounded-lg font-serif transition-colors cursor-pointer ${
+                          form.timeMode === 'precise'
+                            ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] font-medium'
+                            : 'text-foreground/65 hover:text-foreground'
+                        }`}
+                      >
                         {T(lang, '精確', 'Exact')}
                       </button>
                     </div>
                     {form.timeMode === 'precise' ? (
-                      <input type="time" value={form.exactTime || ''} onChange={e => update({ exactTime: e.target.value || null })} className={inputCls + ' text-xs'} style={inputStyle} />
+                      <input type="time" value={form.exactTime || ''} onChange={e => update({ exactTime: e.target.value || null })} className={`${inputCls} text-xs`} />
                     ) : (
-                      <select value={form.birthTime || ''} onChange={e => update({ birthTime: e.target.value || null })} className={inputCls + ' text-xs'} style={inputStyle}>
+                      <select value={form.birthTime || ''} onChange={e => update({ birthTime: e.target.value || null })} className={`${inputCls} text-xs`}>
                         <option value="">{T(lang, '請選擇', 'Select')}</option>
                         {shichen.map(s => <option key={s.value} value={s.value}>{T(lang, s.zh, s.en)}</option>)}
                       </select>
@@ -207,8 +239,8 @@ export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
 
                   {/* Gender */}
                   <div>
-                    <label className="text-xs mb-1 block" style={{ color: 'var(--text-muted)' }}>{T(lang, '性別', 'Gender')}</label>
-                    <select value={form.gender || ''} onChange={e => update({ gender: e.target.value || null })} className={inputCls + ' text-xs'} style={inputStyle}>
+                    <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '性別', 'Gender')}</label>
+                    <select value={form.gender || ''} onChange={e => update({ gender: e.target.value || null })} className={`${inputCls} text-xs`}>
                       <option value="">{T(lang, '請選擇', 'Select')}</option>
                       <option value="male">{T(lang, '男', 'Male')}</option>
                       <option value="female">{T(lang, '女', 'Female')}</option>
@@ -219,21 +251,22 @@ export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
 
               {/* Advanced — collapsed */}
               <details open={showAdvanced} onToggle={e => setShowAdvanced((e.target as HTMLDetailsElement).open)}>
-                <summary className="text-xs cursor-pointer py-2 transition-colors" style={{ color: 'var(--text-muted)' }}>
-                  {T(lang, '▸ 更多（出生地、環境）', '▸ More (birthplace, environment)')}
+                <summary className="text-xs font-serif cursor-pointer py-2 text-foreground/60 hover:text-gold transition-colors">
+                  {T(lang, '更多選項（出生地、環境）', 'More (birthplace, environment)')}
                 </summary>
                 <div className="space-y-3 pt-2">
                   <div>
-                    <label className="text-xs mb-1 block" style={{ color: 'var(--text-muted)' }}>{T(lang, '出生地', 'Birthplace')}</label>
+                    <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '出生地', 'Birthplace')}</label>
                     <BirthplaceInput
                       value={form.birthPlace || ''}
                       onChange={(place: string) => update({ birthPlace: place })}
                       onLatLngChange={(lat, lng) => update({ birthLat: lat, birthLng: lng })}
+                      className={`${inputCls} text-xs`}
                     />
                   </div>
                   <div>
-                    <label className="text-xs mb-1 block" style={{ color: 'var(--text-muted)' }}>{T(lang, '出生環境', 'Birth Environment')}</label>
-                    <input value={form.birthEnvironment || ''} onChange={e => update({ birthEnvironment: e.target.value || null })} placeholder={T(lang, '農村、城市、山區...', 'Rural, urban, mountain...')} className={inputCls + ' text-xs'} style={inputStyle} />
+                    <label className="text-xs font-serif mb-1.5 block text-foreground/65">{T(lang, '出生環境', 'Birth Environment')}</label>
+                    <input value={form.birthEnvironment || ''} onChange={e => update({ birthEnvironment: e.target.value || null })} placeholder={T(lang, '農村、城市、山區...', 'Rural, urban, mountain...')} className={`${inputCls} text-xs`} />
                   </div>
                 </div>
               </details>
@@ -243,8 +276,7 @@ export default function FamilyDrawer({ open, member, onClose, onSave }: Props) {
                 type="button"
                 onClick={handleSubmit}
                 disabled={saving || !form.relation || (form.relation === 'other' && !form.relationDetail?.trim())}
-                className="w-full py-3 rounded-xl font-medium text-sm transition-all disabled:opacity-40"
-                style={{ background: 'var(--gold)', color: '#0a0f1e' }}
+                className="w-full py-2.5 rounded-xl font-serif font-medium text-sm bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity disabled:opacity-40 cursor-pointer"
               >
                 {saving ? '...' : isEdit ? T(lang, '儲存', 'Save') : T(lang, '新增', 'Add')}
               </button>

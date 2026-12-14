@@ -49,13 +49,21 @@ describe('Desktop Split-Screen Sanctuary Workspace (Design A)', () => {
     expect(content).toContain('<MasterEntryCard')
   })
 
-  it('Footer should shift synchronously with MainContent on desktop when expanded in workspace', () => {
+  it('Footer renders inside MainContent left pane so it remains visible during desktop split-screen across /divination, forms, and readings', () => {
     const footerPath = path.resolve(__dirname, '../../Footer.tsx')
-    const content = fs.readFileSync(footerPath, 'utf-8')
+    const mainContentPath = path.resolve(__dirname, '../../MainContent.tsx')
+    const layoutPath = path.resolve(__dirname, '../../../app/layout.tsx')
+    const footerSrc = fs.readFileSync(footerPath, 'utf-8')
+    const mainSrc = fs.readFileSync(mainContentPath, 'utf-8')
+    const layoutSrc = fs.readFileSync(layoutPath, 'utf-8')
 
-    // Shifts synchronously and hides on lg+ while workspace-docked so external footer never overlaps left scroll pane
-    expect(content).toContain("isExpandedDesktop ? 'lg:hidden lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px]' : ''")
-    expect(content).toContain('transition-all duration-300 ease-out')
+    // Footer mounts directly inside MainContent's flex column (and not duplicated in RootLayout)
+    expect(mainSrc).toContain('<Footer />')
+    expect(layoutSrc).not.toContain('<Footer />')
+    // Never hides Footer on lg+ split-screen, and displays it on /divination whenever Master is expanded
+    expect(footerSrc).not.toContain('lg:hidden')
+    expect(footerSrc).toContain("pathname === '/divination' && shape !== 'expanded'")
+    expect(footerSrc).toContain('transition-all duration-300 ease-out')
   })
 
   it('InContextMasterPrompt should dispatch immediate sends when user asks a suggested reading question', () => {
@@ -73,9 +81,14 @@ describe('Desktop Split-Screen Sanctuary Workspace (Design A)', () => {
     expect(content).toContain("document.documentElement.classList.add('workspace-docked')")
     expect(content).toContain("document.body.classList.add('workspace-docked')")
 
-    // Left pane independent scroll height & custom scrollbar
+    // Left pane independent scroll height & custom scrollbar without artificial lg:pb-12 overflow
     expect(content).toContain('lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:overflow-x-hidden lg:mt-16 lg:pt-0')
+    expect(content).not.toContain('lg:pb-12')
     expect(content).toContain('custom-scrollbar')
+
+    // /divination relaxes min-h when expanded so flex-1 fits sub-pixel height without phantom scrollbar
+    const divinationPath = path.resolve(__dirname, '../../../app/divination/page.tsx')
+    expect(fs.readFileSync(divinationPath, 'utf-8')).toContain("isExpanded ? 'lg:min-h-0' : 'overflow-y-auto'")
 
     // Global CSS rule for workspace-docked root lock
     const cssPath = path.resolve(__dirname, '../../../app/globals.css')

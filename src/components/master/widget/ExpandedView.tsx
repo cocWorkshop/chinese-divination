@@ -156,10 +156,14 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
 
   const [input, setInput] = useState('')
   const [showMemoryPanel, setShowMemoryPanel] = useState(false)
+  const [showDeleteMemoryConfirm, setShowDeleteMemoryConfirm] = useState(false)
+  const [deleteMemoryLoading, setDeleteMemoryLoading] = useState(false)
   const [isSelectMode, setIsSelectMode] = useState(false)
   const [selectedIndices, setSelectedIndices] = useState<Set<number>>(new Set())
   const scrollRef = useRef<HTMLDivElement>(null)
   const inputRef = useRef<HTMLTextAreaElement>(null)
+  const memoryPopoverRef = useRef<HTMLDivElement>(null)
+  const memoryTriggerRef = useRef<HTMLButtonElement>(null)
   const userScrolledRef = useRef(false)
   // True for the first scroll-effect fire after the view mounts. Lets us
   // snap instantly to the bottom on open instead of smooth-scrolling from
@@ -228,11 +232,30 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
     setTimeout(() => inputRef.current?.focus(), 100)
   }, [isInline])
 
-  // Escape exits selection mode first, or collapses the overlay (standard modal dismissal).
+  // Dismiss memory popover on any click/tap outside the popover & its trigger
+  // (covers the left split-screen workspace, navbar, header, and chat body).
+  useEffect(() => {
+    if (!showMemoryPanel) return
+    const onPointerDownOutside = (e: PointerEvent) => {
+      const target = e.target as Node | null
+      if (!target) return
+      if (memoryPopoverRef.current?.contains(target)) return
+      if (memoryTriggerRef.current?.contains(target)) return
+      setShowMemoryPanel(false)
+      setShowDeleteMemoryConfirm(false)
+    }
+    document.addEventListener('pointerdown', onPointerDownOutside, true)
+    return () => document.removeEventListener('pointerdown', onPointerDownOutside, true)
+  }, [showMemoryPanel])
+
+  // Escape closes the memory popover first, then exits selection mode, or collapses the overlay.
   useEffect(() => {
     const onKeyDown = (e: globalThis.KeyboardEvent) => {
       if (e.key === 'Escape' && !gateVisible) {
-        if (isSelectMode) {
+        if (showMemoryPanel) {
+          setShowMemoryPanel(false)
+          setShowDeleteMemoryConfirm(false)
+        } else if (isSelectMode) {
           setIsSelectMode(false)
           setSelectedIndices(new Set())
         } else if (!isInline) {
@@ -242,7 +265,26 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [gateVisible, isInline, isSelectMode, setShape])
+  }, [gateVisible, isInline, isSelectMode, showMemoryPanel, setShape])
+
+  const handleDeleteMemory = async () => {
+    if (deleteMemoryLoading) return
+    setDeleteMemoryLoading(true)
+    try {
+      const res = await fetch('/api/profile/portrait', { method: 'DELETE' })
+      if (res.ok) {
+        toast.success(T(lang, '大師記憶已清除', 'Master memory cleared'))
+        setShowDeleteMemoryConfirm(false)
+        setShowMemoryPanel(false)
+      } else {
+        toast.error(T(lang, '清除失敗，請稍後重試', 'Failed to clear memory, please retry'))
+      }
+    } catch {
+      toast.error(T(lang, '操作失敗，請稍後重試', 'Operation failed, please retry'))
+    } finally {
+      setDeleteMemoryLoading(false)
+    }
+  }
 
   const selectableIndices = useMemo(() => {
     return messages
@@ -383,7 +425,7 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
           transition={{ type: 'spring', stiffness: 220, damping: 24 }}
           className={
             isInline
-              ? 'oriental-sanctuary-card relative w-full h-[540px] sm:h-[620px] flex flex-col overflow-hidden'
+              ? 'oriental-sanctuary-card relative w-full h-[min(520px,calc(100vh-14rem))] sm:h-[min(600px,calc(100vh-13rem))] min-h-[360px] flex flex-col overflow-hidden'
               : `relative w-full max-w-[100vw] h-full sm:h-[85vh] sm:max-w-2xl flex flex-col rounded-none sm:rounded-2xl overflow-hidden shadow-2xl ${
                   isWorkspace
                     ? 'border border-[var(--card-border)] lg:w-full lg:max-w-none lg:h-full lg:rounded-none lg:border-l lg:border-t-0 lg:border-r-0 lg:border-b-0 lg:border-[rgba(212,168,83,0.25)] lg:shadow-2xl'
@@ -400,42 +442,52 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
 
           {/* Header */}
           <div
-            className="relative flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 gap-1.5 sm:gap-2.5 min-w-0"
+            className="relative z-20 flex items-center justify-between px-3.5 sm:px-5 py-3 sm:py-3.5 gap-1.5 sm:gap-2.5 min-w-0"
             style={{ borderBottom: '1px solid var(--card-border)' }}
           >
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
               <MasterXuanIcon size={22} className="shrink-0" />
-              <span className="font-serif text-base sm:text-lg tracking-wide whitespace-nowrap shrink-0" style={{ color: 'var(--gold)' }}>
-                {showMemoryPanel
-                  ? (T(lang, '記憶設定', 'Memory Settings'))
-                  : (T(lang, '玄機大師', 'Master Xuanji'))}
-              </span>
-              {loading && !showMemoryPanel && <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse shrink-0" />}
               <button
-                onClick={() => setShowMemoryPanel(!showMemoryPanel)}
-                className={`text-[11px] px-2 sm:px-2.5 py-0.5 rounded-full transition-all flex items-center gap-1 sm:gap-1.5 shrink-0 whitespace-nowrap ${
+                ref={memoryTriggerRef}
+                type="button"
+                onClick={() => {
+                  setShowMemoryPanel((prev) => {
+                    const next = !prev
+                    if (!next) setShowDeleteMemoryConfirm(false)
+                    return next
+                  })
+                }}
+                className={`w-6 h-6 rounded-full transition-colors flex items-center justify-center shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
                   showMemoryPanel
-                    ? 'bg-[rgba(212,168,83,0.18)] text-[var(--gold)] border-[var(--gold)] font-medium'
-                    : 'text-[var(--text-muted)] hover:bg-[rgba(212,175,55,0.08)]'
+                    ? 'bg-gold/15 ring-1 ring-gold/30'
+                    : 'hover:bg-gold/10'
                 }`}
-                style={{ border: '1px solid var(--card-border)' }}
-                title={showMemoryPanel ? (T(lang, '返回對話', 'Return to chat')) : (T(lang, '記憶設定', 'Memory settings'))}
-                aria-label={showMemoryPanel ? (T(lang, '返回對話', 'Return to chat')) : (T(lang, '記憶設定', 'Memory settings'))}
+                title={
+                  loading
+                    ? T(lang, '玄機大師推演中 · 點擊調整記憶設定', 'Master responding · Click for memory settings')
+                    : T(lang, '大師記憶設定', 'Master memory settings')
+                }
+                aria-label={T(lang, '大師記憶設定', 'Master memory settings')}
+                aria-expanded={showMemoryPanel}
+                aria-haspopup="dialog"
               >
-                <span>{showMemoryPanel ? (T(lang, '← 返回對話', '← Chat')) : (T(lang, '記憶', 'Memory'))}</span>
-                {!showMemoryPanel && (
-                  <span
-                    className={`w-1.5 h-1.5 rounded-full shrink-0 ${
-                      portraitEnabled ? 'bg-emerald-400' : 'bg-red-400'
-                    }`}
-                  />
-                )}
+                <span
+                  className={`w-2 h-2 rounded-full shrink-0 transition-colors ${
+                    loading
+                      ? 'bg-[var(--gold)] animate-pulse shadow-[0_0_8px_rgba(224,184,101,0.65)]'
+                      : portraitEnabled
+                        ? 'bg-emerald-400 shadow-[0_0_6px_rgba(52,211,153,0.55)]'
+                        : 'bg-rose-400'
+                  }`}
+                />
               </button>
             </div>
             <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-              {!showMemoryPanel && messages.length > 0 && (
+              {messages.length > 0 && (
                 <button
                   onClick={() => {
+                    setShowMemoryPanel(false)
+                    setShowDeleteMemoryConfirm(false)
                     if (isSelectMode) {
                       if (selectedIndices.size > 0) {
                         void handleCopySelected()
@@ -448,7 +500,7 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
                       setSelectedIndices(new Set())
                     }
                   }}
-                  className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full text-xs transition-colors shrink-0 whitespace-nowrap ${
+                  className={`flex items-center gap-1 sm:gap-1.5 px-2 sm:px-2.5 h-7 sm:h-8 rounded-full text-xs transition-colors whitespace-nowrap shrink-0 ${
                     isSelectMode && selectedIndices.size > 0
                       ? 'bg-[var(--gold)] text-[#080c17] font-medium shadow-sm hover:brightness-110 active:scale-[0.98]'
                       : isSelectMode
@@ -487,11 +539,13 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
               )}
               <button
                 onClick={() => {
+                  setShowMemoryPanel(false)
+                  setShowDeleteMemoryConfirm(false)
                   setIsSelectMode(false)
                   setSelectedIndices(new Set())
                   void startNewSession()
                 }}
-                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-7 sm:h-8 rounded-full text-xs transition-colors hover:bg-[rgba(212,175,55,0.08)] shrink-0 whitespace-nowrap"
+                className="flex items-center gap-1 sm:gap-1.5 px-2 sm:px-3 h-7 sm:h-8 rounded-full text-xs transition-colors hover:bg-[rgba(212,175,55,0.08)] whitespace-nowrap shrink-0"
                 style={{ color: 'var(--text-muted)', border: '1px solid var(--card-border)' }}
                 title={T(lang, '開始新對話', 'Start a new chat')}
                 aria-label={T(lang, '開始新對話', 'Start a new chat')}
@@ -501,7 +555,11 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
               </button>
               {!isInline && (
                 <button
-                  onClick={() => setShape('collapsed')}
+                  onClick={() => {
+                    setShowMemoryPanel(false)
+                    setShowDeleteMemoryConfirm(false)
+                    setShape('collapsed')
+                  }}
                   className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full transition-colors shrink-0 hover:bg-[rgba(212,175,55,0.08)]"
                   style={{ color: 'var(--text-muted)' }}
                   title={isWorkspace ? T(lang, '收起大師面板', 'Collapse Master panel') : T(lang, '收合對話', 'Close chat')}
@@ -513,114 +571,131 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
             </div>
           </div>
 
-          {showMemoryPanel ? (
-            <div className="relative flex-1 flex flex-col p-5 sm:p-6 overflow-y-auto" style={{ background: 'var(--bg-primary)' }}>
-              <div className="max-w-md mx-auto w-full space-y-5 my-auto">
-                <div className="text-center space-y-2">
-                  <div className="inline-flex p-2">
-                    <MasterXuanIcon size={34} />
-                  </div>
-                  <h3 className="text-xl font-serif text-[var(--gold)]">
-                    {T(lang, '大師記憶管治', 'Master Memory Governance')}
-                  </h3>
-                  <p className="text-xs text-[var(--text-muted)] leading-relaxed">
-                    {T(
-                      lang,
-                      '玄機大師會銘記您的命造八字、問測偏好與歷次對談，為您提供更精準契合的命理推演。',
-                      'Master Xuanji notes your reading context and preferences to provide deeper astrological counsel.'
-                    )}
-                  </p>
-                </div>
-
-                <div className="oriental-sanctuary-card p-5 space-y-4">
-                  <div className="flex items-center justify-between gap-4">
-                    <div>
-                      <div className="text-xs font-serif text-[var(--text-muted)]">
-                        {T(lang, '當前記憶狀態', 'Current Status')}
-                      </div>
-                      <div className="text-sm font-medium mt-1">
-                        {portraitEnabled ? (
-                          <span className="stamp-gold text-xs">{T(lang, '已啟用 · 運作中', 'Active')}</span>
-                        ) : (
-                          <span className="stamp-vermillion text-xs">{T(lang, '已暫停 · 封存中', 'Paused')}</span>
-                        )}
-                      </div>
-                    </div>
-                    <button
-                      onClick={() => setPortraitEnabled(!portraitEnabled)}
-                      className="px-4 py-2 rounded-xl text-xs font-serif font-medium transition-all min-h-[40px] flex items-center justify-center active:scale-[0.98]"
-                      style={{
-                        background: portraitEnabled ? 'rgba(192, 57, 43, 0.15)' : 'var(--gold)',
-                        color: portraitEnabled ? '#ef4444' : '#080c17',
-                        border: portraitEnabled ? '1px solid rgba(192, 57, 43, 0.4)' : 'none',
-                      }}
-                    >
-                      {portraitEnabled
-                        ? (T(lang, '暫停記憶', 'Pause Memory'))
-                        : (T(lang, '開啟記憶', 'Enable Memory'))}
-                    </button>
-                  </div>
-
-                  <div className="verse-callout text-[11px] text-[var(--text-muted)]">
-                    {T(
-                      lang,
-                      '記憶僅用於延續問測心流，嚴守道家隱私戒律，絕不外洩。',
-                      'Memory is strictly used to deepen your personal divination guidance and remains strictly confidential.'
-                    )}
-                  </div>
-                </div>
-
-                <div className="space-y-3 pt-2">
-                  <button
-                    onClick={() => setShowMemoryPanel(false)}
-                    className="w-full py-3 rounded-xl text-sm font-serif font-medium transition-all min-h-[44px] flex items-center justify-center gap-2 shadow-lg hover:brightness-110 active:scale-[0.98]"
-                    style={{ background: 'var(--gold)', color: '#080c17' }}
-                  >
-                    <span>✦</span>
-                    <span>{T(lang, '完成並返回對話', 'Save & Return to Chat')}</span>
-                  </button>
-
-                  <button
+          <div className="relative flex-1 flex flex-col min-h-0">
+            {/* Plan 1: Lightweight Frosted Popover anchored directly beneath the memory status dot */}
+            <AnimatePresence>
+              {showMemoryPanel && (
+                <>
+                  <motion.div
+                    key="memory-popover-backdrop"
+                    initial={{ opacity: 0 }}
+                    animate={{ opacity: 1 }}
+                    exit={{ opacity: 0 }}
+                    transition={{ duration: 0.16 }}
                     onClick={() => {
                       setShowMemoryPanel(false)
-                      setShape('collapsed')
-                      const returnUrl = encodeURIComponent(window.location.pathname + window.location.search)
-                      router.push(`/profile/portrait?from=master&returnUrl=${returnUrl}`)
+                      setShowDeleteMemoryConfirm(false)
                     }}
-                    className="w-full py-2.5 rounded-xl text-xs font-serif transition-all min-h-[40px] flex items-center justify-center gap-1.5 text-[var(--text-muted)] hover:text-[var(--gold)] border border-[rgba(212,168,83,0.2)] hover:border-[rgba(212,168,83,0.4)] hover:bg-[rgba(212,168,83,0.04)]"
+                    className="absolute inset-0 z-20 bg-black/20 dark:bg-black/35 backdrop-blur-[1px]"
+                    aria-hidden="true"
+                  />
+                  <motion.div
+                    ref={memoryPopoverRef}
+                    key="memory-popover-card"
+                    role="dialog"
+                    aria-label={T(lang, '大師記憶設定', 'Master Memory Settings')}
+                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                    transition={{ duration: 0.16, ease: 'easeOut' }}
+                    className="absolute top-2.5 left-3.5 right-3.5 sm:left-5 max-w-[340px] z-30 rounded-2xl border border-gold/30 bg-[#FAF8F3]/95 dark:bg-[#14161B]/95 backdrop-blur-xl shadow-[0_18px_44px_-16px_rgba(45,31,14,0.24)] dark:shadow-[0_22px_52px_-16px_rgba(0,0,0,0.85)] overflow-hidden divide-y divide-gold/15"
                   >
-                    <span>{T(lang, '前往完整記憶設定頁面 ↗', 'Open Full Memory Settings Page ↗')}</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ) : (
-            <>
-              {/* Oracle Companion Guidance Banner (active on /divination/[type] routes) */}
-              {activeOracleMeta && (
-                <div className="relative px-3.5 sm:px-5 py-3 border-b border-[var(--border-gold,rgba(212,175,55,0.25))] bg-[rgba(212,168,83,0.06)] shrink-0">
-                  <div className="flex items-center justify-between gap-2 mb-1.5">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse shrink-0" />
-                      <span className="text-xs font-serif font-medium truncate" style={{ color: 'var(--gold)' }}>
-                        {T(
-                          lang,
-                          `正在左側進行【${activeOracleMeta.twName}】起盤 · 大師伴隨中`,
-                          `Casting ${activeOracleMeta.enName} on the left · Master Accompanying`
-                        )}
-                      </span>
+                    <div className="px-4 py-3.5">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="flex items-center gap-2 min-w-0">
+                          <span className="text-sm font-serif font-medium text-[var(--text-primary)] whitespace-nowrap">
+                            {T(lang, '大師記憶', 'Master Memory')}
+                          </span>
+                          <span
+                            className={`inline-flex items-center text-[11px] px-2 py-0.5 rounded-full whitespace-nowrap shrink-0 ${
+                              portraitEnabled
+                                ? 'bg-emerald-500/10 text-emerald-700 dark:text-emerald-400'
+                                : 'bg-rose-500/10 text-rose-700 dark:text-rose-400'
+                            }`}
+                          >
+                            {portraitEnabled ? T(lang, '已啟用', 'Active') : T(lang, '已暫停', 'Paused')}
+                          </span>
+                        </div>
+                        <button
+                          type="button"
+                          role="switch"
+                          aria-checked={portraitEnabled}
+                          aria-label={portraitEnabled ? T(lang, '暫停記憶', 'Pause Memory') : T(lang, '開啟記憶', 'Enable Memory')}
+                          onClick={() => setPortraitEnabled(!portraitEnabled)}
+                          className={`relative w-10 h-[22px] rounded-full border transition-colors shrink-0 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
+                            portraitEnabled
+                              ? 'bg-[#261a0b] border-[#261a0b] dark:bg-gold dark:border-gold'
+                              : 'bg-foreground/10 border-gold/25'
+                          }`}
+                        >
+                          <span
+                            className={`block w-4 h-4 rounded-full transition-transform ${
+                              portraitEnabled
+                                ? 'translate-x-[19px] bg-[#faf8f0] dark:bg-[#191205]'
+                                : 'translate-x-[2px] bg-foreground/50'
+                            }`}
+                          />
+                        </button>
+                      </div>
+                      <p className="text-xs text-[var(--text-muted)] mt-1.5 leading-relaxed">
+                        {portraitEnabled
+                          ? T(lang, '記住命盤特質與對話偏好，僅用於個人化解盤，隨時可暫停。', 'Remembers chart traits & preferences for personalized guidance. Pause anytime.')
+                          : T(lang, '記憶已暫停，將以單次獨立對話方式回應。', 'Memory paused — operating statelessly per session.')}
+                      </p>
                     </div>
-                    <span className="text-[10px] text-[var(--text-muted)] shrink-0 font-serif">
-                      {T(lang, '伴隨導引', 'Guide')}
-                    </span>
-                  </div>
-                  <p className="text-[11px] text-[var(--text-secondary)] leading-relaxed mb-2.5">
-                    {T(
-                      lang,
-                      '您正在左側填寫起盤參數。若對生辰時辰、曆法或起卦有任何疑問，可隨時向大師諮詢；起盤完成後，卦象將自動載入此處。',
-                      'Enter your casting info on the left. Feel free to ask Master Xuanji any questions about birth times or casting rules. Results will auto-load here.'
-                    )}
-                  </p>
+
+                    <div className="px-4 py-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <span className="text-[11.5px] text-[var(--text-muted)]">
+                          {T(lang, '不影響占卜歷史紀錄', 'Reading history is unaffected')}
+                        </span>
+                        <button
+                          type="button"
+                          onClick={() => setShowDeleteMemoryConfirm((v) => !v)}
+                          className="text-xs font-serif text-rose-700 dark:text-rose-400 hover:underline underline-offset-4 whitespace-nowrap shrink-0 cursor-pointer transition-opacity"
+                        >
+                          {T(lang, '清除所有記憶', 'Clear all memory')}
+                        </button>
+                      </div>
+
+                      {showDeleteMemoryConfirm && (
+                        <div className="mt-2.5 p-3 rounded-xl bg-rose-500/10 border border-rose-500/25 space-y-2.5">
+                          <p className="text-[11.5px] text-rose-700 dark:text-rose-400 leading-relaxed">
+                            {T(
+                              lang,
+                              '將永久刪除大師記住的所有個人偏好與脈絡，無法復原。',
+                              'Permanently removes all remembered preferences and context. This cannot be undone.'
+                            )}
+                          </p>
+                          <div className="flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={() => { void handleDeleteMemory() }}
+                              disabled={deleteMemoryLoading}
+                              className="px-3 py-1 rounded-lg bg-rose-600 text-white text-xs font-serif hover:bg-rose-700 disabled:opacity-50 transition-colors cursor-pointer"
+                            >
+                              {deleteMemoryLoading ? T(lang, '清除中…', 'Clearing…') : T(lang, '確認清除', 'Confirm Clear')}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setShowDeleteMemoryConfirm(false)}
+                              disabled={deleteMemoryLoading}
+                              className="px-2.5 py-1 rounded-lg text-xs font-serif text-[var(--text-muted)] hover:text-[var(--text-primary)] transition-colors cursor-pointer"
+                            >
+                              {T(lang, '取消', 'Cancel')}
+                            </button>
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  </motion.div>
+                </>
+              )}
+            </AnimatePresence>
+
+            {/* Compact contextual quick-question chips (active on /divination/[type] routes) */}
+              {activeOracleMeta && (
+                <div className="relative px-3.5 sm:px-5 py-2.5 border-b border-gold/15 shrink-0">
                   <div className="flex flex-wrap gap-1.5">
                     {activeOracleMeta.guidanceChips.map((chip, idx) => (
                       <button
@@ -832,21 +907,9 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
                       {T(lang, '發送', 'Send')}
                     </button>
                   </div>
-                  {activeOracleMeta && (
-                    <div className="mt-2 flex items-center justify-between text-[11px] text-[var(--text-muted)] px-1 font-serif">
-                      <span className="flex items-center gap-1.5" style={{ color: 'var(--gold)' }}>
-                        <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse" />
-                        <span>{T(lang, '起盤完成後將自動載入卦象詳批', 'Chart will auto-load here upon completion')}</span>
-                      </span>
-                      <span className="hidden sm:inline opacity-60">
-                        {T(lang, 'Enter 送出 · Shift+Enter 換行', 'Enter to send')}
-                      </span>
-                    </div>
-                  )}
                 </div>
               )}
-            </>
-          )}
+          </div>
 
         </motion.div>
 

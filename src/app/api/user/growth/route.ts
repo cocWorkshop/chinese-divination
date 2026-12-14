@@ -3,7 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextResponse } from 'next/server'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
-import { calculateGrowth } from '@/lib/growth/growthSystem'
+import { calculateGrowth, summarizeCreditGrantRows } from '@/lib/growth/growthSystem'
 
 export async function GET() {
   const session = await auth()
@@ -27,16 +27,27 @@ export async function GET() {
       return NextResponse.json({ error: 'User not found' }, { status: 404 })
     }
 
-    // Query completed readings by type to determine divination diversity & reconciliation
-    const readingsGroup = await prisma.reading.groupBy({
-      by: ['type'],
-      where: {
-        userId: session.user.id,
-        status: 'completed',
-        deletedAt: null,
-      },
-      _count: { id: true },
-    })
+    // Query completed readings (for Achievements) and cumulative granted credits (for XP: 10 credits = 1 XP)
+    const [readingsGroup, creditGrantRows] = await Promise.all([
+      prisma.reading.groupBy({
+        by: ['type'],
+        where: {
+          userId: session.user.id,
+          status: 'completed',
+          deletedAt: null,
+        },
+        _count: { id: true },
+      }),
+      prisma.creditLog.groupBy({
+        by: ['action'],
+        where: {
+          userId: session.user.id,
+          action: { startsWith: 'grant' },
+          amount: { gt: 0 },
+        },
+        _sum: { amount: true },
+      }),
+    ])
 
     const typeCounts: Record<string, number> = {}
     let completedReadingsCount = 0
@@ -45,10 +56,14 @@ export async function GET() {
       completedReadingsCount += g._count.id
     }
 
+    const { totalCreditsGranted, creditBreakdown } = summarizeCreditGrantRows(creditGrantRows)
+
     const growthProfile = calculateGrowth({
       usageDivination: Math.max(user.usageDivination || 0, completedReadingsCount),
       usageMaster: user.usageMaster || 0,
       usageChat: user.usageChat || 0,
+      totalCreditsGranted,
+      creditBreakdown,
       typeCounts,
       completedReadingsCount,
       memberSince: user.createdAt,

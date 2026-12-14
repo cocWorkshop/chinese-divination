@@ -12,7 +12,7 @@ export default function PrivacyPolicyPage() {
   const { lang } = useLang()
 
   return (
-    <div className="flex-1 px-4 py-6 sm:py-10 pb-20">
+    <div className="flex-1 px-4 py-6 sm:py-10">
       <div className="max-w-3xl mx-auto space-y-5">
         {/* Unified Top-Left Minimal Back + Cross-Link */}
         <div className="flex items-center justify-between gap-3">

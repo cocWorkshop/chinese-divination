@@ -9,6 +9,9 @@ const { authMock, prismaMock } = vi.hoisted(() => ({
     reading: {
       groupBy: vi.fn(),
     },
+    creditLog: {
+      groupBy: vi.fn(),
+    },
   },
 }))
 
@@ -59,18 +62,25 @@ describe('GET /api/user/growth', () => {
       { type: 'bazi', _count: { id: 6 } },
       { type: 'ziwei', _count: { id: 4 } },
     ])
+    prismaMock.creditLog.groupBy.mockResolvedValue([
+      { action: 'grant_purchase', _sum: { amount: 1000 } },
+      { action: 'grant_share', _sum: { amount: 200 } },
+      { action: 'grant_daily', _sum: { amount: 50 } },
+      { action: 'grant_compensation', _sum: { amount: 30 } },
+    ])
 
     const res = await GET()
     expect(res.status).toBe(200)
     const json = await res.json()
 
-    // 10 * 50 = 500
-    // 5 * 20 = 100
-    // 3 * 10 = 30
-    // Total XP = 630 (Tier 3: 300 to 650)
-    expect(json.xp).toBe(630)
+    // Total granted credits = 1000 + 200 + 50 + 30 = 1280
+    // XP = floor(1280 / 10) = 128 (Tier 3: 100 to 200)
+    expect(json.creditsGranted).toBe(1280)
+    expect(json.creditsPerXp).toBe(10)
+    expect(json.xp).toBe(128)
     expect(json.tier).toBe(3)
     expect(json.currentRealm.title.zh).toContain('三阶 · 洞察阴阳')
+    expect(json.creditBreakdown).toEqual({ purchase: 1000, rewards: 250, other: 30 })
     expect(json.breakdown.divination.count).toBe(10)
     expect(json.breakdown.master.count).toBe(5)
     expect(json.breakdown.chat.count).toBe(3)

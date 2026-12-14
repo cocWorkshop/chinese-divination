@@ -8,6 +8,7 @@ import { useLang } from '../LanguageContext'
 import XuanjiChatCard from './XuanjiChatCard'
 import type { DivinationResultProps, ZiweiData, ZiweiPalaceData, ZiweiStar } from '@/types/divination'
 import { T } from '@/lib/i18n'
+import { sortKeyPredictionsChronologically } from '@/lib/divination/keyPredictions'
 import { SparkleIcon, AlertIcon, SunMoonIcon } from '@/components/DivinationIcons'
 
 const mutagenColor: Record<string, string> = {
@@ -521,7 +522,7 @@ export default function ZiweiResult({ data, isShared, rawResult, readingId, chat
             {T(lang, '關鍵預測', 'Key Predictions')}
           </h3>
           <div className="space-y-3">
-            {d.keyPredictions.map((p, i) => (
+            {sortKeyPredictionsChronologically(d.keyPredictions).map((p, i) => (
               <div key={i} className="flex gap-3 items-start">
                 <span className="shrink-0 px-2 py-0.5 rounded text-xs font-bold" style={{ backgroundColor: 'rgba(234,179,8,0.2)', color: '#eab308' }}>
                   {p.age}

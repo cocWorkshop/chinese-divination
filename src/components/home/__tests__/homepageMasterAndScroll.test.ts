@@ -75,7 +75,8 @@ describe('Homepage 3-page scroll layout & clean Master dialog guards', () => {
     expect(pageContent).toContain('<ScrollDownCue')
     expect(pageContent).toContain('targetId="section-arts"')
     expect(pageContent).toContain('nextSectionId="section-master"')
-    expect(pageContent).toContain('<ScrollSection id="section-master" maxWidthClass="max-w-4xl">')
+    expect(pageContent).toContain('<ScrollSection id="section-master" maxWidthClass="max-w-4xl" footer={<Footer inline />}>')
+    expect(footerContent).toContain("pathname === '/'")
 
     expect(pageContent).toContain('<HeroParallax>')
     expect(pageContent).toContain('<ScrollSection')
@@ -201,11 +202,11 @@ describe('Homepage 3-page scroll layout & clean Master dialog guards', () => {
     expect(cardContent).toContain('if (isAuthenticated && masterChat.enabled)')
     expect(cardContent).toContain('mode="inline"')
 
-    // ExpandedView inline mode uses oriental-sanctuary-card, skips focus hijack, and omits close button
+    // ExpandedView inline mode uses viewport-safe oriental-sanctuary-card height so Page 3 + Footer fit in 1 viewport
     expect(expandedContent).toContain("mode?: 'overlay' | 'inline'")
     expect(expandedContent).toContain("const isInline = mode === 'inline'")
     expect(expandedContent).toContain('if (isInline) return')
     expect(expandedContent).toContain('{!isInline && (')
-    expect(expandedContent).toContain('oriental-sanctuary-card relative w-full h-[540px] sm:h-[620px]')
+    expect(expandedContent).toContain('oriental-sanctuary-card relative w-full h-[min(520px,calc(100vh-14rem))] sm:h-[min(600px,calc(100vh-13rem))]')
   })
 })

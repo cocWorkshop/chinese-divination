@@ -13,6 +13,7 @@ import type { DivinationHandler, DivinationContext, CalculationResult } from '..
 import { extractBirthInputs, hasBirthDateTime, type BirthInputs } from '../_birthProfile'
 import { buildGenericUserMessage } from '../_fallback'
 import { getSuggestedQuestionsPrompt } from '../_suggestedQuestions'
+import { sortKeyPredictionsChronologically, type KeyPredictionLike } from '@/lib/divination/keyPredictions'
 import { ziweiSchemaV2 } from '../../schemas/ziwei.schema'
 import { schemaToLLMTemplate } from '../../schemas/_toLLMTemplate'
 
@@ -200,7 +201,7 @@ ${birth.birthEnvironment ? `- 出生环境：${birth.birthEnvironment}` : ''}
   - **health**(100+字)：**必须引用**疾厄宫主星 + 该宫六煞星 + 三方四正不利组合
   - **family**(100+字)：**必须引用**父母宫 / 兄弟宫 / 子女宫的主星 + 该宫是否被六煞星占据或被四化忌冲击
 - **daYunAnalysis**: 按大限逐步分析数组，**从第一个大限开始连续输出 8 步（共8步，覆盖约前80年），不可中途省略**，每步含年龄范围、天干、地支、主题(30+字)、四化叠加(30+字，**必须引用大限四化中该大限的四化叠加本命四化的具体结果**)、关键事件(2-3个)、建议
-- **keyPredictions**: 3-5个具体可验证的人生事件预测（含年龄、事件、命理依据），依据必须引用具体宫位主星 + 大限四化叠加结果
+- **keyPredictions**: 3-5个具体可验证的人生事件预测（含年龄、事件、命理依据），必须严格按年龄/年份由早到晚顺序排列，依据必须引用具体宫位主星 + 大限四化叠加结果
 - **keyAdvice**: 3-5条 | **luckyInfo**: 开运颜色 + 方位
 
 数据以程序计算结果为准。请使用流年数据中的吉凶标记辅助识别关键流年。**禁止**笼统说"命宫好/不好"，必须落到具体星曜与四化。`
@@ -283,6 +284,15 @@ ${birth.birthEnvironment ? `- 出生环境：${birth.birthEnvironment}` : ''}
           ageRange: `${dec.range[0]}-${dec.range[1]}`,
         }
       })
+    }
+    // Preserve LLM keyPredictions sorted chronologically (earliest -> latest)
+    if (Array.isArray(llmResult.keyPredictions) && llmResult.keyPredictions.length > 1) {
+      const parsedBirthYear = parseInt(String(chart.solarDate || '').slice(0, 4), 10)
+      const birthYear = Number.isFinite(parsedBirthYear) ? parsedBirthYear : null
+      llmResult.keyPredictions = sortKeyPredictionsChronologically(
+        llmResult.keyPredictions as KeyPredictionLike[],
+        { birthYear },
+      )
     }
   },
 

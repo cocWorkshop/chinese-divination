@@ -294,7 +294,7 @@ export default function HomeMasterChatCard({
       {/* Scrollable Transcript Area */}
       <div
         ref={transcriptRef}
-        className="h-[380px] sm:h-[430px] overflow-y-auto custom-scrollbar px-5 sm:px-6 py-5 space-y-3.5"
+        className="h-[min(340px,calc(100vh-23rem))] sm:h-[min(410px,calc(100vh-22rem))] min-h-[240px] overflow-y-auto custom-scrollbar px-5 sm:px-6 py-5 space-y-3.5"
       >
         {/* Proactive Greeting Bubble */}
         <motion.div

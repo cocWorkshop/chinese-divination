@@ -45,7 +45,7 @@ function VerifyEmailContent() {
         <div className="oriental-sanctuary-card rounded-2xl p-8 sm:p-10 text-center relative overflow-hidden border border-gold/30 shadow-2xl">
           {status === 'loading' && (
             <div className="py-6">
-              <MysticalLoader size="md" message="正在驗證郵箱 / Verifying..." />
+              <MysticalLoader variant="page" size="md" message="正在驗證郵箱 · Verifying..." />
             </div>
           )}
 
@@ -195,7 +195,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense fallback={
       <div className="flex-1 flex items-center justify-center py-16">
-        <MysticalLoader size="md" />
+        <MysticalLoader variant="page" size="md" />
       </div>
     }>
       <VerifyEmailContent />

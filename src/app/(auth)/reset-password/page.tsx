@@ -1,7 +1,7 @@
 'use client'
 
 import { useState, Suspense } from 'react'
-import YinYangIcon from '@/components/YinYangIcon'
+import MysticalLoader from '@/components/MysticalLoader'
 import { useSearchParams } from 'next/navigation'
 import Link from 'next/link'
 import toast from 'react-hot-toast'
@@ -18,7 +18,11 @@ function validatePassword(pwd: string, lang: string): string | null {
 }
 
 export default function ResetPasswordPage() {
-  return <Suspense fallback={<div className="flex-1 flex items-center justify-center"><div className="animate-pulse"><YinYangIcon size={30} /></div></div>}><ResetInner /></Suspense>
+  return (
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center"><MysticalLoader variant="page" /></div>}>
+      <ResetInner />
+    </Suspense>
+  )
 }
 
 function ResetInner() {

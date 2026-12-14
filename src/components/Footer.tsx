@@ -5,22 +5,26 @@ import { useMasterChat } from '@/components/master/MasterChatContext'
 import { useLang } from '@/components/LanguageContext'
 import { T } from '@/lib/i18n'
 
-export default function Footer() {
+export interface FooterProps {
+  /** When true, renders inline inside a dedicated page section (e.g. Home Page 3) instead of the global layout slot. */
+  inline?: boolean
+}
+
+export default function Footer({ inline = false }: FooterProps = {}) {
   const { lang } = useLang()
   const pathname = usePathname()
   const { shape } = useMasterChat()
 
-  // On /divination, MasterEntryCard is fixed to the bottom of the viewport; suppress Footer to prevent unwanted scrollbars
-  if (pathname === '/divination') return null
+  // On '/', Footer is rendered inline at the bottom of Page 3 (#section-master) so no extra scroll height is added below Page 3.
+  if (!inline && pathname === '/') return null
 
-  const isWorkspace = pathname?.startsWith('/divination') || pathname?.startsWith('/reading')
-  const isExpandedDesktop = isWorkspace && shape === 'expanded'
+  // On /divination while collapsed, MasterEntryCard anchors the bottom of the centered hub;
+  // when Master Xuanji is expanded into the right panel, MasterEntryCard hides and Footer renders cleanly at the bottom of the left pane.
+  if (!inline && pathname === '/divination' && shape !== 'expanded') return null
 
   return (
     <footer
-      className={`relative z-10 py-6 px-4 text-center text-xs border-t border-gold/10 transition-all duration-300 ease-out ${
-        isExpandedDesktop ? 'lg:hidden lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px]' : ''
-      }`}
+      className="relative z-10 shrink-0 w-full py-5 px-4 text-center text-xs border-t border-gold/10 transition-all duration-300 ease-out"
       style={{ color: 'var(--text-muted)' }}
     >
       <p className="text-[11px] max-w-xl mx-auto leading-relaxed mb-2 opacity-80">

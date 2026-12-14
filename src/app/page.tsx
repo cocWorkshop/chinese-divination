@@ -8,6 +8,7 @@ import { useLang } from '@/components/LanguageContext'
 import { DivinationIcon } from '@/components/DivinationIcons'
 import DailyAlmanacCard from '@/components/almanac/DailyAlmanacCard'
 import HomeMasterChatCard from '@/components/home/HomeMasterChatCard'
+import Footer from '@/components/Footer'
 import {
   ScrollSection,
   HeroParallax,
@@ -321,8 +322,8 @@ export default function HomePage() {
         </div>
       </ScrollSection>
 
-      {/* ─── Page 3: Xuanji Master Interactive Dialog (no external heading/subtitle) ─── */}
-      <ScrollSection id="section-master" maxWidthClass="max-w-4xl">
+      {/* ─── Page 3: Xuanji Master Interactive Dialog + Integrated Footer (no extra scroll height) ─── */}
+      <ScrollSection id="section-master" maxWidthClass="max-w-4xl" footer={<Footer inline />}>
         <HomeMasterChatCard lang={lang} isAuthenticated={Boolean(session?.user)} />
       </ScrollSection>
     </div>

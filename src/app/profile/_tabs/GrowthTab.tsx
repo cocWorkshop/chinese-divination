@@ -4,8 +4,9 @@ import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import { useLang } from '@/components/LanguageContext'
 import { T, langKey as toLangKey } from '@/lib/i18n'
+import MysticalLoader from '@/components/MysticalLoader'
 import type { UserGrowthProfile, RealmTierInfo, Achievement } from '@/lib/growth/types'
-import { DivinationIcon, MasterSageIcon, SparkleIcon, SunMoonIcon, CheckSealIcon } from '@/components/DivinationIcons'
+import { MasterXuanIcon, CheckSealIcon } from '@/components/DivinationIcons'
 
 export default function GrowthTab() {
   const { lang } = useLang()
@@ -34,19 +35,21 @@ export default function GrowthTab() {
 
   if (loading) {
     return (
-      <div className="py-12 flex flex-col items-center justify-center space-y-4">
-        <div className="w-10 h-10 border-2 border-gold/30 border-t-gold rounded-full animate-spin" />
-        <p className="text-foreground/60 font-serif text-sm">
-          {T(lang, '正在推演道行修為...', 'Calculating metaphysical cultivation...')}
-        </p>
+      <div className="py-10 flex items-center justify-center">
+        <MysticalLoader
+          lang={lang}
+          variant="page"
+          size="sm"
+          message={T(lang, '載入修為檔案中...', 'Loading cultivation profile...')}
+        />
       </div>
     )
   }
 
   if (error || !profile) {
     return (
-      <div className="card-quiet rounded-2xl p-6 text-center text-foreground/70">
-        <p>{T(lang, '修為數據載入失敗，請稍後重試。', 'Failed to load cultivation data. Please try again.')}</p>
+      <div className="oriental-sanctuary-card p-6 text-center text-foreground/65 text-sm font-serif">
+        {T(lang, '修為數據載入失敗，請稍後重試。', 'Failed to load cultivation data. Please try again.')}
       </div>
     )
   }
@@ -56,221 +59,170 @@ export default function GrowthTab() {
   const activeRealmInfo = selectedRealm || current
 
   return (
-    <div className="space-y-6">
-      {/* ── 1. Hero Cultivation Realm Card ── */}
-      <motion.div
-        initial={{ opacity: 0, y: 15 }}
-        animate={{ opacity: 1, y: 0 }}
-        className="oriental-sanctuary-card rounded-2xl p-6 sm:p-8 relative overflow-hidden text-center border border-gold/35"
-      >
-        {/* Badge Avatar — single seal-character in TC serif */}
-        <div className="relative inline-block mb-4">
-          <div
-            className="w-20 h-20 sm:w-24 sm:h-24 rounded-full flex items-center justify-center text-4xl sm:text-5xl font-serif font-bold shadow-lg transition-transform duration-500 hover:scale-105 bg-gold/10 dark:bg-black/40 text-gold"
-            style={{
-              border: `2px solid ${current.color}`,
-              boxShadow: `0 0 25px ${current.color}40`,
-            }}
-          >
-            {current.badge}
-          </div>
-          <span
-            className="absolute -bottom-1 left-1/2 -translate-x-1/2 px-2.5 py-0.5 rounded-full text-[11px] font-medium tracking-wide shadow-md whitespace-nowrap"
-            style={{ backgroundColor: current.color, color: '#0a1128' }}
-          >
-            {current.title[langKey]}
-          </span>
-        </div>
+    <div className="space-y-5">
+      {/* Unified Cultivation Card: Current Realm + Credit Grant Breakdown + Nine Realms */}
+      <div className="oriental-sanctuary-card divide-y divide-gold/15">
+        {/* 1. Compact Horizontal Current Realm Header & Progress */}
+        <section className="p-5 sm:p-6">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div className="flex items-center gap-3.5 min-w-0">
+              <div className="w-12 h-12 rounded-full border border-gold/35 bg-gold/10 flex items-center justify-center text-2xl font-serif text-gold shrink-0">
+                {current.badge}
+              </div>
+              <div className="min-w-0">
+                <h2 className="text-lg sm:text-xl font-serif text-gold font-medium tracking-wide">
+                  {current.title[langKey]}
+                </h2>
+                <p className="text-xs text-foreground/65 mt-0.5 leading-relaxed">
+                  {current.description[langKey]}
+                </p>
+              </div>
+            </div>
 
-        {/* Realm Title & Lore */}
-        <h2 className="text-2xl sm:text-3xl font-serif text-gold tracking-wide mt-2">
-          {current.name[langKey]}
-        </h2>
-
-        <p className="text-foreground/80 text-sm sm:text-base max-w-lg mx-auto mt-2 leading-relaxed font-sans">
-          {current.description[langKey]}
-        </p>
-
-        <p className="text-gold/70 text-xs sm:text-sm italic font-serif mt-2 tracking-wide">
-          {current.quote[langKey]}
-        </p>
-
-        {/* Experience Progress Bar */}
-        <div className="mt-6 max-w-md mx-auto">
-          <div className="flex justify-between items-center text-xs text-foreground/70 mb-1.5">
-            <span className="font-serif">
-              {T(lang, '道行積累', 'Dao Hang (XP)')}: <strong className="text-gold font-bold">{profile.xp}</strong>
-            </span>
-            <span>
-              {profile.nextRealm
-                ? `${T(lang, '距下一階還需', 'Needed for next tier')}: ${profile.xpToNextLevel}`
-                : T(lang, '已達極致境界', 'Pinnacle Reached')}
-            </span>
+            <div className="sm:text-right shrink-0">
+              <div className="text-xl font-mono font-semibold text-gold tabular-nums">
+                {profile.xp} <span className="text-xs font-sans font-normal text-foreground/55">XP</span>
+              </div>
+              <div className="text-[11px] text-foreground/55 mt-0.5 tabular-nums">
+                {profile.nextRealm
+                  ? `${T(lang, '距下一階還需', 'Next tier in')} ${profile.xpToNextLevel} XP`
+                  : T(lang, '已達極致境界', 'Pinnacle Reached')}
+              </div>
+            </div>
           </div>
 
-          <div className="w-full bg-foreground/10 rounded-full h-3 p-0.5 border border-gold/30 overflow-hidden shadow-inner">
-            <div
-              className="h-full rounded-full transition-all duration-1000 ease-out"
-              style={{
-                width: `${profile.levelProgressPercent}%`,
-                background: `linear-gradient(90deg, #d4a853, ${current.color})`,
-                boxShadow: `0 0 10px ${current.color}80`,
-              }}
-            />
-          </div>
-
-          <div className="flex justify-between items-center text-[11px] text-foreground/40 mt-1">
-            <span>{current.minXp} XP</span>
-            <span>{profile.levelProgressPercent}%</span>
-            <span>{profile.nextRealm ? `${profile.nextRealm.minXp} XP` : '∞'}</span>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* ── 2. Experience Source Breakdown ── */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="oriental-sanctuary-card rounded-xl p-4 text-center border border-gold/20 hover:border-gold/40 transition-colors">
-          <DivinationIcon type="iching" size={26} className="mx-auto mb-1.5 text-gold" />
-          <div className="text-sm font-serif text-foreground/90">{T(lang, '占卜解卦', 'Divinations')}</div>
-          <div className="text-xs text-foreground/50 mt-0.5">{profile.breakdown.divination.count} {T(lang, '次', 'times')}</div>
-          <div className="text-gold text-sm font-semibold mt-1">
-            +{profile.breakdown.divination.xp} {T(lang, '道行', 'XP')}
-          </div>
-          <span className="inline-block mt-1 text-[10px] text-foreground/40 bg-foreground/5 px-2 py-0.5 rounded">
-            50 XP / {T(lang, '次', 'run')}
-          </span>
-        </div>
-
-        <div className="oriental-sanctuary-card rounded-xl p-4 text-center border border-gold/20 hover:border-gold/40 transition-colors">
-          <MasterSageIcon size={26} className="mx-auto mb-1.5 text-gold" />
-          <div className="text-sm font-serif text-foreground/90">{T(lang, '大師請益', 'Master Consults')}</div>
-          <div className="text-xs text-foreground/50 mt-0.5">{profile.breakdown.master.count} {T(lang, '輪', 'turns')}</div>
-          <div className="text-gold text-sm font-semibold mt-1">
-            +{profile.breakdown.master.xp} {T(lang, '道行', 'XP')}
-          </div>
-          <span className="inline-block mt-1 text-[10px] text-foreground/40 bg-foreground/5 px-2 py-0.5 rounded">
-            20 XP / {T(lang, '輪', 'turn')}
-          </span>
-        </div>
-
-        <div className="oriental-sanctuary-card rounded-xl p-4 text-center border border-gold/20 hover:border-gold/40 transition-colors">
-          <SunMoonIcon size={26} className="mx-auto mb-1.5 text-gold" />
-          <div className="text-sm font-serif text-foreground/90">{T(lang, '卦意深究', 'Deep Q&A')}</div>
-          <div className="text-xs text-foreground/50 mt-0.5">{profile.breakdown.chat.count} {T(lang, '次', 'rounds')}</div>
-          <div className="text-gold text-sm font-semibold mt-1">
-            +{profile.breakdown.chat.xp} {T(lang, '道行', 'XP')}
-          </div>
-          <span className="inline-block mt-1 text-[10px] text-foreground/40 bg-foreground/5 px-2 py-0.5 rounded">
-            10 XP / {T(lang, '次', 'round')}
-          </span>
-        </div>
-      </div>
-
-      {/* ── 3. Master Xuanji Realm Greeting ── */}
-      <div className="oriental-sanctuary-card rounded-2xl p-5 border border-gold/30 relative overflow-hidden flex items-start gap-4">
-        <div
-          className="pointer-events-none absolute inset-0 bg-gradient-to-br from-gold/[0.08] via-transparent to-transparent"
-          aria-hidden="true"
-        />
-        <div className="relative w-12 h-12 rounded-full flex-shrink-0 bg-gold/15 border border-gold/30 flex items-center justify-center text-gold">
-          <MasterSageIcon size={24} />
-        </div>
-        <div className="relative flex-1">
-          <div className="text-xs font-serif text-gold tracking-wide">
-            {T(lang, '玄機大師 · 應修為寄語', 'Master Xuanji · Realm Reflection')}
-          </div>
-          <p className="text-sm text-foreground/85 mt-1 font-serif leading-relaxed italic">
-            「{profile.masterGreeting[langKey]}」
-          </p>
-        </div>
-      </div>
-
-      {/* ── 4. The Nine Metaphysical Realms Roadmap (易道九階) ── */}
-      <div className="oriental-sanctuary-card rounded-2xl p-6 border border-gold/25">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-gold/15">
-          <div className="flex items-center gap-2">
-            <DivinationIcon type="iching" size={20} className="text-gold" />
-            <h3 className="font-serif text-lg text-gold">{T(lang, '易道九階圖譜', 'Nine Realms of Metaphysics')}</h3>
-          </div>
-          <span className="text-xs text-foreground/40 font-serif">
-            {T(lang, '點擊查看各階真義', 'Tap to view realm details')}
-          </span>
-        </div>
-
-        {/* Horizontal / Grid Stepper for 9 Tiers */}
-        <div className="grid grid-cols-3 sm:grid-cols-9 gap-2">
-          {profile.realms.map((realm) => {
-            const isCurrent = realm.tier === profile.tier
-            const isUnlocked = profile.xp >= realm.minXp
-            const isSelected = activeRealmInfo.tier === realm.tier
-
-            return (
-              <button
-                key={realm.tier}
-                onClick={() => setSelectedRealm(realm)}
-                className={`flex flex-col items-center justify-center p-2.5 rounded-xl border transition-all duration-300 relative group ${
-                  isSelected
-                    ? 'border-gold bg-gold/20 shadow-md shadow-gold/10'
-                    : isCurrent
-                    ? 'border-gold/60 bg-gold/10'
-                    : isUnlocked
-                    ? 'border-line/20 bg-foreground/5 hover:border-line/40'
-                    : 'border-line/5 bg-black/20 dark:bg-background/40 opacity-40 hover:opacity-70'
-                }`}
-              >
-                {isCurrent && (
-                  <span className="absolute -top-1.5 px-1 py-0.2 text-[9px] bg-gold text-navy-950 rounded-full font-bold">
-                    NOW
-                  </span>
+          <div className="mt-4">
+            <div className="w-full h-1.5 rounded-full bg-foreground/10 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gold transition-all duration-700 ease-out"
+                style={{ width: `${profile.levelProgressPercent}%` }}
+              />
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-foreground/55 mt-2">
+              <span className="font-serif">
+                {T(
+                  lang,
+                  `累計入帳 ${profile.creditsGranted} 點機緣 · 每 ${profile.creditsPerXp} 點 = 1 XP`,
+                  `${profile.creditsGranted} Karma granted · ${profile.creditsPerXp} pts = 1 XP`
                 )}
-                <span className="text-xl mb-1">{realm.badge}</span>
-                <span className="text-[11px] font-serif text-foreground/90 text-center leading-tight">
-                  {realm.name[langKey]}
-                </span>
-                <span className="text-[9px] text-foreground/40 mt-1">
-                  {realm.minXp} XP
-                </span>
-              </button>
-            )
-          })}
-        </div>
-
-        {/* Selected Realm Detail Card */}
-        {activeRealmInfo && (
-          <motion.div
-            key={activeRealmInfo.tier}
-            initial={{ opacity: 0, y: 5 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="mt-4 p-4 rounded-xl bg-surface/60 border border-gold/20 text-xs sm:text-sm space-y-1.5"
-          >
-            <div className="flex items-center justify-between">
-              <span className="font-serif font-bold text-gold flex items-center gap-1.5">
-                <span>{activeRealmInfo.badge}</span>
-                <span>{activeRealmInfo.title[langKey]}</span>
               </span>
-              <span className="text-foreground/50 text-[11px]">
-                {T(lang, '解鎖要求', 'Requirement')}: {activeRealmInfo.minXp} XP
+              <span className="font-mono tabular-nums">
+                {current.minXp} → {profile.nextRealm ? `${profile.nextRealm.minXp} XP` : '∞'}
               </span>
             </div>
-            <p className="text-foreground/70 leading-relaxed">
-              {activeRealmInfo.description[langKey]}
-            </p>
-            <p className="text-gold/60 italic font-serif text-[11px]">
-              {activeRealmInfo.quote[langKey]}
-            </p>
-          </motion.div>
-        )}
+          </div>
+        </section>
+
+        {/* 2. Credit Grant Sources Strip (3 hairline-divided columns) */}
+        <section className="grid grid-cols-3 divide-x divide-gold/15 text-center">
+          <div className="py-3.5 px-2">
+            <div className="text-[11px] font-serif text-foreground/60">{T(lang, '結緣充值', 'Recharges')}</div>
+            <div className="text-sm sm:text-base font-mono font-semibold text-gold tabular-nums mt-0.5">
+              {profile.creditBreakdown.purchase} <span className="text-[11px] font-serif font-normal text-foreground/50">{T(lang, '點', 'pts')}</span>
+            </div>
+          </div>
+          <div className="py-3.5 px-2">
+            <div className="text-[11px] font-serif text-foreground/60">{T(lang, '分享與禮遇', 'Shares & Daily')}</div>
+            <div className="text-sm sm:text-base font-mono font-semibold text-gold tabular-nums mt-0.5">
+              {profile.creditBreakdown.rewards} <span className="text-[11px] font-serif font-normal text-foreground/50">{T(lang, '點', 'pts')}</span>
+            </div>
+          </div>
+          <div className="py-3.5 px-2">
+            <div className="text-[11px] font-serif text-foreground/60">{T(lang, '補償與贈予', 'Grants')}</div>
+            <div className="text-sm sm:text-base font-mono font-semibold text-gold tabular-nums mt-0.5">
+              {profile.creditBreakdown.other} <span className="text-[11px] font-serif font-normal text-foreground/50">{T(lang, '點', 'pts')}</span>
+            </div>
+          </div>
+        </section>
+
+        {/* 3. Master Reflection Line */}
+        <section className="px-5 sm:px-6 py-4 flex items-start gap-3">
+          <MasterXuanIcon size={20} className="shrink-0 mt-0.5" />
+          <p className="text-xs sm:text-sm font-serif text-foreground/80 leading-relaxed italic">
+            「{profile.masterGreeting[langKey]}」
+          </p>
+        </section>
+
+        {/* 4. Nine Realms Stepper */}
+        <section className="p-5 sm:p-6">
+          <div className="flex items-center justify-between mb-3.5">
+            <h3 className="text-xs font-serif tracking-widest text-gold uppercase">
+              {T(lang, '易道九階', 'Nine Realms')}
+            </h3>
+            <span className="text-[11px] text-foreground/50 font-serif">
+              {T(lang, '點選查看各階詳解', 'Select a tier')}
+            </span>
+          </div>
+
+          <div className="grid grid-cols-3 sm:grid-cols-9 gap-1.5">
+            {profile.realms.map((realm) => {
+              const isCurrent = realm.tier === profile.tier
+              const isUnlocked = profile.xp >= realm.minXp
+              const isSelected = activeRealmInfo.tier === realm.tier
+
+              return (
+                <button
+                  key={realm.tier}
+                  type="button"
+                  onClick={() => setSelectedRealm(realm)}
+                  className={`relative flex flex-col items-center justify-center py-2.5 px-1 rounded-xl border transition-colors cursor-pointer ${
+                    isSelected
+                      ? 'border-gold bg-gold/15 text-gold'
+                      : isCurrent
+                      ? 'border-gold/50 bg-gold/10 text-gold'
+                      : isUnlocked
+                      ? 'border-gold/15 bg-background/40 text-foreground/80 hover:border-gold/40'
+                      : 'border-gold/10 bg-background/20 text-foreground/45 hover:text-foreground/70'
+                  }`}
+                >
+                  {isCurrent && (
+                    <span className="absolute -top-1.5 px-1.5 py-0.5 text-[9px] bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] rounded-full font-bold leading-none">
+                      NOW
+                    </span>
+                  )}
+                  <span className="text-base font-serif">{realm.badge}</span>
+                  <span className="text-[10px] font-mono tabular-nums mt-0.5 opacity-75">
+                    {realm.minXp}
+                  </span>
+                </button>
+              )
+            })}
+          </div>
+
+          {activeRealmInfo && (
+            <motion.div
+              key={activeRealmInfo.tier}
+              initial={{ opacity: 0, y: 4 }}
+              animate={{ opacity: 1, y: 0 }}
+              className="mt-4 pt-3.5 border-t border-gold/15 text-xs space-y-1"
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="font-serif font-medium text-gold">
+                  {activeRealmInfo.title[langKey]}
+                </span>
+                <span className="text-foreground/55 font-mono tabular-nums text-[11px]">
+                  {activeRealmInfo.minXp} XP
+                </span>
+              </div>
+              <p className="text-foreground/75 leading-relaxed">
+                {activeRealmInfo.description[langKey]}
+              </p>
+              <p className="text-gold/75 italic font-serif text-[11px]">
+                {activeRealmInfo.quote[langKey]}
+              </p>
+            </motion.div>
+          )}
+        </section>
       </div>
 
-      {/* ── 5. Metaphysical Achievements Wall (術數修為印記) ── */}
-      <div className="oriental-sanctuary-card rounded-2xl p-6 border border-gold/25">
-        <div className="flex items-center justify-between mb-4 pb-3 border-b border-gold/15">
-          <div className="flex items-center gap-2">
-            <SparkleIcon size={20} className="text-gold" />
-            <h3 className="font-serif text-lg text-gold">{T(lang, '術數修為印記', 'Achievements & Seals')}</h3>
-          </div>
-          <span className="text-xs text-foreground/50 font-serif">
-            {profile.achievements.filter(a => a.unlocked).length} / {profile.achievements.length} {T(lang, '已點亮', 'Unlocked')}
+      {/* 5. Achievements & Seals (Usage Milestones) */}
+      <div className="oriental-sanctuary-card p-5 sm:p-6">
+        <div className="flex items-center justify-between mb-4">
+          <h3 className="text-xs font-serif tracking-widest text-gold uppercase">
+            {T(lang, '術數修為印記', 'Achievements & Seals')}
+          </h3>
+          <span className="text-xs text-foreground/55 font-mono tabular-nums">
+            {profile.achievements.filter(a => a.unlocked).length} / {profile.achievements.length}
           </span>
         </div>
 
@@ -278,34 +230,34 @@ export default function GrowthTab() {
           {profile.achievements.map((item: Achievement) => (
             <div
               key={item.id}
-              className={`p-3.5 rounded-xl border flex items-start gap-3 transition-all ${
+              className={`p-3.5 rounded-xl border flex items-start gap-3 transition-colors ${
                 item.unlocked
-                  ? 'border-gold/40 bg-gold/10 shadow-sm'
-                  : 'border-line/10 bg-black/20 dark:bg-background/40 opacity-60'
+                  ? 'border-gold/30 bg-gold/5'
+                  : 'border-gold/10 bg-background/30 opacity-65'
               }`}
             >
               <div
-                className={`w-10 h-10 rounded-full flex items-center justify-center text-xl flex-shrink-0 ${
+                className={`w-9 h-9 rounded-full flex items-center justify-center text-base font-serif shrink-0 border ${
                   item.unlocked
-                    ? 'bg-gold/20 text-gold border border-gold/40'
-                    : 'bg-foreground/5 text-foreground/30 border border-line/10'
+                    ? 'bg-gold/15 text-gold border-gold/35'
+                    : 'bg-foreground/5 text-foreground/40 border-gold/10'
                 }`}
               >
                 {item.icon}
               </div>
 
               <div className="flex-1 min-w-0">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between gap-2">
                   <h4 className="font-serif text-sm font-medium text-foreground truncate">
                     {item.name[langKey]}
                   </h4>
                   {item.unlocked ? (
-                    <span className="text-[10px] text-gold font-bold px-1.5 py-0.5 rounded bg-gold/15 border border-gold/30 inline-flex items-center gap-1 font-serif">
-                      <CheckSealIcon size={12} color="#d4a853" />
+                    <span className="text-[10px] text-gold inline-flex items-center gap-1 font-serif shrink-0">
+                      <CheckSealIcon size={12} color="currentColor" />
                       <span>{T(lang, '已得', 'Unlocked')}</span>
                     </span>
                   ) : (
-                    <span className="text-[10px] text-foreground/40 font-mono">
+                    <span className="text-[10px] text-foreground/50 font-mono tabular-nums shrink-0">
                       {item.currentVal} / {item.targetVal}
                     </span>
                   )}
@@ -316,9 +268,9 @@ export default function GrowthTab() {
                 </p>
 
                 {!item.unlocked && (
-                  <div className="w-full bg-background rounded-full h-1.5 mt-2 overflow-hidden border border-line/10">
+                  <div className="w-full bg-foreground/10 rounded-full h-1 mt-2 overflow-hidden">
                     <div
-                      className="bg-gold/50 h-full rounded-full transition-all duration-500"
+                      className="bg-gold/60 h-full rounded-full transition-all duration-500"
                       style={{ width: `${item.progress}%` }}
                     />
                   </div>

@@ -1,5 +1,6 @@
 import { describe, it, expect } from 'vitest'
 import { buildMasterSystemPrompt } from '../systemPrompt/buildSystemPrompt'
+import { buildGuestMasterSystemPrompt } from '../guestChat'
 
 /**
  * Regression tests for the rendered Master system prompt.
@@ -257,6 +258,37 @@ describe('buildMasterSystemPrompt — divination guidance & timely closure (Issu
     expect(prompt).toMatch(/累了/)
     expect(prompt).toMatch(/再见|再見/)
     expect(prompt).toMatch(/晚安/)
+  })
+})
+
+describe('buildMasterSystemPrompt — classical erudition & historical citations (引經據典)', () => {
+  it('guides the master to weave authentic citations from the Twenty-Four Histories, classics, and lore', () => {
+    const prompt = buildMasterSystemPrompt(baseInput)
+    expect(prompt).toContain('Classical erudition — citing histories, classics, and lore')
+    expect(prompt).toContain('二十四史')
+    expect(prompt).toContain('《史記·殷本紀》')
+    expect(prompt).toContain('《資治通鑑》')
+    expect(prompt).toContain('《左傳》')
+    expect(prompt).toContain('《周易》')
+  })
+
+  it('enforces strict anti-fabrication guardrails and restraint on non-substantive turns', () => {
+    const prompt = buildMasterSystemPrompt(baseInput)
+    expect(prompt).toContain('Strict historical integrity (嚴禁杜撰)')
+    expect(prompt).toContain('NEVER fabricate')
+    expect(prompt).toContain('Fabricating classical quotes')
+    expect(prompt).toContain('When NOT to cite')
+  })
+
+  it('automatically propagates classical citation guidance into homepage guest Master prompt', () => {
+    const guestPrompt = buildGuestMasterSystemPrompt({
+      lang: 'zh-TW',
+      currentDateTime: baseInput.currentDateTime,
+      turn: 1,
+    })
+    expect(guestPrompt).toContain('Classical erudition — citing histories, classics, and lore')
+    expect(guestPrompt).toContain('二十四史')
+    expect(guestPrompt).toContain('Strict historical integrity (嚴禁杜撰)')
   })
 })
 

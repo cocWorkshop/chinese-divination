@@ -7,10 +7,15 @@ import Link from 'next/link'
 import { useLang } from '@/components/LanguageContext'
 import { OAuthButtons } from '@/components/auth/OAuthButtons'
 import YinYangIcon from '@/components/YinYangIcon'
+import MysticalLoader from '@/components/MysticalLoader'
 import { T } from '@/lib/i18n'
 
 export default function LoginPage() {
-  return <Suspense><LoginInner /></Suspense>
+  return (
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center"><MysticalLoader variant="page" /></div>}>
+      <LoginInner />
+    </Suspense>
+  )
 }
 
 function LoginInner() {

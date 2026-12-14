@@ -7,10 +7,15 @@ import toast from 'react-hot-toast'
 import { useLang } from '@/components/LanguageContext'
 import { OAuthButtons } from '@/components/auth/OAuthButtons'
 import { GiftVesselIcon, AlertIcon, SunMoonIcon } from '@/components/DivinationIcons'
+import MysticalLoader from '@/components/MysticalLoader'
 import { T } from '@/lib/i18n'
 
 export default function RegisterPage() {
-  return <Suspense><RegisterInner /></Suspense>
+  return (
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center"><MysticalLoader variant="page" /></div>}>
+      <RegisterInner />
+    </Suspense>
+  )
 }
 
 function validatePassword(pwd: string, lang: string): string | null {

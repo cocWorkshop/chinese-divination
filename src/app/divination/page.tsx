@@ -81,9 +81,9 @@ export default function DivinationPage() {
   }, [])
 
   return (
-    <div className="relative flex-1 flex flex-col min-h-[calc(100vh-4rem)] -mb-20 overflow-y-auto">
+    <div className={`relative flex-1 flex flex-col min-h-[calc(100vh-4rem)] ${isExpanded ? 'lg:min-h-0' : 'overflow-y-auto'}`}>
       {/* Unified Sanctuary Workspace: Frameless Almanac Header + 6 Oracle Cards + Quiet Master Bar */}
-      <div className="relative z-10 flex-1 flex flex-col justify-center py-8 sm:py-12 px-4 sm:px-6 max-w-4xl mx-auto w-full">
+      <div className={`relative z-10 flex-1 flex flex-col justify-center px-4 sm:px-6 max-w-4xl mx-auto w-full ${isExpanded ? 'py-6 sm:py-8' : 'py-8 sm:py-12'}`}>
         <AnimatePresence mode="wait">
           <motion.div
             key="services-grid"

@@ -10,6 +10,7 @@ import { CREDIT_PACKS, type PackId } from '@/lib/creditPacks'
 import { T } from '@/lib/i18n'
 import BackButton from '@/components/BackButton'
 import MysticalLoader from '@/components/MysticalLoader'
+import ShareEarnSection from '@/components/share/ShareEarnSection'
 
 function SubscribeContent() {
   const { data: session } = useSession()
@@ -67,7 +68,7 @@ function SubscribeContent() {
   const masterCost = costs?.master ?? 1
 
   return (
-    <div className="flex-1 pt-6 sm:pt-10 pb-16 px-4">
+    <div className="flex-1 py-6 sm:py-8 px-4">
       <div className="max-w-4xl mx-auto">
         {/* 1. Unified Top-Left Minimal Back + Inline Header */}
         <header className="flex flex-wrap items-center gap-3 mb-6">
@@ -255,10 +256,10 @@ function SubscribeContent() {
           })}
         </section>
 
-        {/* Single Quiet Footnote */}
-        <p className="text-center mt-7 text-xs font-serif text-foreground/55">
-          {T(lang, '機緣永久留存，無過期限制 · 安全結帳由 Stripe 提供', 'Karma never expires · Secure checkout powered by Stripe')}
-        </p>
+        {/* 4. Integrated Share & Earn Karma Section */}
+        <div className="mt-8">
+          <ShareEarnSection headingAs="h2" />
+        </div>
       </div>
     </div>
   )
@@ -270,7 +271,7 @@ export default function SubscribePage() {
     <Suspense
       fallback={
         <div className="flex-1 flex items-center justify-center py-24">
-          <MysticalLoader lang={lang} />
+          <MysticalLoader lang={lang} variant="page" />
         </div>
       }
     >

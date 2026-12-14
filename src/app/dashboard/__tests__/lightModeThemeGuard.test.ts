@@ -32,25 +32,26 @@ describe('Dashboard & Growth System Dual-Theme (Light / Dark Mode) Integrity Gua
     // Primary CTA (+ 新占卜) uses unified dual-theme solid surface + PlusIcon
     expect(content).toContain('<PlusIcon size={13} />')
     expect(content).toContain('bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205]')
-    // Minimal underline filter tabs + inline search input
+    // Minimal underline filter tabs without redundant search box clutter
     expect(content).toContain('border-gold text-gold font-semibold')
-    expect(content).toContain('type="search"')
+    expect(content).not.toContain('type="search"')
     // Framed unified DivinationIcon slot
     expect(content).toContain('w-9 h-9 rounded-xl bg-gold/5 border border-gold/15')
     // Content-first row hierarchy: headline prioritizes question / subject over repeated category labels
     expect(content).toContain('const headline = r.question || subject || fallbackPreview || typeLabel')
   })
 
-  it('keeps GrowthTab hero seal and Master Xuanji reflection free of hardcoded dark backgrounds in Light Mode', () => {
+  it('keeps GrowthTab hero seal and Profile tabs free of hardcoded dark backgrounds or heavy gradient pills in Light Mode', () => {
     const content = fs.readFileSync(growthTabPath, 'utf-8')
     const profileContent = fs.readFileSync(profilePagePath, 'utf-8')
 
     expect(content).not.toContain('rgba(10,17,40')
     expect(content).not.toContain('rgba(0,0,0,0.6)')
-    expect(content).toContain('bg-gold/10 dark:bg-black/40 text-gold')
+    expect(content).toContain('border-gold/35 bg-gold/10')
 
-    // Profile tab bar also avoids muddy bg-gold text-navy-950 on light mode
-    expect(profileContent).not.toContain('bg-gold text-navy-950 shadow-md shadow-gold/10')
-    expect(profileContent).toContain('bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853]')
+    // Profile tab bar uses minimalist hairline underline (no muddy bg-gold text-navy-950 or heavy yellow gradient pill)
+    expect(profileContent).not.toContain('bg-gold text-navy-950')
+    expect(profileContent).not.toContain('from-[#e5bf69]')
+    expect(profileContent).toContain('after:bg-gold')
   })
 })

@@ -15,10 +15,13 @@
  *   - xuanji:portraitEnabledChanged the portrait feature toggle flipped
  */
 
+import type { CelestialRitualPayload } from './celestialSky'
+
 export interface XuanjiEventMap {
   'xuanji:readingComplete': { readingId: string; type: string }
   'xuanji:readingsChanged': undefined
   'xuanji:portraitEnabledChanged': { enabled: boolean }
+  'xuanji:celestialRitual': CelestialRitualPayload
 }
 
 export function publish<K extends keyof XuanjiEventMap>(

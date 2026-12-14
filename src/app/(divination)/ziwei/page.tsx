@@ -90,7 +90,7 @@ const webAppJsonLd = {
 
 export default function ZiWeiLandingPage() {
   return (
-    <div className="min-h-screen">
+    <div className="flex-1">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"

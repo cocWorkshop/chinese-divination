@@ -377,7 +377,7 @@ option {
 /* Thin theme-aware scrollbar (poster modal lists etc.) */
 .custom-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: var(--text-muted) transparent;
+  scrollbar-color: rgba(212, 168, 83, 0.24) transparent;
 }
 .custom-scrollbar::-webkit-scrollbar {
   width: 4px;
@@ -386,8 +386,11 @@ option {
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: var(--text-muted);
+  background: rgba(212, 168, 83, 0.24);
   border-radius: 2px;
+}
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+  background: rgba(212, 168, 83, 0.45);
 }
 
 /* Ziwei markdown rendering */

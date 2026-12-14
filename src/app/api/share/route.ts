@@ -17,6 +17,78 @@ function getBaseUrl(req?: NextRequest): string {
   return 'http://localhost:8088'
 }
 
+/**
+ * GET /api/share?code=<optional>
+ * Returns authentic referral performance stats for the authenticated user:
+ * - invitedCount: number of claimed ShareLink rows
+ * - totalCreditsEarned: total Karma earned from share referrals
+ * - shareBonus / registerBonus: live AdminSetting values
+ * - activeCode: latest unclaimed share code (if any)
+ * - codeStatus: status of the requested `?code=` ('active' | 'used' | 'unknown')
+ */
+export async function GET(req: NextRequest) {
+  const session = await auth()
+  if (!session?.user?.id) {
+    return NextResponse.json(
+      {
+        error: 'Unauthorized',
+        code: 'UNAUTHORIZED',
+        message: '請先登入 / Please log in first',
+      },
+      { status: 401 }
+    )
+  }
+
+  const userId = session.user.id
+  const requestedCode = req.nextUrl.searchParams.get('code')?.trim() || null
+
+  const [invitedCount, creditAgg, settings, latestActive, requestedLink] = await Promise.all([
+    prisma.shareLink.count({ where: { userId, used: true } }),
+    prisma.creditLog.aggregate({
+      where: { userId, action: 'grant_share', amount: { gt: 0 }, note: 'sharer' },
+      _sum: { amount: true },
+    }),
+    prisma.adminSetting.findMany({
+      where: { key: { in: ['shareBonus', 'registerBonus'] } },
+      select: { key: true, value: true },
+    }),
+    prisma.shareLink.findFirst({
+      where: { userId, used: false },
+      orderBy: { createdAt: 'desc' },
+      select: { code: true },
+    }),
+    requestedCode
+      ? prisma.shareLink.findFirst({
+          where: { userId, code: requestedCode },
+          select: { used: true, usedAt: true },
+        })
+      : Promise.resolve(null),
+  ])
+
+  const settingsMap = new Map(settings.map((s) => [s.key, s.value]))
+  const shareBonus = parseInt(settingsMap.get('shareBonus') ?? '3', 10) || 3
+  const registerBonus = parseInt(settingsMap.get('registerBonus') ?? '6', 10) || 6
+  const loggedEarned = creditAgg._sum?.amount ?? 0
+  // Account gracefully for historical referral signups before CreditLog auditing was added
+  const totalCreditsEarned = Math.max(loggedEarned, invitedCount * shareBonus)
+
+  const codeStatus: 'active' | 'used' | 'unknown' = requestedLink
+    ? requestedLink.used
+      ? 'used'
+      : 'active'
+    : 'unknown'
+
+  return NextResponse.json({
+    invitedCount,
+    totalCreditsEarned,
+    shareBonus,
+    registerBonus,
+    activeCode: latestActive?.code ?? null,
+    codeStatus,
+    usedAt: requestedLink?.usedAt?.toISOString() ?? null,
+  })
+}
+
 export async function POST(req: NextRequest) {
   const session = await auth()
   if (!session?.user?.id) {

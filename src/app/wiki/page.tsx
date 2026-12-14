@@ -8,6 +8,7 @@ import { DivinationIcon, SunMoonIcon, MasterSageIcon } from '@/components/Divina
 import BackButton from '@/components/BackButton'
 import { useLang } from '@/components/LanguageContext'
 import { T } from '@/lib/i18n'
+import MysticalLoader from '@/components/MysticalLoader'
 
 interface Article {
   slug: string
@@ -45,7 +46,7 @@ export default function WikiPage() {
   }, [filter])
 
   return (
-    <div className="flex-1 min-h-screen py-6 sm:py-10 pb-20 px-4">
+    <div className="flex-1 py-6 sm:py-10 px-4">
       <div className="max-w-4xl mx-auto space-y-6">
         {/* Unified Top-Left Minimal Back + Title Header */}
         <header className="flex flex-wrap items-center gap-3">
@@ -80,8 +81,13 @@ export default function WikiPage() {
 
         {/* Articles grid */}
         {loading ? (
-          <div className="text-center text-foreground/40 py-16 animate-pulse font-serif text-sm">
-            {T(lang, '載入典籍中...', 'Consulting archive...')}
+          <div className="py-14 flex items-center justify-center">
+            <MysticalLoader
+              lang={lang}
+              variant="page"
+              size="sm"
+              message={T(lang, '載入典籍中...', 'Loading archive...')}
+            />
           </div>
         ) : articles.length === 0 ? (
           <div className="text-center text-foreground/40 py-16 font-serif oriental-sanctuary-card p-8 rounded-2xl">

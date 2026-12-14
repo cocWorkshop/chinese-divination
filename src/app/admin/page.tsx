@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react'
 import { motion } from 'framer-motion'
 import YinYangIcon from '@/components/YinYangIcon'
+import MysticalLoader from '@/components/MysticalLoader'
 
 interface Stats {
   totalUsers: number
@@ -28,7 +29,11 @@ export default function AdminDashboard() {
     fetch('/api/admin/stats').then(r => r.json()).then(setStats).finally(() => setLoading(false))
   }, [])
 
-  if (loading) return <div className="p-8 text-gold animate-pulse">Loading...</div>
+  if (loading) return (
+    <div className="py-16 flex items-center justify-center">
+      <MysticalLoader variant="page" size="sm" />
+    </div>
+  )
   if (!stats) return <div className="p-8 text-red-400">Failed to load stats</div>
 
   const cards = [

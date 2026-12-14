@@ -2,26 +2,22 @@
 
 import { useState, useEffect, useRef } from 'react'
 import Link from 'next/link'
-import { useRouter, usePathname } from 'next/navigation'
+import { usePathname } from 'next/navigation'
 import { useSession, signOut } from 'next-auth/react'
 import { useLang } from './LanguageContext'
 import { useTheme } from './ThemeProvider'
 import { T } from '@/lib/i18n'
-import toast from 'react-hot-toast'
 import NotificationBell from './NotificationBell'
 import FeedbackModal from './FeedbackModal'
 import { SunMoonIcon, ScrollIcon, MasterXuanIcon } from './DivinationIcons'
 import { useOptionalMasterChatActions } from './master/MasterChatContext'
-import YinYangIcon from './YinYangIcon'
 
 export default function Navbar() {
   const { data: session } = useSession()
   const { lang, setLang } = useLang()
   const { theme, toggleTheme } = useTheme()
-  const router = useRouter()
   const [menuOpen, setMenuOpen] = useState(false)
   const [userMenuOpen, setUserMenuOpen] = useState(false)
-  const [sharing, setSharing] = useState(false)
   const [showWiki, setShowWiki] = useState(false)
   const [feedbackOpen, setFeedbackOpen] = useState(false)
   const mobileMenuRef = useRef<HTMLDivElement>(null)
@@ -112,31 +108,6 @@ export default function Navbar() {
     document.title = T(lang, '玄機 - 古法智慧，現代傳承', 'XuanJi - Ancient Wisdom, Modern Heritage')
   }, [lang])
 
-  const handleShare = async () => {
-    if (!session) return
-    setSharing(true)
-    try {
-      const res = await fetch('/api/share', { method: 'POST' })
-      const data = await res.json()
-      if (res.ok && data.code) {
-        router.push(`/share/${data.code}`)
-      } else {
-        const errorMsg = data.code === 'TOO_MANY_ACTIVE_LINKS' || data.error?.includes('Too many active share links')
-          ? T(lang, '已有過多有效分享連結，請先分享現有連結', 'Too many active share links. Please share your existing links first.')
-          : data.code === 'RATE_LIMITED' || data.error?.includes('Too many requests')
-          ? T(lang, '操作過於頻繁，請稍候再試', 'Too many requests. Please try again later.')
-          : data.code === 'UNAUTHORIZED' || data.error === 'Unauthorized'
-          ? T(lang, '請先登入', 'Please log in first')
-          : T(lang, '操作失敗，請稍候再試', data.error || 'Failed, please try again later')
-        toast.error(errorMsg)
-      }
-    } catch {
-      toast.error(T(lang, '網絡錯誤', 'Network error'))
-    } finally {
-      setSharing(false)
-    }
-  }
-
   if (isFunnel) return null
 
   const isDivination = pathname?.startsWith('/divination') ?? false
@@ -173,16 +144,6 @@ export default function Navbar() {
             <Link href="/subscribe" className={navLinkCls(isSubscribe)}>
               {T(lang, '機緣商店', 'Karma Shop')}
             </Link>
-            {session && (
-              <button
-                onClick={handleShare}
-                disabled={sharing}
-                className="text-foreground/80 hover:text-gold transition-colors disabled:opacity-50 inline-flex items-center gap-1 font-serif text-sm tracking-wide cursor-pointer"
-              >
-                <span className="text-gold/70 text-xs">✧</span>
-                <span>{T(lang, '分享賺機緣', 'Share for Karma')}</span>
-              </button>
-            )}
             {showWiki && (
               <Link href="/wiki" className={`${navLinkCls(isWiki)} inline-flex items-center gap-1`}>
                 <ScrollIcon size={14} className="text-gold/70" />
@@ -418,12 +379,6 @@ export default function Navbar() {
           <Link href="/subscribe" className="text-foreground/80 hover:text-gold py-1.5" onClick={() => setMenuOpen(false)}>
               {T(lang, '機緣商店', 'Karma Shop')}
           </Link>
-          {session && (
-            <button onClick={() => { handleShare(); setMenuOpen(false) }} className="text-left text-foreground/80 hover:text-gold py-1.5 inline-flex items-center gap-2 font-serif text-sm">
-              <span className="text-gold">✧</span>
-                <span>{T(lang, '分享賺機緣', 'Share for Karma')}</span>
-            </button>
-          )}
           {showWiki && (
             <Link href="/wiki" className="text-foreground/80 hover:text-gold py-1.5 inline-flex items-center gap-2 font-serif text-sm" onClick={() => setMenuOpen(false)}>
               <ScrollIcon size={15} className="text-gold" />

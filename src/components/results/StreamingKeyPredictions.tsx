@@ -4,6 +4,7 @@ import { motion } from 'framer-motion'
 import { KeyPredictionIcon } from '@/components/DivinationIcons'
 import { useLang } from '../LanguageContext'
 import { T } from '@/lib/i18n'
+import { sortKeyPredictionsChronologically } from '@/lib/divination/keyPredictions'
 
 export interface PredictionItem {
   age?: string
@@ -58,7 +59,9 @@ export default function StreamingKeyPredictions({
     return null
   }
 
-  const items = hasContent ? predictions : T(lang, SKELETON_PREDICTIONS.zh, SKELETON_PREDICTIONS.en)
+  const items = hasContent
+    ? sortKeyPredictionsChronologically(predictions)
+    : T(lang, SKELETON_PREDICTIONS.zh, SKELETON_PREDICTIONS.en)
 
   return (
     <motion.section

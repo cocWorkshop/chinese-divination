@@ -10,6 +10,7 @@ import type { DivinationHandler, DivinationContext, CalculationResult } from '..
 import { extractBirthInputs, hasBirthDateTime } from '../_birthProfile'
 import { buildGenericUserMessage } from '../_fallback'
 import { getSuggestedQuestionsPrompt } from '../_suggestedQuestions'
+import { sortKeyPredictionsChronologically, type KeyPredictionLike } from '@/lib/divination/keyPredictions'
 import { baziSchemaV2 } from '../../schemas/bazi.schema'
 import { schemaToLLMTemplate } from '../../schemas/_toLLMTemplate'
 
@@ -164,6 +165,19 @@ ${birth.birthEnvironment ? `- 出生环境：${birth.birthEnvironment}` : ''}`
     if (chart.ownSignPillar) llmResult.ownSignPillar = chart.ownSignPillar
     if (chart.bodySignPillar) llmResult.bodySignPillar = chart.bodySignPillar
     if (chart.fetalOriginPillar) llmResult.fetalOriginPillar = chart.fetalOriginPillar
+
+    // Deterministically sort keyPredictions chronologically (earliest -> latest)
+    if (Array.isArray(llmResult.keyPredictions) && llmResult.keyPredictions.length > 1) {
+      const firstDaYun = chart.daYun?.[0]
+      const birthYear =
+        firstDaYun && typeof firstDaYun.startYear === 'number' && typeof firstDaYun.startAge === 'number'
+          ? firstDaYun.startYear - firstDaYun.startAge
+          : null
+      llmResult.keyPredictions = sortKeyPredictionsChronologically(
+        llmResult.keyPredictions as KeyPredictionLike[],
+        { birthYear },
+      )
+    }
   },
 
   buildSchema(ctx) {

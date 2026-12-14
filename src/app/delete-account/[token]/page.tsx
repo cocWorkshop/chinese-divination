@@ -80,7 +80,7 @@ export default function DeleteAccountPage() {
           animate={{ opacity: 1 }}
           className={cardStyle + " oriental-sanctuary-card text-center"}
         >
-          <MysticalLoader size="md" message={T(lang, '驗證中...', 'Verifying...')} />
+          <MysticalLoader lang={lang} variant="page" size="md" message={T(lang, '驗證中...', 'Verifying...')} />
         </motion.div>
       </div>
     )

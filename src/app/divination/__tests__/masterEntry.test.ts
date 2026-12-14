@@ -157,8 +157,10 @@ describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3
     // Vertical centering when viewport height is sufficient (min-h-[calc(100vh-4rem)] + justify-center)
     expect(pageContent).toContain('min-h-[calc(100vh-4rem)]')
     expect(pageContent).toContain('justify-center')
-    // Offsets <main>'s layout pb-20 to avoid forcing an artificial vertical scrollbar
-    expect(pageContent).toContain('-mb-20')
+    // MainContent no longer adds pb-20 dead space, so /divination needs no -mb-20 hack
+    const mainContent = fs.readFileSync(path.resolve(__dirname, '../../../components/MainContent.tsx'), 'utf-8')
+    expect(mainContent).not.toContain('pb-20')
+    expect(pageContent).not.toContain('-mb-20')
 
     // Unified cohesive sanctuary layout: DailyAlmanacCard header + 6 oracle cards + inline MasterEntryCard
     expect(pageContent).toContain('<DailyAlmanacCard')

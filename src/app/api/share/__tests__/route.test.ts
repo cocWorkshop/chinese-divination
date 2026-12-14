@@ -11,6 +11,12 @@ const { authMock, prismaMock, rateLimitMock } = vi.hoisted(() => ({
       deleteMany: vi.fn(),
       create: vi.fn(),
     },
+    creditLog: {
+      aggregate: vi.fn(),
+    },
+    adminSetting: {
+      findMany: vi.fn(),
+    },
   },
   rateLimitMock: vi.fn(),
 }))
@@ -27,7 +33,7 @@ vi.mock('@/lib/rateLimiter', () => ({
   rateLimit: (...args: unknown[]) => rateLimitMock(...args),
 }))
 
-import { POST } from '../route'
+import { GET, POST } from '../route'
 
 describe('Share Route (/api/share)', () => {
   beforeEach(() => {
@@ -148,5 +154,38 @@ describe('Share Route (/api/share)', () => {
     expect(json.code).toBe('RATE_LIMITED')
     expect(json.error).toContain('Too many requests')
     expect(json.message).toContain('操作過於頻繁')
+  })
+
+  describe('GET /api/share (referral performance stats)', () => {
+    it('returns 401 when unauthenticated', async () => {
+      authMock.mockResolvedValueOnce(null)
+      const req = new NextRequest('http://localhost:8088/api/share')
+      const res = await GET(req)
+      expect(res.status).toBe(401)
+    })
+
+    it('returns real invitedCount, totalCreditsEarned, live bonuses, and codeStatus', async () => {
+      authMock.mockResolvedValueOnce({ user: { id: 'user_123' } })
+      prismaMock.shareLink.count.mockResolvedValueOnce(4)
+      prismaMock.creditLog.aggregate.mockResolvedValueOnce({ _sum: { amount: 12 } })
+      prismaMock.adminSetting.findMany.mockResolvedValueOnce([
+        { key: 'shareBonus', value: '3' },
+        { key: 'registerBonus', value: '6' },
+      ])
+      prismaMock.shareLink.findFirst
+        .mockResolvedValueOnce({ code: 'fresh_code_999' })
+        .mockResolvedValueOnce({ used: true, usedAt: new Date('2026-12-10T00:00:00Z') })
+
+      const req = new NextRequest('http://localhost:8088/api/share?code=old_claimed_code')
+      const res = await GET(req)
+      expect(res.status).toBe(200)
+      const json = await res.json()
+      expect(json.invitedCount).toBe(4)
+      expect(json.totalCreditsEarned).toBe(12)
+      expect(json.shareBonus).toBe(3)
+      expect(json.registerBonus).toBe(6)
+      expect(json.activeCode).toBe('fresh_code_999')
+      expect(json.codeStatus).toBe('used')
+    })
   })
 })

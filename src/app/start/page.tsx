@@ -6,6 +6,7 @@ import Link from 'next/link'
 import { motion, AnimatePresence } from 'framer-motion'
 import toast from 'react-hot-toast'
 import YinYangIcon from '@/components/YinYangIcon'
+import MysticalLoader from '@/components/MysticalLoader'
 import { AlertIcon } from '@/components/DivinationIcons'
 import BirthplaceInput from '@/components/BirthplaceInput'
 import HelpTooltip from '@/components/HelpTooltip'
@@ -38,7 +39,7 @@ const SHICHEN = [
 
 export default function StartPage() {
   return (
-    <Suspense fallback={<div className="min-h-[70vh] flex items-center justify-center text-gold/60">載入中...</div>}>
+    <Suspense fallback={<div className="flex-1 flex items-center justify-center py-16"><MysticalLoader variant="page" /></div>}>
       <StartPageInner />
     </Suspense>
   )

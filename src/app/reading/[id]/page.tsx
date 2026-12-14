@@ -218,7 +218,7 @@ export default function ReadingDetailPage() {
 
   // Not-found / pending / failed states.
   return (
-    <div className="flex-1 py-8 sm:py-12 px-3 sm:px-6 max-w-5xl mx-auto w-full overflow-x-hidden">
+    <div className="flex-1 flex flex-col py-6 sm:py-8 px-3 sm:px-6 max-w-5xl mx-auto w-full overflow-x-hidden">
       <div className="mb-4">
         <BackButton fallbackHref="/dashboard" />
       </div>
@@ -231,7 +231,7 @@ export default function ReadingDetailPage() {
           <p className="font-serif">{T(lang, '找不到此記錄', 'Reading not found')}</p>
         </div>
       ) : (
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="w-full min-w-0">
+        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} className="flex-1 flex flex-col w-full min-w-0">
           {/* Lightweight header for transient states. */}
           <div className="mb-5 flex flex-wrap items-center gap-2">
             <span className="px-2.5 py-1 bg-gold/15 text-gold text-xs rounded-full border border-gold/30 inline-flex items-center gap-1.5 font-serif">

@@ -2,114 +2,169 @@ import { describe, it, expect } from 'vitest'
 import {
   calculateGrowth,
   checkAchievements,
+  summarizeCreditGrantRows,
   REALM_TIERS,
+  CREDITS_PER_XP,
   XP_WEIGHT_DIVINATION,
   XP_WEIGHT_MASTER,
   XP_WEIGHT_CHAT,
 } from '../growthSystem'
 
-describe('growthSystem - calculateGrowth', () => {
-  it('returns initial tier 1 for new user with zero usage', () => {
+describe('growthSystem - calculateGrowth (10 granted credits = 1 XP)', () => {
+  it('returns initial tier 1 for new user with zero granted credits', () => {
     const profile = calculateGrowth({
       usageDivination: 0,
       usageMaster: 0,
       usageChat: 0,
+      totalCreditsGranted: 0,
     })
 
+    expect(CREDITS_PER_XP).toBe(10)
+    expect(XP_WEIGHT_DIVINATION).toBe(0)
+    expect(XP_WEIGHT_MASTER).toBe(0)
+    expect(XP_WEIGHT_CHAT).toBe(0)
     expect(profile.xp).toBe(0)
     expect(profile.tier).toBe(1)
+    expect(profile.creditsGranted).toBe(0)
+    expect(profile.creditsPerXp).toBe(10)
+    expect(profile.creditsToNextXp).toBe(10)
     expect(profile.currentRealm.title['zh-TW']).toContain('一階 · 初探玄門')
     expect(profile.nextRealm?.tier).toBe(2)
-    expect(profile.xpToNextLevel).toBe(100)
+    expect(profile.xpToNextLevel).toBe(50)
     expect(profile.levelProgressPercent).toBe(0)
     expect(profile.breakdown.divination.xp).toBe(0)
     expect(profile.breakdown.master.xp).toBe(0)
     expect(profile.breakdown.chat.xp).toBe(0)
   })
 
-  it('accurately calculates XP according to the weighted formula', () => {
+  it('derives XP strictly from granted credits (10 credits = 1 XP) and ignores usage counts for XP', () => {
+    // High usage counts with 0 granted credits yields 0 XP (usage still feeds Achievements)
+    const usageOnly = calculateGrowth({
+      usageDivination: 50,
+      usageMaster: 30,
+      usageChat: 20,
+      totalCreditsGranted: 0,
+    })
+    expect(usageOnly.xp).toBe(0)
+    expect(usageOnly.tier).toBe(1)
+    expect(usageOnly.breakdown.divination.count).toBe(50)
+    expect(usageOnly.achievements.find(a => a.id === 'first_divination')?.unlocked).toBe(true)
+
+    // 1,257 granted credits -> floor(1257 / 10) = 125 XP (Tier 3: 100..200)
     const profile = calculateGrowth({
-      usageDivination: 4, // 4 * 50 = 200
-      usageMaster: 5,     // 5 * 20 = 100
-      usageChat: 3,       // 3 * 10 = 30
+      usageDivination: 4,
+      usageMaster: 5,
+      usageChat: 3,
+      totalCreditsGranted: 1257,
+      creditBreakdown: { purchase: 1000, rewards: 207, other: 50 },
     })
 
-    expect(profile.breakdown.divination.xp).toBe(200)
-    expect(profile.breakdown.master.xp).toBe(100)
-    expect(profile.breakdown.chat.xp).toBe(30)
-    expect(profile.xp).toBe(330)
-    // 330 XP is >= 300 (Tier 3: 洞察陰陽) and < 650
+    expect(profile.xp).toBe(125)
+    expect(profile.creditsGranted).toBe(1257)
+    expect(profile.creditsToNextXp).toBe(3)
+    expect(profile.creditBreakdown).toEqual({ purchase: 1000, rewards: 207, other: 50 })
     expect(profile.tier).toBe(3)
     expect(profile.currentRealm.title.zh).toContain('三阶 · 洞察阴阳')
     expect(profile.currentRealm.title.en).toBe('Tier III: Yin-Yang Adept')
     expect(profile.nextRealm?.tier).toBe(4)
-    expect(profile.xpToNextLevel).toBe(320) // 650 - 330 = 320
+    expect(profile.xpToNextLevel).toBe(75) // 200 - 125 = 75
+    expect(profile.levelProgressPercent).toBe(25)
   })
 
-  it('correctly transitions across all tier boundaries', () => {
-    // Tier 1: 0 - 99 XP (90 XP)
-    expect(calculateGrowth({ usageDivination: 1, usageMaster: 2, usageChat: 0 }).xp).toBe(90)
-    expect(calculateGrowth({ usageDivination: 1, usageMaster: 2, usageChat: 0 }).tier).toBe(1)
+  it('correctly transitions across all 9 geometric tier boundaries (0, 50, 100, 200, 400, 800, 1600, 3200, 6400 XP)', () => {
+    const atCredits = (c: number) =>
+      calculateGrowth({ usageDivination: 0, usageMaster: 0, usageChat: 0, totalCreditsGranted: c })
 
-    // Tier 2: 100 - 299 XP
-    const t2 = calculateGrowth({ usageDivination: 2, usageMaster: 0, usageChat: 0 }) // 100
-    expect(t2.xp).toBe(100)
+    // Tier 1: 0 - 49 XP (499 credits = 49 XP)
+    expect(atCredits(499).xp).toBe(49)
+    expect(atCredits(499).tier).toBe(1)
+
+    // Tier 2: 50 - 99 XP (500 credits = 50 XP)
+    const t2 = atCredits(500)
+    expect(t2.xp).toBe(50)
     expect(t2.tier).toBe(2)
     expect(t2.levelProgressPercent).toBe(0)
 
-    // Tier 3: 300 - 649 XP
-    const t3 = calculateGrowth({ usageDivination: 6, usageMaster: 0, usageChat: 0 }) // 300
-    expect(t3.xp).toBe(300)
-    expect(t3.tier).toBe(3)
+    // Tier 3: 100 - 199 XP (1000 credits = 100 XP)
+    expect(atCredits(1000).xp).toBe(100)
+    expect(atCredits(1000).tier).toBe(3)
 
-    // Tier 4: 650 - 1199 XP
-    const t4 = calculateGrowth({ usageDivination: 13, usageMaster: 0, usageChat: 0 }) // 650
-    expect(t4.xp).toBe(650)
-    expect(t4.tier).toBe(4)
+    // Tier 4: 200 - 399 XP (2000 credits = 200 XP)
+    expect(atCredits(2000).xp).toBe(200)
+    expect(atCredits(2000).tier).toBe(4)
 
-    // Tier 5: 1200 - 1999 XP
-    const t5 = calculateGrowth({ usageDivination: 24, usageMaster: 0, usageChat: 0 }) // 1200
-    expect(t5.xp).toBe(1200)
-    expect(t5.tier).toBe(5)
+    // Tier 5: 400 - 799 XP (4000 credits = 400 XP)
+    expect(atCredits(4000).xp).toBe(400)
+    expect(atCredits(4000).tier).toBe(5)
 
-    // Tier 6: 2000 - 3199 XP
-    const t6 = calculateGrowth({ usageDivination: 40, usageMaster: 0, usageChat: 0 }) // 2000
-    expect(t6.xp).toBe(2000)
-    expect(t6.tier).toBe(6)
+    // Tier 6: 800 - 1599 XP (8000 credits = 800 XP)
+    expect(atCredits(8000).xp).toBe(800)
+    expect(atCredits(8000).tier).toBe(6)
 
-    // Tier 7: 3200 - 4799 XP
-    const t7 = calculateGrowth({ usageDivination: 64, usageMaster: 0, usageChat: 0 }) // 3200
-    expect(t7.xp).toBe(3200)
-    expect(t7.tier).toBe(7)
+    // Tier 7: 1600 - 3199 XP (16000 credits = 1600 XP)
+    expect(atCredits(16000).xp).toBe(1600)
+    expect(atCredits(16000).tier).toBe(7)
 
-    // Tier 8: 4800 - 6999 XP
-    const t8 = calculateGrowth({ usageDivination: 96, usageMaster: 0, usageChat: 0 }) // 4800
-    expect(t8.xp).toBe(4800)
-    expect(t8.tier).toBe(8)
+    // Tier 8: 3200 - 6399 XP (32000 credits = 3200 XP)
+    expect(atCredits(32000).xp).toBe(3200)
+    expect(atCredits(32000).tier).toBe(8)
 
-    // Tier 9: >= 7000 XP (max level)
-    const t9 = calculateGrowth({ usageDivination: 140, usageMaster: 0, usageChat: 0 }) // 7000
-    expect(t9.xp).toBe(7000)
+    // Tier 9: >= 6400 XP (64000 credits = 6400 XP)
+    const t9 = atCredits(64000)
+    expect(t9.xp).toBe(6400)
     expect(t9.tier).toBe(9)
     expect(t9.nextRealm).toBeNull()
     expect(t9.xpToNextLevel).toBe(0)
     expect(t9.levelProgressPercent).toBe(100)
 
-    // Beyond max level: 12000 XP stays tier 9
-    const t9Plus = calculateGrowth({ usageDivination: 200, usageMaster: 100, usageChat: 0 })
+    // Beyond max level stays tier 9
+    const t9Plus = atCredits(100000)
     expect(t9Plus.tier).toBe(9)
     expect(t9Plus.nextRealm).toBeNull()
     expect(t9Plus.levelProgressPercent).toBe(100)
   })
 
-  it('handles negative or NaN gracefully', () => {
+  it('handles negative or NaN values gracefully', () => {
     const profile = calculateGrowth({
       usageDivination: -5,
       usageMaster: -2,
       usageChat: -10,
+      totalCreditsGranted: -100,
     })
     expect(profile.xp).toBe(0)
+    expect(profile.creditsGranted).toBe(0)
     expect(profile.tier).toBe(1)
+
+    const nanProfile = calculateGrowth({
+      usageDivination: 0,
+      usageMaster: 0,
+      usageChat: 0,
+      totalCreditsGranted: Number.NaN,
+    })
+    expect(nanProfile.xp).toBe(0)
+    expect(nanProfile.tier).toBe(1)
+  })
+})
+
+describe('growthSystem - summarizeCreditGrantRows', () => {
+  it('sums all positive grant* categories while ignoring deduct and refund actions', () => {
+    const summary = summarizeCreditGrantRows([
+      { action: 'grant_purchase', _sum: { amount: 220 } },
+      { action: 'grant_daily', _sum: { amount: 15 } },
+      { action: 'grant_share', _sum: { amount: 30 } },
+      { action: 'grant_gift', _sum: { amount: 20 } },
+      { action: 'grant_compensation', _sum: { amount: 10 } },
+      { action: 'grant_admin', _sum: { amount: 50 } },
+      { action: 'deduct', _sum: { amount: -100 } },
+      { action: 'refund', _sum: { amount: 5 } },
+    ])
+
+    expect(summary.creditBreakdown).toEqual({
+      purchase: 220,
+      rewards: 65,
+      other: 60,
+    })
+    expect(summary.totalCreditsGranted).toBe(345)
   })
 })
 

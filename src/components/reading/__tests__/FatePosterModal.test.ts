@@ -79,12 +79,59 @@ describe('FatePosterModal configuration, clean excerpt extraction, and collapsib
     expect(posterContent).toContain('onToggle={setDrawerOpen}')
     expect(posterContent).toContain('if (drawerOpen && !activeToken && readingId)')
 
-    // 4. Revoke UI removed cleanly; includes X and WhatsApp sharing modes alongside Line/WeChat/IG/TikTok
+    // 4. Revoke UI removed cleanly; includes X, Telegram, and WhatsApp sharing modes alongside Line/WeChat/IG/TikTok
     expect(posterContent).not.toContain('handleRevokeShare')
     expect(posterContent).not.toContain('撤回分享')
     expect(posterContent).toContain('buildWhatsAppShareUrl')
+    expect(posterContent).toContain('buildTelegramShareUrl')
     expect(posterContent).toContain('buildXShareUrl')
     expect(publicClientContent).toContain('找不到此推演分享')
     expect(publicClientContent).not.toContain('已撤回')
+
+    // 5. Real data & aesthetic guard: zero hardcoded fake tags, zero hardcoded year, dual ink/paper themes, privacy toggle
+    expect(posterContent).not.toContain('吉曜照臨')
+    expect(posterContent).not.toContain('守正待時')
+    expect(posterContent).not.toContain('逢生化煞')
+    expect(posterContent).not.toContain('歲次丙午')
+    expect(posterContent).toContain('extractReadingPosterTags')
+    expect(posterContent).toContain('formatDynamicGanzhiYear')
+    expect(posterContent).toContain('showSubjectName')
+    expect(posterContent).toContain('ShareChannelPills')
+
+    // 6. Closed-loop referral linkage across /r/[token], /api/public/reading/[token], /share/[code], and /api/register
+    const publicApiContent = fs.readFileSync(
+      path.resolve(__dirname, '../../../app/api/public/reading/[token]/route.ts'),
+      'utf-8',
+    )
+    const sharePageContent = fs.readFileSync(
+      path.resolve(__dirname, '../../../app/share/[code]/page.tsx'),
+      'utf-8',
+    )
+    const shareSectionContent = fs.readFileSync(
+      path.resolve(__dirname, '../../share/ShareEarnSection.tsx'),
+      'utf-8',
+    )
+    const registerApiContent = fs.readFileSync(
+      path.resolve(__dirname, '../../../app/api/register/route.ts'),
+      'utf-8',
+    )
+
+    expect(publicApiContent).toContain('getOrCreateActiveShareCode')
+    expect(publicApiContent).toContain('referralCode')
+    expect(publicClientContent).toContain('/register?ref=')
+    expect(publicClientContent).toContain('liuyao:')
+    expect(publicClientContent).toContain('meihua:')
+    expect(publicClientContent).not.toContain('bg-gold text-navy-950')
+
+    expect(shareSectionContent).toContain('renderQrWithXuanSeal')
+    expect(shareSectionContent).toContain('renderInviteCardBlob')
+    expect(shareSectionContent).toContain('ShareChannelPills')
+    expect(shareSectionContent).not.toContain('/favicon.svg')
+    expect(shareSectionContent).not.toContain('bg-gold text-navy-950')
+    expect(sharePageContent).toContain('<ShareEarnSection')
+    expect(sharePageContent).not.toContain('bg-gold text-navy-950')
+
+    expect(registerApiContent).toContain("action: 'grant_share'")
+    expect(registerApiContent).toContain('logCreditChange')
   })
 })

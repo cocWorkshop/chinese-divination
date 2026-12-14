@@ -291,14 +291,23 @@ export async function POST(req: NextRequest) {
     // Load portrait + render personalized prompt block with growth realm context.
     // If portraitEnabled is false or missing, growth context can still provide
     // the user's metaphysical realm to Master Xuanji.
-    const [portraitRow, growthUser] = await Promise.all([
+    const [portraitRow, growthUser, creditGrantsAgg] = await Promise.all([
       loadPortrait(userId),
       prisma.user.findUnique({
         where: { id: userId },
         select: { usageDivination: true, usageMaster: true, usageChat: true },
       }),
+      prisma.creditLog.aggregate({
+        where: { userId, action: { startsWith: 'grant' }, amount: { gt: 0 } },
+        _sum: { amount: true },
+      }),
     ])
-    const growth = growthUser ? calculateGrowth(growthUser) : null
+    const growth = growthUser
+      ? calculateGrowth({
+          ...growthUser,
+          totalCreditsGranted: creditGrantsAgg._sum.amount ?? 0,
+        })
+      : null
     let personalizedPrompt: string | null = null
     if (portraitRow || growth) {
       personalizedPrompt = renderPersonalizedPrompt(
@@ -460,8 +469,8 @@ export async function GET() {
     if (!session?.user?.id) return jsonError('Unauthorized', 401)
     const userId = session.user.id
 
-    // Load reading-state hints, user flags, destiny chart, and portrait in parallel.
-    const [userRow, lastReading, typeCounts, destinyReading, portraitRow] = await Promise.all([
+    // Load reading-state hints, user flags, destiny chart, portrait, and granted credits in parallel.
+    const [userRow, lastReading, typeCounts, destinyReading, portraitRow, creditGrantsAgg] = await Promise.all([
       prisma.user.findUnique({
         where: { id: userId },
         select: {
@@ -498,6 +507,10 @@ export async function GET() {
         select: { type: true, result: true },
       }),
       loadPortrait(userId),
+      prisma.creditLog.aggregate({
+        where: { userId, action: { startsWith: 'grant' }, amount: { gt: 0 } },
+        _sum: { amount: true },
+      }),
     ])
 
     // Silently auto-archive a stale active session (idle > MASTER_SESSION_STALE_HOURS,
@@ -558,7 +571,12 @@ export async function GET() {
         }
       : null
 
-    const growth = userRow ? calculateGrowth(userRow) : null
+    const growth = userRow
+      ? calculateGrowth({
+          ...userRow,
+          totalCreditsGranted: creditGrantsAgg._sum.amount ?? 0,
+        })
+      : null
     const realmTitle = growth?.currentRealm?.title
       ? {
           'zh-TW': growth.currentRealm.title['zh-TW'],

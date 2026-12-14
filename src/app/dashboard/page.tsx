@@ -143,7 +143,6 @@ export default function DashboardPage() {
   const [readings, setReadings] = useState<Reading[]>([])
   const [loading, setLoading] = useState(true)
   const [activeTypeFilter, setActiveTypeFilter] = useState<string | null>(null)
-  const [searchQuery, setSearchQuery] = useState('')
   const [visibleCount, setVisibleCount] = useState(15)
   const [deletingIds, setDeletingIds] = useState<Set<string>>(new Set())
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null)
@@ -249,17 +248,10 @@ export default function DashboardPage() {
     }
   }
 
-  // C1: filter by type + inline search + paginate
-  const normalizedQuery = searchQuery.trim().toLowerCase()
-  const filteredReadings = readings.filter(r => {
-    if (activeTypeFilter && r.type !== activeTypeFilter) return false
-    if (!normalizedQuery) return true
-    const typeLabel = typeLabels[r.type]?.[langKey(lang)] || r.type
-    const subject = formatSubjectInfo(r.inputData, langKey(lang)) || ''
-    const dateStr = new Date(r.createdAt).toLocaleDateString(T(lang, 'zh-TW', 'en-US'))
-    const hay = `${r.question || ''} ${subject} ${typeLabel} ${dateStr}`.toLowerCase()
-    return hay.includes(normalizedQuery)
-  })
+  // Filter by divination type + paginate
+  const filteredReadings = activeTypeFilter
+    ? readings.filter(r => r.type === activeTypeFilter)
+    : readings
   const visibleReadings = filteredReadings.slice(0, visibleCount)
   const hasMoreReadings = filteredReadings.length > visibleCount
 
@@ -327,9 +319,9 @@ export default function DashboardPage() {
         </div>
       </motion.header>
 
-      {/* ─── 2. Single Underline Filter Bar + Inline Quiet Search ─── */}
+      {/* ─── 2. Single Underline Filter Bar ─── */}
       {readings.length > 0 && (
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-5 border-b border-gold/15 mb-5">
+        <div className="border-b border-gold/15 mb-5">
           <div className="flex items-center gap-5 sm:gap-6 overflow-x-auto pb-2.5 scrollbar-hide text-xs font-serif">
             <button
               type="button"
@@ -369,28 +361,6 @@ export default function DashboardPage() {
                 )
               })}
           </div>
-
-          <div className="relative pb-2 sm:pb-1.5 sm:w-52 shrink-0">
-            <svg
-              className="w-3.5 h-3.5 text-foreground/50 absolute left-3 top-[13px] sm:top-[11px] pointer-events-none"
-              viewBox="0 0 24 24"
-              fill="none"
-              stroke="currentColor"
-              strokeWidth={2}
-              aria-hidden="true"
-            >
-              <circle cx="11" cy="11" r="7" />
-              <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-            </svg>
-            <input
-              type="search"
-              value={searchQuery}
-              onChange={(e) => { setSearchQuery(e.target.value); setVisibleCount(15) }}
-              placeholder={T(lang, '搜尋問題或日期…', 'Search readings…')}
-              aria-label={T(lang, '搜尋占卜記錄', 'Search readings')}
-              className="w-full pl-8 pr-3 py-1.5 rounded-xl text-xs font-serif bg-surface/80 border border-gold/20 text-foreground placeholder:text-foreground/45 focus:outline-none focus:border-gold/55 transition-colors"
-            />
-          </div>
         </div>
       )}
 
@@ -417,7 +387,7 @@ export default function DashboardPage() {
           </p>
           <button
             type="button"
-            onClick={() => { setSearchQuery(''); setActiveTypeFilter(null) }}
+            onClick={() => setActiveTypeFilter(null)}
             className="text-xs text-gold hover:underline underline-offset-4 cursor-pointer"
           >
             {T(lang, '清除篩選條件', 'Clear filters')}

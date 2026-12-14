@@ -1,26 +1,27 @@
+import YinYangIcon from '@/components/YinYangIcon'
+
 /**
- * Global route-level loading.tsx — server component (no client hooks).
- *
- * Cannot read LanguageContext (that's client-side). Loading splashes only
- * flash for ~100ms on navigation, so we stack zh + en — both audiences
- * see a string in their language regardless of how they got here.
+ * Unified global route-level loading.tsx — server component (no client hooks).
+ * Visually continuous with client-side `<MysticalLoader variant="page" />`:
+ * serene slow-rotating YinYangIcon, zero floating blur orbs, restrained copy.
  */
 export default function GlobalLoading() {
   return (
-    <div className="min-h-[60vh] flex items-center justify-center px-4">
-      <div className="text-center relative">
-        {/* Subtle radial golden glow */}
-        <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-48 h-48 rounded-full bg-gold/10 blur-2xl pointer-events-none" />
-
-        {/* Oriental celestial ring */}
-        <div className="relative w-16 h-16 mx-auto mb-5 flex items-center justify-center">
-          <div className="absolute inset-0 rounded-full border border-gold/20 border-t-gold animate-spin" style={{ animationDuration: '2.5s' }} />
-          <div className="absolute inset-2 rounded-full border border-dashed border-gold/30 animate-spin" style={{ animationDuration: '6s', animationDirection: 'reverse' }} />
-          <span className="w-2.5 h-2.5 rounded-full bg-gold shadow-[0_0_10px_rgba(212,168,83,0.8)] animate-pulse" />
+    <div className="flex-1 flex items-center justify-center py-16 px-4" role="status" aria-live="polite">
+      <div className="flex flex-col items-center gap-3">
+        <div
+          className="animate-spin"
+          style={{ animationDuration: '8s' }}
+          aria-hidden="true"
+        >
+          <YinYangIcon
+            size={36}
+            className="drop-shadow-[0_2px_8px_rgba(45,31,14,0.12)] dark:drop-shadow-[0_0_15px_rgba(212,168,83,0.45)]"
+          />
         </div>
-
-        <p className="text-gold font-serif text-base tracking-widest font-medium">天機推衍中</p>
-        <p className="text-[var(--text-muted)] text-xs mt-1 tracking-wide font-sans">Aligning Celestial Patterns...</p>
+        <p className="text-gold-dark dark:text-gold/70 font-serif text-xs tracking-wider">
+          載入中 · Loading
+        </p>
       </div>
     </div>
   )

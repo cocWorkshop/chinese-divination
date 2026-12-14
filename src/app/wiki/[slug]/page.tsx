@@ -61,7 +61,7 @@ export default function WikiArticlePage() {
 
   if (loading) return (
     <div className="flex-1 flex items-center justify-center py-24" style={{ background: 'var(--bg-primary)' }}>
-      <MysticalLoader lang={lang} />
+      <MysticalLoader lang={lang} variant="page" />
     </div>
   )
 
@@ -78,7 +78,7 @@ export default function WikiArticlePage() {
   const ctaConfig = CATEGORY_ROUTES[article.category] || CATEGORY_ROUTES.general
 
   return (
-    <div className="flex-1 py-8 sm:py-12 pb-24 px-4" style={{ background: 'var(--bg-primary)' }}>
+    <div className="flex-1 py-6 sm:py-10 px-4">
       <div className="max-w-3xl mx-auto space-y-6">
 
         {/* Top Navigation & Breadcrumbs Bar */}

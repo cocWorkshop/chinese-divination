@@ -5,21 +5,27 @@ import QRCode from 'qrcode'
 import toast from 'react-hot-toast'
 import { T } from '@/lib/i18n'
 import SectionDrawer from '@/components/results/SectionDrawer'
+import ShareChannelPills, { type DirectShareAction, type CopyShareAction } from '@/components/share/ShareChannelPills'
 import {
   POSTER_RATIOS,
   type PosterRatio,
   type SocialPlatform,
   extractCleanReadingExcerpt,
+  extractReadingPosterTags,
+  formatDynamicGanzhiYear,
   buildLineShareUrl,
   buildWhatsAppShareUrl,
+  buildTelegramShareUrl,
   buildXShareUrl,
   generateSocialCopy,
   canWebShare,
   triggerNativeShare,
 } from '@/lib/share/socialShare'
-import { SparkleIcon, ScrollIcon, CopyIcon, LinkIcon } from '@/components/DivinationIcons'
+import { SparkleIcon, ScrollIcon, LinkIcon, CloseIcon } from '@/components/DivinationIcons'
 import { typeMap, getPosterConfig } from './fatePosterConfig'
 export { typeMap, getPosterConfig }
+
+export type PosterThemeStyle = 'ink' | 'paper'
 
 export interface FatePosterSectionProps {
   readingId: string
@@ -27,6 +33,7 @@ export interface FatePosterSectionProps {
   divinationType: string
   subjectName?: string | null
   result?: string | null
+  createdAt?: string | null
   lang?: string
   /** Optional legacy modal props for backward compatibility */
   isOpen?: boolean
@@ -61,17 +68,22 @@ export default function FatePosterModal({
   divinationType,
   subjectName,
   result,
+  createdAt,
   lang = 'zh-TW',
   defaultOpen = false,
 }: FatePosterSectionProps) {
   const [ratio, setRatio] = useState<PosterRatio>('3:4')
+  const [posterTheme, setPosterTheme] = useState<PosterThemeStyle>('ink')
+  const [showSubjectName, setShowSubjectName] = useState(false)
   const [drawerOpen, setDrawerOpen] = useState(defaultOpen)
+  const [zoomOpen, setZoomOpen] = useState(false)
   const [downloading, setDownloading] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
   const [previewDataUrl, setPreviewDataUrl] = useState<string | null>(null)
   const [hasNativeShare, setHasNativeShare] = useState(false)
   const [activeToken, setActiveToken] = useState<string | null>(initialShareToken || null)
+  const [shareBonus, setShareBonus] = useState<number>(3)
 
   useEffect(() => {
     if (initialShareToken) {
@@ -79,11 +91,43 @@ export default function FatePosterModal({
     }
   }, [initialShareToken])
 
+  // Fetch live shareBonus for accurate linkage copy
+  useEffect(() => {
+    fetch('/api/share/bonus')
+      .then((r) => (r.ok ? r.json() : null))
+      .then((data) => {
+        if (typeof data?.shareBonus === 'number' && data.shareBonus > 0) {
+          setShareBonus(data.shareBonus)
+        }
+      })
+      .catch(() => {})
+  }, [])
+
+  // Close zoom lightbox on Escape
+  useEffect(() => {
+    if (!zoomOpen) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setZoomOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [zoomOpen])
+
   const info = useMemo(() => getPosterConfig(divinationType), [divinationType])
+
+  const dynamicDateLabel = useMemo(
+    () => formatDynamicGanzhiYear(createdAt, lang),
+    [createdAt, lang],
+  )
+
+  const realTags = useMemo(
+    () => extractReadingPosterTags(divinationType, result, lang),
+    [divinationType, result, lang],
+  )
 
   // Derive a clean human-readable excerpt from either V2 JSON or plain markdown
   const cleanSummary = useMemo(() => {
-    const excerpt = extractCleanReadingExcerpt(result, ratio === '9:16' ? 140 : 96)
+    const excerpt = extractCleanReadingExcerpt(result, ratio === '9:16' ? 140 : 100)
     if (excerpt) return excerpt
     return T(
       lang,
@@ -119,9 +163,9 @@ export default function FatePosterModal({
   }, [drawerOpen, activeToken, readingId, ensurePublicShareUrl])
 
   const shareUrl = activeToken
-    ? (typeof window !== 'undefined'
-        ? `${window.location.origin}/r/${activeToken}`
-        : `https://chinese-divination.com/r/${activeToken}`)
+    ? typeof window !== 'undefined'
+      ? `${window.location.origin}/r/${activeToken}`
+      : `https://chinese-divination.com/r/${activeToken}`
     : null
 
   // Check Web Share API capability
@@ -129,27 +173,32 @@ export default function FatePosterModal({
     setHasNativeShare(canWebShare())
   }, [])
 
-  // Generate QR Code data URL only when a live shareUrl exists
+  // Generate theme-matched QR Code data URL only when a live shareUrl exists
   useEffect(() => {
     if (!shareUrl) {
       setQrDataUrl(null)
       return
     }
+    const isPaper = posterTheme === 'paper'
     QRCode.toDataURL(shareUrl, {
-      width: 160,
+      width: 200,
       margin: 1,
-      color: { dark: '#d4a853', light: '#0a0f1e' },
+      color: {
+        dark: isPaper ? '#261a0b' : '#E0B865',
+        light: isPaper ? '#FAF8F3' : '#131419',
+      },
       errorCorrectionLevel: 'M',
     })
-      .then(url => setQrDataUrl(url))
+      .then((url) => setQrDataUrl(url))
       .catch(() => {})
-  }, [shareUrl])
+  }, [shareUrl, posterTheme])
 
-  // Pure canvas renderer returning a Canvas element
+  // Pure canvas renderer in Modern Oriental Sanctuary palette (Obsidian Xuan-Ink / Su-Jian Song-Ink)
   const renderCanvas = useCallback(
     async (targetRatio: PosterRatio): Promise<HTMLCanvasElement> => {
-      const dimensions = POSTER_RATIOS[targetRatio]
-      const { width, height } = dimensions
+      const { width, height } = POSTER_RATIOS[targetRatio]
+      const isStory = targetRatio === '9:16'
+      const isPaper = posterTheme === 'paper'
 
       const canvas = document.createElement('canvas')
       canvas.width = width
@@ -157,205 +206,207 @@ export default function FatePosterModal({
       const ctx = canvas.getContext('2d')
       if (!ctx) throw new Error('Canvas context unavailable')
 
-      // 1. Cosmic Deep Navy Background
+      // Palette aligned with global design tokens (NO legacy deep navy!)
+      const bgTop = isPaper ? '#F8F5EC' : '#0D0E11'
+      const bgBot = isPaper ? '#EFE9DB' : '#131419'
+      const gold = isPaper ? '#8F6509' : '#E0B865'
+      const goldSoft = isPaper ? 'rgba(143, 101, 9, 0.24)' : 'rgba(224, 184, 101, 0.24)'
+      const textMain = isPaper ? '#1C1915' : '#F5F2EB'
+      const textSub = isPaper ? 'rgba(28, 25, 21, 0.78)' : 'rgba(244, 240, 232, 0.84)'
+      const textMuted = isPaper ? 'rgba(28, 25, 21, 0.50)' : 'rgba(230, 226, 216, 0.52)'
+      const chipBg = isPaper ? 'rgba(143, 101, 9, 0.08)' : 'rgba(224, 184, 101, 0.09)'
+
+      // 1. Serene Ink / Paper Background
       const bgGrad = ctx.createLinearGradient(0, 0, 0, height)
-      bgGrad.addColorStop(0, '#060a15')
-      bgGrad.addColorStop(0.5, '#0b1326')
-      bgGrad.addColorStop(1, '#050913')
+      bgGrad.addColorStop(0, bgTop)
+      bgGrad.addColorStop(1, bgBot)
       ctx.fillStyle = bgGrad
       ctx.fillRect(0, 0, width, height)
 
-      // Radial Golden Nebula in Upper Center
-      const nebulaY = targetRatio === '9:16' ? 700 : 540
-      const radial = ctx.createRadialGradient(width / 2, nebulaY, 60, width / 2, nebulaY, width * 0.65)
-      radial.addColorStop(0, 'rgba(212, 168, 83, 0.12)')
-      radial.addColorStop(0.5, 'rgba(23, 38, 70, 0.35)')
-      radial.addColorStop(1, 'rgba(6, 10, 21, 0)')
-      ctx.fillStyle = radial
-      ctx.fillRect(0, 0, width, height)
+      // Subtle celestial orbit arc
+      ctx.strokeStyle = isPaper ? 'rgba(143, 101, 9, 0.07)' : 'rgba(224, 184, 101, 0.06)'
+      ctx.lineWidth = 2
+      ctx.beginPath()
+      ctx.arc(width / 2, isStory ? 520 : 410, 420, 0, Math.PI * 2)
+      ctx.stroke()
 
-      // 2. Traditional Gold Filigree Double Borders
-      const margin = 45
-      const innerMargin = 60
-      ctx.strokeStyle = 'rgba(212, 168, 83, 0.38)'
-      ctx.lineWidth = 3
+      // 2. Single Hairline Frame + Corner Ticks
+      const margin = 48
+      ctx.strokeStyle = goldSoft
+      ctx.lineWidth = 2
       ctx.strokeRect(margin, margin, width - margin * 2, height - margin * 2)
 
-      ctx.strokeStyle = 'rgba(212, 168, 83, 0.18)'
-      ctx.lineWidth = 1
-      ctx.strokeRect(innerMargin, innerMargin, width - innerMargin * 2, height - innerMargin * 2)
-
-      // Cloud Corners (祥雲回紋角飾)
-      const drawCorner = (x: number, y: number, rot: number) => {
-        ctx.save()
-        ctx.translate(x, y)
-        ctx.rotate(rot)
-        ctx.strokeStyle = '#d4a853'
-        ctx.lineWidth = 2.5
+      ctx.strokeStyle = gold
+      ctx.lineWidth = 3
+      const tick = 28
+      const corners: [number, number, number, number][] = [
+        [margin, margin, 1, 1],
+        [width - margin, margin, -1, 1],
+        [width - margin, height - margin, -1, -1],
+        [margin, height - margin, 1, -1],
+      ]
+      for (const [cx, cy, dx, dy] of corners) {
         ctx.beginPath()
-        ctx.moveTo(0, 30)
-        ctx.lineTo(0, 0)
-        ctx.lineTo(30, 0)
+        ctx.moveTo(cx, cy + dy * tick)
+        ctx.lineTo(cx, cy)
+        ctx.lineTo(cx + dx * tick, cy)
         ctx.stroke()
-        ctx.strokeStyle = 'rgba(212, 168, 83, 0.4)'
-        ctx.lineWidth = 1.5
-        ctx.beginPath()
-        ctx.moveTo(6, 22)
-        ctx.lineTo(6, 6)
-        ctx.lineTo(22, 6)
-        ctx.stroke()
-        ctx.restore()
       }
-      const cOffset = 72
-      drawCorner(cOffset, cOffset, 0)
-      drawCorner(width - cOffset, cOffset, Math.PI / 2)
-      drawCorner(width - cOffset, height - cOffset, Math.PI)
-      drawCorner(cOffset, height - cOffset, -Math.PI / 2)
 
-      // Dynamic Y-coordinates based on aspect ratio
-      const isStory = targetRatio === '9:16'
-      const topTitleY = isStory ? 200 : 140
-      const subtitleY = topTitleY + 50
-      const subjectY = subtitleY + 56
-      const mottoBoxY = isStory ? 410 : 315
-      const mottoBoxH = isStory ? 160 : 135
-      const proseStartY = mottoBoxY + mottoBoxH + (isStory ? 85 : 65)
-      const dividerY = isStory ? height - 320 : height - 290
-      const footerY = dividerY + 95
-
-      // 3. Header Title & Astronomical Year
+      // 3. Header: Oracle Type + Real Dynamic Ganzhi Year (zero hardcoded year)
+      let y = isStory ? 190 : 148
       ctx.textAlign = 'center'
-      ctx.fillStyle = '#d4a853'
-      ctx.font = '34px "Noto Serif SC", serif'
-      ctx.fillText(T(lang, '【 玄 機 靈 籤 】', '【 XUANJI ORACLE 】'), width / 2, topTitleY)
-
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.55)'
-      ctx.font = '22px sans-serif'
+      ctx.fillStyle = gold
+      ctx.font = '500 28px "Noto Serif TC", "Noto Serif SC", "Songti TC", serif'
       ctx.fillText(
-        T(lang, `歲次丙午 · ${info.zh}推演`, `Solar Cycle · ${info.en}`),
+        T(lang, `玄 機 靈 籤  ·  ${info.zh}`, `X U A N J I  ·  ${info.en.toUpperCase()}`),
         width / 2,
-        subtitleY
+        y,
       )
 
-      if (subjectName) {
-        ctx.fillStyle = 'rgba(212, 168, 83, 0.85)'
-        ctx.font = '23px "Noto Serif SC", serif'
-        ctx.fillText(`${T(lang, '命主：', 'Subject: ')}${subjectName}`, width / 2, subjectY)
+      y += 48
+      ctx.fillStyle = textMuted
+      ctx.font = '24px sans-serif'
+      ctx.fillText(dynamicDateLabel, width / 2, y)
+
+      if (showSubjectName && subjectName) {
+        y += 48
+        ctx.fillStyle = gold
+        ctx.font = '26px "Noto Serif TC", "Noto Serif SC", serif'
+        ctx.fillText(`${T(lang, '命主 · ', 'Subject · ')}${subjectName}`, width / 2, y)
       }
 
-      // 4. Central Motto Box
-      const mottoBoxW = width - 260
-      const mottoBoxX = 130
-      ctx.fillStyle = 'rgba(17, 29, 53, 0.75)'
-      ctx.fillRect(mottoBoxX, mottoBoxY, mottoBoxW, mottoBoxH)
-      ctx.strokeStyle = 'rgba(212, 168, 83, 0.5)'
+      // 4. Central Classical Motto Headline
+      y += isStory ? 132 : 96
+      ctx.fillStyle = textMain
+      ctx.font = '500 54px "Noto Serif TC", "Noto Serif SC", serif'
+      ctx.fillText(info.motto, width / 2, y)
+
+      // Subtle hairline divider below headline
+      y += 42
+      ctx.strokeStyle = goldSoft
       ctx.lineWidth = 2
-      ctx.strokeRect(mottoBoxX, mottoBoxY, mottoBoxW, mottoBoxH)
+      ctx.beginPath()
+      ctx.moveTo(width / 2 - 96, y)
+      ctx.lineTo(width / 2 + 96, y)
+      ctx.stroke()
 
-      ctx.strokeStyle = 'rgba(212, 168, 83, 0.2)'
-      ctx.lineWidth = 1
-      ctx.strokeRect(mottoBoxX + 6, mottoBoxY + 6, mottoBoxW - 12, mottoBoxH - 12)
+      // 5. Authentic Extracted Chart Tags (renders ONLY real metadata; zero fake static pills)
+      if (realTags.length > 0) {
+        y += 74
+        const tagH = 56
+        const gap = 24
+        ctx.font = '26px "Noto Serif TC", "Noto Serif SC", serif'
+        const widths = realTags.map((t) => Math.max(176, Math.min(276, Math.ceil(ctx.measureText(t).width) + 56)))
+        const totalW = widths.reduce((sum, w) => sum + w, 0) + gap * (realTags.length - 1)
+        let tx = (width - totalW) / 2
+        realTags.forEach((tag, idx) => {
+          const w = widths[idx]
+          ctx.fillStyle = chipBg
+          ctx.strokeStyle = goldSoft
+          ctx.lineWidth = 1.5
+          ctx.beginPath()
+          ctx.roundRect(tx, y - 32, w, tagH, 999)
+          ctx.fill()
+          ctx.stroke()
+          ctx.fillStyle = gold
+          ctx.textAlign = 'center'
+          ctx.fillText(tag, tx + w / 2, y + 6)
+          tx += w + gap
+        })
+      }
 
-      ctx.fillStyle = '#fce8a6'
-      ctx.font = 'bold 44px "Noto Serif SC", serif'
-      ctx.fillText(info.motto, width / 2, mottoBoxY + (isStory ? 95 : 82))
-
-      // 5. Core Divination Prose
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.88)'
-      ctx.font = '31px "Noto Serif SC", serif'
+      // 6. Clean Reading Excerpt
+      y += isStory ? 130 : 104
+      ctx.fillStyle = textSub
+      ctx.font = '32px "Noto Serif TC", "Noto Serif SC", serif'
       ctx.textAlign = 'left'
 
-      const maxLineWidth = width - 260
-      const startX = 130
-      let cursorY = proseStartY
-      const words = cleanSummary.split('')
+      const padX = 112
+      const maxLineWidth = width - padX * 2
+      const footerTopY = height - 246
+      const maxProseY = footerTopY - 48
+      const lineHeight = isStory ? 64 : 56
+
+      const chars = cleanSummary.split('')
       let line = ''
-      for (let i = 0; i < words.length; i++) {
-        const testLine = line + words[i]
-        const metrics = ctx.measureText(testLine)
-        if (metrics.width > maxLineWidth && i > 0) {
-          ctx.fillText(line, startX, cursorY)
-          line = words[i]
-          cursorY += isStory ? 58 : 52
+      for (let i = 0; i < chars.length; i++) {
+        const testLine = line + chars[i]
+        if (ctx.measureText(testLine).width > maxLineWidth && line) {
+          if (y + lineHeight > maxProseY) {
+            ctx.fillText(`${line.slice(0, Math.max(1, line.length - 1))}…`, padX, y)
+            line = ''
+            break
+          }
+          ctx.fillText(line, padX, y)
+          line = chars[i]
+          y += lineHeight
         } else {
           line = testLine
         }
       }
-      ctx.fillText(line, startX, cursorY)
+      if (line && y <= maxProseY) {
+        ctx.fillText(line, padX, y)
+      }
 
-      // 6. Three Attribute Badges
-      const pills = T(
-        lang,
-        ['吉曜照臨', '守正待時', '逢生化煞'],
-        ['Auspicious Timing', 'Cultivate & Wait', 'Balance Restored'],
-      )
-      const pillY = cursorY + (isStory ? 120 : 100)
-      ctx.textAlign = 'center'
-      const pillSpacing = width / 3
-      pills.forEach((pill, i) => {
-        const px = pillSpacing * i + pillSpacing / 2
-        const pillW = 230
-        const pillH = 54
-        ctx.fillStyle = 'rgba(212, 168, 83, 0.12)'
-        ctx.fillRect(px - pillW / 2, pillY - 32, pillW, pillH)
-        ctx.strokeStyle = 'rgba(212, 168, 83, 0.35)'
-        ctx.lineWidth = 1.5
-        ctx.strokeRect(px - pillW / 2, pillY - 32, pillW, pillH)
-        ctx.fillStyle = '#e8c278'
-        ctx.font = '24px "Noto Serif SC", serif'
-        ctx.fillText(pill, px, pillY + 5)
-      })
-
-      // 7. Divider Line
-      ctx.strokeStyle = 'rgba(212, 168, 83, 0.25)'
+      // 7. Footer Hairline
+      ctx.strokeStyle = goldSoft
       ctx.lineWidth = 1.5
       ctx.beginPath()
-      ctx.moveTo(130, dividerY)
-      ctx.lineTo(width - 130, dividerY)
+      ctx.moveTo(100, footerTopY)
+      ctx.lineTo(width - 100, footerTopY)
       ctx.stroke()
 
-      // 8. Footer Vermillion Seal (Left)
+      // 8. Refined Vermillion 「玄」 Seal (Left)
+      const footCenterY = footerTopY + 104
       ctx.save()
-      ctx.translate(210, footerY)
-      ctx.rotate(-0.06)
-      ctx.strokeStyle = '#c0392b'
-      ctx.lineWidth = 4
-      ctx.strokeRect(-65, -45, 130, 90)
-      ctx.strokeRect(-60, -40, 120, 80)
-      ctx.fillStyle = '#c0392b'
-      ctx.font = 'bold 36px "Noto Serif SC", serif'
+      ctx.translate(152, footCenterY)
+      ctx.strokeStyle = '#b9382c'
+      ctx.lineWidth = 3.5
+      ctx.strokeRect(-44, -44, 88, 88)
+      ctx.fillStyle = '#b9382c'
+      ctx.font = '600 42px "Noto Serif TC", "Noto Serif SC", serif'
       ctx.textAlign = 'center'
-      ctx.fillText('玄機', 0, -6)
-      ctx.fillText('天算', 0, 30)
+      ctx.textBaseline = 'middle'
+      ctx.fillText('玄', 0, 2)
       ctx.restore()
 
-      // Attribution Brand
+      // Brand + Referral Linkage Hint
       ctx.textAlign = 'left'
-      ctx.fillStyle = 'rgba(212, 168, 83, 0.85)'
-      ctx.font = '26px "Noto Serif SC", serif'
-      ctx.fillText('玄機 · XuanJi', 310, footerY - 12)
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.45)'
-      ctx.font = '21px sans-serif'
-      ctx.fillText(T(lang, '古法智慧 · 當代精算', 'Ancient Wisdom, Modern Clarity'), 310, footerY + 24)
+      ctx.textBaseline = 'alphabetic'
+      ctx.fillStyle = gold
+      ctx.font = '500 30px "Noto Serif TC", "Noto Serif SC", serif'
+      ctx.fillText('玄機 · XuanJi', 228, footCenterY - 8)
+      ctx.fillStyle = textMuted
+      ctx.font = '22px sans-serif'
+      ctx.fillText(
+        T(lang, '掃碼查閱完整推演 · 註冊享好友機緣', 'Scan for full reading · Register for referral Karma'),
+        228,
+        footCenterY + 30,
+      )
 
-      // 9. QR Code (Right)
+      // 9. Theme-Matched QR Code (Right)
       if (qrDataUrl) {
-        const qrSize = 135
+        const qrSize = 136
+        const qrX = width - 100 - qrSize
+        const qrY = footCenterY - qrSize / 2
         const img = new Image()
         img.src = qrDataUrl
         await new Promise((res) => {
           img.onload = res
           img.onerror = res
         })
-        ctx.drawImage(img, width - 130 - qrSize, footerY - 55, qrSize, qrSize)
+        ctx.strokeStyle = goldSoft
+        ctx.lineWidth = 1.5
+        ctx.strokeRect(qrX - 4, qrY - 4, qrSize + 8, qrSize + 8)
+        ctx.drawImage(img, qrX, qrY, qrSize, qrSize)
       }
 
       return canvas
     },
-    [cleanSummary, info, lang, qrDataUrl, subjectName]
+    [cleanSummary, dynamicDateLabel, info, lang, posterTheme, qrDataUrl, realTags, showSubjectName, subjectName],
   )
 
-  // Generate poster blob
   const generateBlob = useCallback(
     async (targetRatio: PosterRatio): Promise<Blob | null> => {
       const canvas = await renderCanvas(targetRatio)
@@ -363,7 +414,7 @@ export default function FatePosterModal({
         canvas.toBlob((b) => resolve(b), 'image/png')
       })
     },
-    [renderCanvas]
+    [renderCanvas],
   )
 
   // Update preview image when drawer opens or dependencies change
@@ -422,7 +473,7 @@ export default function FatePosterModal({
       const file = new File(
         [blob],
         `xuanji-fate-${divinationType}-${readingId.slice(0, 6)}.png`,
-        { type: 'image/png' }
+        { type: 'image/png' },
       )
 
       const success = await triggerNativeShare({
@@ -443,7 +494,6 @@ export default function FatePosterModal({
     }
   }
 
-  // Direct URL-scheme share (Line / WhatsApp / X)
   const handleDirectUrlShare = async (
     buildUrl: (args: { title: string; motto?: string; url: string }) => string,
     labelZh: string,
@@ -459,7 +509,6 @@ export default function FatePosterModal({
     toast.success(T(lang, `已開啟 ${labelZh} 分享`, `Opened ${labelEn} share`))
   }
 
-  // Copy platform-tailored copywriting (and optionally download the matching poster ratio)
   const handleCopyPlatformText = async (
     platform: SocialPlatform,
     labelZh: string,
@@ -475,7 +524,7 @@ export default function FatePosterModal({
       typeEn: info.en,
       motto: info.motto,
       summary: cleanSummary,
-      subjectName,
+      subjectName: showSubjectName ? subjectName : null,
       shareUrl: urlToShare,
       lang,
     })
@@ -489,7 +538,6 @@ export default function FatePosterModal({
     }
   }
 
-  // Copy plain share URL
   const handleCopyLink = async () => {
     const urlToShare = await ensurePublicShareUrl()
     const ok = await copyToClipboardSafe(urlToShare)
@@ -500,6 +548,85 @@ export default function FatePosterModal({
     }
   }
 
+  const directActions: DirectShareAction[] = [
+    {
+      id: 'line',
+      labelZh: 'Line',
+      labelEn: 'Line',
+      onClick: () => {
+        void handleDirectUrlShare(buildLineShareUrl, 'Line', 'Line')
+      },
+    },
+    {
+      id: 'whatsapp',
+      labelZh: 'WhatsApp',
+      labelEn: 'WhatsApp',
+      onClick: () => {
+        void handleDirectUrlShare(buildWhatsAppShareUrl, 'WhatsApp', 'WhatsApp')
+      },
+    },
+    {
+      id: 'telegram',
+      labelZh: 'Telegram',
+      labelEn: 'Telegram',
+      onClick: () => {
+        void handleDirectUrlShare(buildTelegramShareUrl, 'Telegram', 'Telegram')
+      },
+    },
+    {
+      id: 'x',
+      labelZh: 'X',
+      labelEn: 'X',
+      onClick: () => {
+        void handleDirectUrlShare(
+          (args) => buildXShareUrl({ ...args, hashtags: ['Xuanji', 'ChineseDivination'] }),
+          'X',
+          'X',
+        )
+      },
+    },
+  ]
+
+  const copyActions: CopyShareAction[] = [
+    {
+      id: 'wechat',
+      labelZh: '微信 / 朋友圈',
+      labelEn: 'WeChat',
+      tagZh: '3:4',
+      tagEn: '3:4',
+      onClick: () => {
+        void handleCopyPlatformText('wechat_moments', '微信朋友圈', 'WeChat', '3:4')
+      },
+    },
+    {
+      id: 'instagram',
+      labelZh: 'Instagram',
+      labelEn: 'Instagram',
+      tagZh: '9:16',
+      tagEn: '9:16',
+      onClick: () => {
+        void handleCopyPlatformText('instagram', 'Instagram', 'Instagram', '9:16')
+      },
+    },
+    {
+      id: 'tiktok',
+      labelZh: '小紅書 / TikTok',
+      labelEn: 'TikTok',
+      tagZh: '9:16',
+      tagEn: '9:16',
+      onClick: () => {
+        void handleCopyPlatformText('tiktok', '小紅書 / TikTok', 'TikTok', '9:16')
+      },
+    },
+  ]
+
+  const segBtnCls = (active: boolean) =>
+    `px-2.5 py-1 rounded-md text-xs font-serif transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+      active
+        ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] font-medium'
+        : 'text-[var(--text-muted)] hover:text-[var(--text-primary)]'
+    }`
+
   return (
     <div className="mt-1">
       <SectionDrawer
@@ -508,39 +635,58 @@ export default function FatePosterModal({
         bordered={false}
         icon={<ScrollIcon size={16} className="text-gold" />}
         title={T(lang, '分享', 'Share')}
+        subtitle={T(
+          lang,
+          `好友透過此分享註冊，雙方各得 +${shareBonus} 機緣`,
+          `Earn +${shareBonus} Karma each when friends register`,
+        )}
       >
-        <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-start pt-1">
-          {/* Left Column: Poster Preview + Ratio Switcher (5 cols) */}
+        <div className="grid grid-cols-1 sm:grid-cols-12 gap-5 sm:gap-7 items-start pt-2">
+          {/* Left Column: Poster Preview + Minimal Dual Controls (5 cols) */}
           <div className="sm:col-span-5 flex flex-col items-center gap-2.5">
-            <div className="inline-flex items-center gap-1 p-1 rounded-lg bg-gold/5 border border-gold/20 text-xs">
-              <button
-                type="button"
-                onClick={() => setRatio('3:4')}
-                className={`px-2.5 py-1 rounded-md transition-all font-serif cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
-                  ratio === '3:4'
-                    ? 'bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] font-semibold shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-gold'
-                }`}
-              >
-                {T(lang, '3:4 籤卡', '3:4 Card')}
-              </button>
-              <button
-                type="button"
-                onClick={() => setRatio('9:16')}
-                className={`px-2.5 py-1 rounded-md transition-all font-serif cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
-                  ratio === '9:16'
-                    ? 'bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] font-semibold shadow-sm'
-                    : 'text-[var(--text-secondary)] hover:text-gold'
-                }`}
-              >
-                {T(lang, '9:16 長圖', '9:16 Story')}
-              </button>
+            <div className="flex flex-wrap items-center justify-center gap-1.5">
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-gold/5 border border-gold/20">
+                <button
+                  type="button"
+                  onClick={() => setRatio('3:4')}
+                  className={segBtnCls(ratio === '3:4')}
+                >
+                  {T(lang, '3:4 籤卡', '3:4 Card')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setRatio('9:16')}
+                  className={segBtnCls(ratio === '9:16')}
+                >
+                  {T(lang, '9:16 長圖', '9:16 Story')}
+                </button>
+              </div>
+
+              <div className="inline-flex items-center p-0.5 rounded-lg bg-gold/5 border border-gold/20">
+                <button
+                  type="button"
+                  onClick={() => setPosterTheme('ink')}
+                  className={segBtnCls(posterTheme === 'ink')}
+                >
+                  {T(lang, '玄墨', 'Ink')}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setPosterTheme('paper')}
+                  className={segBtnCls(posterTheme === 'paper')}
+                >
+                  {T(lang, '素箋', 'Paper')}
+                </button>
+              </div>
             </div>
 
-            <div
-              className={`rounded-xl border border-gold/25 bg-[#060a15] relative overflow-hidden shadow-md flex items-center justify-center w-full ${
-                ratio === '9:16' ? 'max-w-[200px] aspect-[9/16]' : 'max-w-[230px] aspect-[3/4]'
-              }`}
+            <button
+              type="button"
+              onClick={() => previewDataUrl && setZoomOpen(true)}
+              className={`rounded-xl border border-gold/25 relative overflow-hidden shadow-md flex items-center justify-center w-full cursor-zoom-in transition-transform hover:-translate-y-0.5 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60 ${
+                posterTheme === 'paper' ? 'bg-[#F8F5EC]' : 'bg-[#0D0E11]'
+              } ${ratio === '9:16' ? 'max-w-[196px] aspect-[9/16]' : 'max-w-[236px] aspect-[3/4]'}`}
+              title={T(lang, '點擊放大檢視海報', 'Click to inspect full poster')}
             >
               {previewDataUrl ? (
                 // eslint-disable-next-line @next/next/no-img-element
@@ -554,44 +700,64 @@ export default function FatePosterModal({
                   {T(lang, '正在繪製靈籤…', 'Rendering card…')}
                 </div>
               )}
-            </div>
+            </button>
 
-            <p className="text-[10px] text-[var(--text-muted)] text-center">
-              {T(lang, '手機端可直接長按圖片保存至相簿', 'Long-press image on mobile to save')}
+            {subjectName && (
+              <label className="inline-flex items-center gap-1.5 text-[11px] text-[var(--text-muted)] font-serif cursor-pointer select-none">
+                <input
+                  type="checkbox"
+                  checked={showSubjectName}
+                  onChange={(e) => setShowSubjectName(e.target.checked)}
+                  className="accent-[var(--gold)] cursor-pointer"
+                />
+                <span>{T(lang, '顯示命主稱謂（預設隱藏保護隱私）', 'Show subject name on card')}</span>
+              </label>
+            )}
+
+            <p className="text-[10.5px] text-[var(--text-muted)] text-center">
+              {T(lang, '點擊預覽大圖 · 手機端可長按保存', 'Click to zoom · Long-press on mobile to save')}
             </p>
           </div>
 
-          {/* Right Column: Clean Primary Actions & Social Media Share (7 cols) */}
-          <div className="sm:col-span-7 flex flex-col justify-between space-y-4">
-            <div className="space-y-1">
-              <div className="text-xs font-serif text-gold font-medium">
-                {T(lang, `【${info.zh}】${info.motto}`, `${info.en} · ${info.motto}`)}
+          {/* Right Column: Excerpt + Unified Actions + Compact Channels + Synergy Note (7 cols) */}
+          <div className="sm:col-span-7 flex flex-col space-y-4">
+            <div className="pl-3.5 border-l-2 border-gold/35 space-y-1">
+              <div className="text-sm font-serif text-gold font-medium">
+                {T(
+                  lang,
+                  [info.zh, ...realTags.slice(0, 2)].join(' · '),
+                  [info.en, ...realTags.slice(0, 2)].join(' · '),
+                )}
               </div>
-              <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-2 font-serif">
+              <p className="text-xs text-[var(--text-secondary)] leading-relaxed line-clamp-3 font-serif">
                 {cleanSummary}
               </p>
             </div>
 
-            {/* Primary Actions: Download Image & Copy Public Link */}
+            {/* Primary Actions: Unified Solid CTA + Clean Outlines */}
             <div className="flex flex-wrap items-center gap-2">
               <button
                 type="button"
-                onClick={() => handleDownload()}
+                onClick={() => {
+                  void handleDownload()
+                }}
                 disabled={downloading}
-                className="flex-1 min-w-[140px] py-2 px-3.5 rounded-lg bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] border border-[#c89b3c]/50 dark:border-[#f3d794]/50 font-serif font-semibold text-xs hover:brightness-105 transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)]"
+                className="flex-1 min-w-[136px] py-2.5 px-4 rounded-xl bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] font-serif font-medium text-xs sm:text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
               >
-                <ScrollIcon size={13} />
+                <ScrollIcon size={14} />
                 <span>
                   {downloading
                     ? T(lang, '繪製中…', 'Rendering…')
-                    : T(lang, '下載圖片', 'Download PNG')}
+                    : T(lang, '下載籤卡', 'Download Card')}
                 </span>
               </button>
 
               <button
                 type="button"
-                onClick={handleCopyLink}
-                className="py-2 px-3.5 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/30 text-gold font-serif text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+                onClick={() => {
+                  void handleCopyLink()
+                }}
+                className="py-2.5 px-3.5 rounded-xl border border-gold/25 text-[var(--text-primary)] hover:border-gold hover:text-gold hover:bg-gold/5 font-serif text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
               >
                 <LinkIcon size={13} />
                 <span>{T(lang, '複製連結', 'Copy Link')}</span>
@@ -600,9 +766,11 @@ export default function FatePosterModal({
               {hasNativeShare && (
                 <button
                   type="button"
-                  onClick={handleNativeShare}
+                  onClick={() => {
+                    void handleNativeShare()
+                  }}
                   disabled={sharing}
-                  className="py-2 px-3 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/25 text-gold font-serif text-xs transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+                  className="py-2.5 px-3.5 rounded-xl border border-gold/25 text-[var(--text-primary)] hover:border-gold hover:text-gold hover:bg-gold/5 font-serif text-xs sm:text-sm transition-colors flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/60"
                   title={T(lang, '調用系統分享', 'System Share')}
                 >
                   <SparkleIcon size={12} />
@@ -611,107 +779,61 @@ export default function FatePosterModal({
               )}
             </div>
 
-            {/* Concise Social Platforms Grid */}
-            <div className="pt-2 space-y-2">
-              <div className="text-[11px] text-[var(--text-muted)] font-serif">
-                {T(lang, '分享至', 'Share to')}
-              </div>
-              <div className="grid grid-cols-2 gap-2">
-                {(
-                  [
-                    {
-                      id: 'line',
-                      kind: 'direct',
-                      labelZh: 'Line',
-                      labelEn: 'Line',
-                      subZh: '一鍵開啟 Line 傳送',
-                      subEn: '1-tap send via Line',
-                      buildUrl: buildLineShareUrl,
-                    },
-                    {
-                      id: 'whatsapp',
-                      kind: 'direct',
-                      labelZh: 'WhatsApp',
-                      labelEn: 'WhatsApp',
-                      subZh: '一鍵開啟 WhatsApp 傳送',
-                      subEn: '1-tap send via WhatsApp',
-                      buildUrl: buildWhatsAppShareUrl,
-                    },
-                    {
-                      id: 'x',
-                      kind: 'direct',
-                      labelZh: 'X',
-                      labelEn: 'X',
-                      subZh: '一鍵發佈至 X 動態',
-                      subEn: '1-tap post on X',
-                      buildUrl: (args: { title: string; motto?: string; url: string }) =>
-                        buildXShareUrl({ ...args, hashtags: ['Xuanji', 'ChineseDivination'] }),
-                    },
-                    {
-                      id: 'wechat_moments',
-                      kind: 'copy',
-                      labelZh: '微信 / 朋友圈',
-                      labelEn: 'WeChat',
-                      subZh: '複製文案 (3:4 籤卡)',
-                      subEn: 'Copy caption (3:4)',
-                      toastZh: '微信朋友圈',
-                      toastEn: 'WeChat',
-                      autoRatio: '3:4',
-                    },
-                    {
-                      id: 'instagram',
-                      kind: 'copy',
-                      labelZh: 'Instagram',
-                      labelEn: 'Instagram',
-                      subZh: '複製標籤文案 (9:16)',
-                      subEn: 'Copy tags (9:16)',
-                      toastZh: 'Instagram',
-                      toastEn: 'Instagram',
-                      autoRatio: '9:16',
-                    },
-                    {
-                      id: 'tiktok',
-                      kind: 'copy',
-                      labelZh: 'TikTok / 小紅書',
-                      labelEn: 'TikTok',
-                      subZh: '複製話題文案 (9:16)',
-                      subEn: 'Copy caption (9:16)',
-                      toastZh: 'TikTok / 小紅書',
-                      toastEn: 'TikTok',
-                      autoRatio: '9:16',
-                    },
-                  ] as const
-                ).map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() =>
-                      item.kind === 'direct'
-                        ? handleDirectUrlShare(item.buildUrl, item.labelZh, item.labelEn)
-                        : handleCopyPlatformText(item.id, item.toastZh, item.toastEn, item.autoRatio)
-                    }
-                    className="px-3 py-2 rounded-lg bg-gold/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/40 text-left transition-all flex items-center justify-between gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
-                  >
-                    <div className="min-w-0">
-                      <div className="text-xs font-serif font-medium text-[var(--text-primary)] group-hover:text-gold">
-                        {T(lang, item.labelZh, item.labelEn)}
-                      </div>
-                      <div className="text-[10px] text-[var(--text-muted)] truncate">
-                        {T(lang, item.subZh, item.subEn)}
-                      </div>
-                    </div>
-                    {item.kind === 'direct' ? (
-                      <span className="text-xs text-gold flex-shrink-0">→</span>
-                    ) : (
-                      <CopyIcon size={12} className="text-gold/70 group-hover:text-gold flex-shrink-0" />
-                    )}
-                  </button>
-                ))}
-              </div>
+            <div className="h-px bg-gold/15" />
+
+            {/* Unified Compact Channel Pills */}
+            <ShareChannelPills
+              lang={lang}
+              directActions={directActions}
+              copyActions={copyActions}
+              directTitleZh="一鍵直發"
+              directTitleEn="Direct Share"
+              copyTitleZh="複製配圖文案（自動切換對應比例）"
+              copyTitleEn="Copy Platform Caption (Auto-fits ratio)"
+            />
+
+            {/* Referral Linkage Note */}
+            <div className="pt-2.5 border-t border-gold/15 text-[11.5px] text-[var(--text-muted)] font-serif leading-relaxed">
+              {T(
+                lang,
+                `✦ 此推演連結已自動附帶您的邀請碼；好友查閱後註冊，雙方將自動獲得 +${shareBonus} 永久機緣（同步計入術數修為）。`,
+                `✦ Your invite code is automatically linked here — when friends register after viewing, you both earn +${shareBonus} permanent Karma.`,
+              )}
             </div>
           </div>
         </div>
       </SectionDrawer>
+
+      {/* Fullscreen Poster Lightbox */}
+      {zoomOpen && previewDataUrl && (
+        <div
+          className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4 sm:p-8"
+          onClick={() => setZoomOpen(false)}
+          role="dialog"
+          aria-modal="true"
+          aria-label={T(lang, '預覽專屬籤卡', 'Poster preview')}
+        >
+          <div
+            className="relative max-h-[90vh] flex flex-col items-center gap-3"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button
+              type="button"
+              onClick={() => setZoomOpen(false)}
+              className="absolute -top-3 -right-3 w-8 h-8 rounded-full bg-[#131418] border border-gold/30 text-[var(--text-primary)] hover:text-gold flex items-center justify-center cursor-pointer"
+              aria-label={T(lang, '關閉預覽', 'Close preview')}
+            >
+              <CloseIcon size={14} />
+            </button>
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={previewDataUrl}
+              alt="Xuanji Fate Poster Preview"
+              className="max-h-[82vh] w-auto rounded-xl border border-gold/30 shadow-2xl"
+            />
+          </div>
+        </div>
+      )}
     </div>
   )
 }

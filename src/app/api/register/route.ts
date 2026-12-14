@@ -4,6 +4,7 @@ import { hash } from 'bcryptjs'
 import { prisma } from '@/lib/prisma'
 import { generateToken, tokenExpiry, sendVerificationEmail } from '@/lib/email'
 import { logAuth } from '@/lib/authLog'
+import { logCreditChange } from '@/lib/creditLogger'
 import { CURRENT_POLICY_VERSION } from '@/lib/policyVersion'
 import { rateLimit } from '@/lib/rateLimiter'
 import { getClientIp } from '@/lib/clientIp'
@@ -76,8 +77,10 @@ export async function POST(req: NextRequest) {
       console.error('Verification email failed:', emailErr)
     }
 
-    // Grant bonus to sharer and mark link as used
-    if (shareLink && !shareLink.used) {
+    // Grant bonus to sharer, mark link as used, and record CreditLog for both parties
+    // so referral rewards appear in Credit History and count toward Cultivation XP.
+    if (shareLink && !shareLink.used && shareBonus > 0) {
+      let sharerBalance: number | null = null
       await prisma.$transaction(async (tx) => {
         // Conditional update — concurrent registrations with the same
         // referral code can't both flip `used` and double-credit the sharer.
@@ -86,13 +89,36 @@ export async function POST(req: NextRequest) {
           data: { used: true, usedBy: user.id, usedAt: new Date() },
         })
         if (won.count === 0) return
-        await tx.user.update({
+        const updatedSharer = await tx.user.update({
           where: { id: shareLink.userId },
           data: {
             credits: { increment: shareBonus },
           },
+          select: { credits: true },
         })
+        sharerBalance = updatedSharer.credits
       })
+
+      if (sharerBalance !== null) {
+        await Promise.all([
+          logCreditChange({
+            userId: shareLink.userId,
+            action: 'grant_share',
+            amount: shareBonus,
+            balance: sharerBalance,
+            source: `share:${shareLink.code}`,
+            note: 'sharer',
+          }),
+          logCreditChange({
+            userId: user.id,
+            action: 'grant_share',
+            amount: shareBonus,
+            balance: totalInitialCredits,
+            source: `share:${shareLink.code}`,
+            note: 'claimer',
+          }),
+        ])
+      }
     }
 
     await logAuth({ action: 'register', status: 'success', email, userId: user.id, ip, userAgent })

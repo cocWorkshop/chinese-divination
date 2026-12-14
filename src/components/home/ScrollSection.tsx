@@ -345,6 +345,8 @@ export interface ScrollSectionProps {
   maxWidthClass?: string
   nextSectionId?: string
   nextSectionAriaLabel?: string
+  /** Optional edge-to-edge footer docked cleanly inside the bottom of the final section (adds zero extra page height). */
+  footer?: ReactNode
   children: ReactNode
 }
 
@@ -356,6 +358,7 @@ export function ScrollSection({
   maxWidthClass = 'max-w-5xl',
   nextSectionId,
   nextSectionAriaLabel,
+  footer,
   children,
 }: ScrollSectionProps) {
   const sectionRef = useRef<HTMLElement>(null)
@@ -375,6 +378,26 @@ export function ScrollSection({
   const y = useTransform(smoothProgress, [0, 1], [44, 0])
   const opacity = useTransform(smoothProgress, [0, 0.85, 1], [0.22, 0.98, 1])
   const scale = useTransform(smoothProgress, [0, 1], [0.97, 1])
+
+  if (footer) {
+    return (
+      <section
+        id={id}
+        ref={sectionRef}
+        className="relative min-h-[calc(100vh-4rem)] flex flex-col scroll-mt-16"
+      >
+        <div className={`flex-1 flex flex-col justify-center w-full ${maxWidthClass} mx-auto px-4 pt-6 pb-4 sm:pt-8 sm:pb-6`}>
+          <motion.div
+            style={prefersReducedMotion ? undefined : { y, opacity, scale }}
+            className="will-change-transform w-full"
+          >
+            {children}
+          </motion.div>
+        </div>
+        {footer}
+      </section>
+    )
+  }
 
   return (
     <section

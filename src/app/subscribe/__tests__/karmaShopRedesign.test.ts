@@ -35,4 +35,14 @@ describe('Karma Store (/subscribe) Minimalist Oriental Sanctuary Guard', () => {
     expect(src).toContain("fetch('/api/stripe/checkout'")
     expect(src).toContain('CREDIT_PACKS')
   })
+
+  it('integrates ShareEarnSection inside Karma Shop and removes the standalone Share for Karma menu button from Navbar', () => {
+    const navbarSrc = readFileSync(resolve(process.cwd(), 'src/components/Navbar.tsx'), 'utf8')
+    expect(src).toContain('<ShareEarnSection')
+    expect(src).not.toContain('機緣永久留存')
+    expect(src).not.toContain('安全結帳由 Stripe 提供')
+    expect(navbarSrc).not.toContain('分享賺機緣')
+    expect(navbarSrc).not.toContain('Share for Karma')
+    expect(navbarSrc).not.toContain('handleShare')
+  })
 })

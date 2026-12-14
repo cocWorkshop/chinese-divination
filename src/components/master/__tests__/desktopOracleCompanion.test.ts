@@ -43,27 +43,28 @@ describe('Desktop Oracle Companion Mode & Controlled Master Interaction', () => 
     expect(content).toContain('抽牌時如何收束雜念？')
   })
 
-  it('ExpandedView renders pinned companion guidance banner and contextual composer placeholder', () => {
+  it('ExpandedView omits verbose directional/auto-load companion status texts while retaining clean chips and contextual placeholder', () => {
     const expandedViewPath = path.resolve(__dirname, '../widget/ExpandedView.tsx')
     const content = fs.readFileSync(expandedViewPath, 'utf-8')
 
-    // Banner indicator
-    expect(content).toContain('正在左側進行【${activeOracleMeta.twName}】起盤 · 大師伴隨中')
-    // Pinned guide label
-    expect(content).toContain("T(lang, '伴隨導引', 'Guide')")
-    // Contextual placeholder
+    // Verbose banner & footer status texts removed for clean mobile/desktop UX
+    expect(content).not.toContain('正在左側進行')
+    expect(content).not.toContain('您正在左側填寫')
+    expect(content).not.toContain('伴隨導引')
+    expect(content).not.toContain('起盤完成後將自動載入卦象詳批')
+    expect(content).not.toContain('Enter 送出 · Shift+Enter 換行')
+    // Contextual placeholder remains concise
     expect(content).toContain('向大師諮詢【${activeOracleMeta.twName}】起盤疑問...')
-    // Footer notice
-    expect(content).toContain("T(lang, '起盤完成後將自動載入卦象詳批', 'Chart will auto-load here upon completion')")
   })
 
-  it('MessageBubble renders controlled active badge when currentOracleType matches CTA divinationType', () => {
+  it('MessageBubble renders concise non-directional active badge when currentOracleType matches CTA divinationType', () => {
     const bubblePath = path.resolve(__dirname, '../widget/MessageBubble.tsx')
     const content = fs.readFileSync(bubblePath, 'utf-8')
 
     // Gated/controlled condition
     expect(content).toContain('currentOracleType && msg.ctaPayload.divinationType === currentOracleType')
-    expect(content).toContain("TEN(isEn, '正在左側起盤中...', 'Casting on the left...')")
+    expect(content).toContain("TEN(isEn, '起盤中', 'In progress')")
+    expect(content).not.toContain('正在左側起盤中')
     expect(content).toContain('w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse')
   })
 
@@ -77,7 +78,7 @@ describe('Desktop Oracle Companion Mode & Controlled Master Interaction', () => 
   })
 
   it('TEN helper resolves bilingual label correctly for active CTA state', () => {
-    expect(TEN(false, '正在左側起盤中...', 'Casting on the left...')).toBe('正在左側起盤中...')
-    expect(TEN(true, '正在左側起盤中...', 'Casting on the left...')).toBe('Casting on the left...')
+    expect(TEN(false, '起盤中', 'In progress')).toBe('起盤中')
+    expect(TEN(true, '起盤中', 'In progress')).toBe('In progress')
   })
 })

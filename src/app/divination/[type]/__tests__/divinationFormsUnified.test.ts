@@ -7,8 +7,9 @@ function readSrc(relPath: string): string {
 }
 
 describe('Unified Divination Form Layout, Master Icon & Interactive Sky Guards', () => {
-  it('uses compact horizontal header in DivinationFlow with top-left minimal BackButton and no oversized stacked 64px icon box', () => {
+  it('uses compact horizontal header in DivinationFlow with top-left minimal BackButton, desktop optical vertical centering, and no oversized stacked 64px icon box', () => {
     const flow = readSrc('src/app/divination/[type]/DivinationFlow.tsx')
+    expect(flow).toContain('w-full md:my-auto md:pb-8')
     expect(flow).toContain('flex flex-wrap items-center gap-3 mb-5')
     expect(flow).toContain('<BackButton fallbackHref="/divination" />')
     expect(flow).toContain('w-8 h-8 rounded-lg')

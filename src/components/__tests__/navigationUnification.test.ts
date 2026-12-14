@@ -39,12 +39,36 @@ describe('Sitewide Navigation & Plan A BackButton Unification Guard', () => {
     expect(scrollTop).toContain('isMasterExpanded')
   })
 
+  it('keeps Footer visible within a single viewport on short forms and pages (no artificial min-h-screen or pb-20 overflow)', () => {
+    const main = readSrc('src/components/MainContent.tsx')
+    const flow = readSrc('src/app/divination/[type]/DivinationFlow.tsx')
+    expect(main).not.toContain('pb-20')
+    expect(flow).toContain('flex-1 flex flex-col')
+    expect(flow).not.toContain('min-h-[calc(100vh-4rem)]')
+    expect(flow).not.toContain('min-h-screen')
+
+    const pagesWithoutFullScreenPush = [
+      'src/app/wiki/page.tsx',
+      'src/app/claim/[token]/page.tsx',
+      'src/app/gift/[code]/page.tsx',
+      'src/app/(divination)/bazi/page.tsx',
+      'src/app/(divination)/ziwei/page.tsx',
+      'src/app/(divination)/liuyao/page.tsx',
+      'src/app/(divination)/iching/page.tsx',
+      'src/app/(divination)/qimen/page.tsx',
+      'src/app/(divination)/meihua/page.tsx',
+      'src/app/(divination)/fengshui/page.tsx',
+    ]
+    for (const file of pagesWithoutFullScreenPush) {
+      expect(readSrc(file), `${file} must not use min-h-screen that shoves Footer below viewport`).not.toContain('min-h-screen')
+    }
+  })
+
   it('all inner pages use top-left minimal <BackButton> without redundant breadcrumbs or duplicate bottom back buttons', () => {
     const innerPages = [
       'src/app/divination/[type]/DivinationFlow.tsx',
       'src/app/subscribe/page.tsx',
       'src/app/profile/page.tsx',
-      'src/app/profile/portrait/page.tsx',
       'src/app/notifications/page.tsx',
       'src/app/wiki/page.tsx',
       'src/app/(legal)/privacy/page.tsx',
@@ -59,5 +83,47 @@ describe('Sitewide Navigation & Plan A BackButton Unification Guard', () => {
       expect(src, `${file} must not render duplicate 返回首頁 footer button`).not.toContain('返回首頁')
       expect(src, `${file} must not hardcode variant="pill" on top BackButton`).not.toContain('variant="pill"')
     }
+  })
+
+  it('consolidates Master Memory settings into /profile?tab=account and enforces minimalist sanctuary styling across all settings views', () => {
+    const portraitRedirect = readSrc('src/app/profile/portrait/page.tsx')
+    const profilePage = readSrc('src/app/profile/page.tsx')
+    const expandedView = readSrc('src/components/master/widget/ExpandedView.tsx')
+    const familyTab = readSrc('src/app/profile/_tabs/FamilyTab.tsx')
+    const familyDrawer = readSrc('src/app/profile/_components/FamilyDrawer.tsx')
+    const growthTab = readSrc('src/app/profile/_tabs/GrowthTab.tsx')
+    const notifications = readSrc('src/app/notifications/page.tsx')
+
+    // /profile/portrait cleanly redirects to /profile?tab=account
+    expect(portraitRedirect).toContain("router.replace('/profile?tab=account')")
+    expect(portraitRedirect).not.toContain('大師記憶管治')
+
+    // /profile Account tab hosts Master Memory toggle + delete directly (no jump to /profile/portrait)
+    expect(profilePage).toContain('/api/profile/portrait/enabled')
+    expect(profilePage).toContain('role="switch"')
+    expect(profilePage).toContain('xuanji:portraitEnabledChanged')
+    expect(profilePage).not.toContain('href="/profile/portrait"')
+
+    // ExpandedView uses Plan 1 lightweight memory popover with inline DELETE /api/profile/portrait (no page jump to /profile/portrait)
+    expect(expandedView).toContain('memory-popover-card')
+    expect(expandedView).toContain("fetch('/api/profile/portrait', { method: 'DELETE' })")
+    expect(expandedView).not.toContain("router.push('/profile/portrait')")
+    expect(expandedView).not.toContain('href="/profile/portrait"')
+
+    // Zero legacy emojis or broken light-mode bg-gold text-navy-950 across all settings files
+    for (const [name, src] of [
+      ['profile/page.tsx', profilePage],
+      ['FamilyTab.tsx', familyTab],
+      ['FamilyDrawer.tsx', familyDrawer],
+      ['GrowthTab.tsx', growthTab],
+      ['notifications/page.tsx', notifications],
+    ] as const) {
+      expect(src, `${name} must not use bg-gold text-navy-950`).not.toContain('bg-gold text-navy-950')
+      expect(src, `${name} must not contain legacy emojis`).not.toMatch(/👑|💳|💬|🙏|✏️|👨‍👩‍👧‍👦|📅|🔍|👥|👩|👨|👤/)
+    }
+
+    // Notifications uses single unified divide-y card without harsh colored pill backgrounds
+    expect(notifications).toContain('oriental-sanctuary-card divide-y divide-gold/15')
+    expect(notifications).not.toContain('rgba(59, 130, 246, 0.2)')
   })
 })

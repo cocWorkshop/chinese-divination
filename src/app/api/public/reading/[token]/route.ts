@@ -3,6 +3,7 @@ export const dynamic = 'force-dynamic'
 import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { rateLimit } from '@/lib/rateLimiter'
+import { getOrCreateActiveShareCode } from '@/lib/share/referralCode'
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ token: string }> }) {
   const { token } = await params
@@ -21,6 +22,7 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
   const reading = await prisma.reading.findFirst({
     where: { shareToken: token, deletedAt: null },
     select: {
+      userId: true,
       type: true,
       result: true,
       language: true,
@@ -60,6 +62,16 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
     } catch { /* ignore */ }
   }
 
+  // Link this shared reading to the owner's active referral code so visitors who
+  // register from /r/[token] automatically trigger the bilateral share Karma bonus.
+  // Never expose reading.userId — only the opaque random ShareLink.code.
+  let referralCode: string | null = null
+  try {
+    referralCode = await getOrCreateActiveShareCode(reading.userId)
+  } catch {
+    referralCode = null
+  }
+
   return NextResponse.json({
     type: reading.type,
     result: reading.result,
@@ -73,5 +85,6 @@ export async function GET(req: NextRequest, { params }: { params: Promise<{ toke
     birthInfo: Object.keys(birthInfo).length > 0 ? birthInfo : null,
     targetType: reading.targetType,
     chatMessages: chatMessages.length > 0 ? chatMessages : undefined,
+    referralCode,
   })
 }

@@ -9,7 +9,6 @@ import { catchAndReport } from '@/lib/errorReporter'
 import { T } from '@/lib/i18n'
 import BackButton from '@/components/BackButton'
 import MysticalLoader from '@/components/MysticalLoader'
-import { NoticeIcon, AlertIcon, SparkleIcon, GiftVesselIcon, DivinationIcon } from '@/components/DivinationIcons'
 
 interface Notification {
   id: string
@@ -22,21 +21,23 @@ interface Notification {
   read: boolean
 }
 
-const TYPE_CONFIG: Record<string, { icon: (cls: string) => React.ReactNode; color: string; label: string; labelEn: string }> = {
-  info:    { icon: (cls) => <NoticeIcon className={cls} />, color: 'rgba(59, 130, 246, 0.2)',  label: '公告', labelEn: 'Info' },
-  warning: { icon: (cls) => <AlertIcon className={cls} />, color: 'rgba(234, 179, 8, 0.2)',   label: '警告', labelEn: 'Warning' },
-  update:  { icon: (cls) => <SparkleIcon className={cls} />, color: 'rgba(34, 197, 94, 0.2)',  label: '更新', labelEn: 'Update' },
-  promo:   { icon: (cls) => <GiftVesselIcon className={cls} />, color: 'rgba(212, 168, 83, 0.2)', label: '活動', labelEn: 'Promo' },
+const TYPE_LABELS: Record<string, { label: string; labelEn: string }> = {
+  info: { label: '公告', labelEn: 'Notice' },
+  warning: { label: '提醒', labelEn: 'Alert' },
+  update: { label: '更新', labelEn: 'Update' },
+  promo: { label: '活動', labelEn: 'Event' },
 }
 
 function formatDate(date: string, lang: string): string {
   return new Date(date).toLocaleDateString(T(lang, 'zh-TW', 'en-US'), {
-    year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit',
+    year: 'numeric',
+    month: '2-digit',
+    day: '2-digit',
   })
 }
 
 export default function NotificationsPage() {
-  const { data: session, status } = useSession()
+  const { status } = useSession()
   const router = useRouter()
   const { lang } = useLang()
   const [notifications, setNotifications] = useState<Notification[]>([])
@@ -51,7 +52,6 @@ export default function NotificationsPage() {
       .then(r => r.json())
       .then(data => {
         if (Array.isArray(data)) {
-          // Sort: unread first, then by date
           data.sort((a: Notification, b: Notification) => {
             if (a.read !== b.read) return a.read ? 1 : -1
             return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime()
@@ -83,15 +83,15 @@ export default function NotificationsPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="flex-1 pt-24 flex items-center justify-center">
-        <MysticalLoader lang={lang} />
+      <div className="flex-1 flex items-center justify-center">
+        <MysticalLoader lang={lang} variant="page" />
       </div>
     )
   }
 
   return (
-    <div className="flex-1 pt-8 sm:pt-12 pb-20 sm:pb-12 px-4">
-      <div className="max-w-2xl mx-auto space-y-5">
+    <div className="flex-1 py-6 sm:py-9 px-4">
+      <div className="max-w-3xl mx-auto space-y-5">
         {/* Unified Top-Left Minimal Back + Title Header */}
         <header className="flex flex-wrap items-center gap-3">
           <BackButton fallbackHref="/dashboard" />
@@ -102,26 +102,23 @@ export default function NotificationsPage() {
         </header>
 
         {notifications.length === 0 ? (
-          <div className="oriental-sanctuary-card rounded-2xl p-8 text-center shadow-md">
-            <div className="w-14 h-14 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-3 text-gold">
-              <NoticeIcon className="w-7 h-7" />
-            </div>
-            <p style={{ color: 'var(--text-secondary)' }} className="font-serif text-sm">
+          <div className="oriental-sanctuary-card py-12 px-6 text-center space-y-3">
+            <p className="text-foreground/60 font-serif text-sm">
               {T(lang, '暫無通知', 'No notifications yet')}
             </p>
-            <div className="mt-4">
+            <div>
               <Link
                 href="/divination"
-                className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl text-xs font-serif text-gold border border-gold/30 bg-gold/5 hover:bg-gold/15 transition-colors"
+                className="inline-flex items-center gap-1 text-xs font-serif text-gold hover:underline underline-offset-4"
               >
-                <span>{T(lang, '前往易學占卜大廳 →', 'Go to Divination →')}</span>
+                <span>{T(lang, '前往占卜大廳 →', 'Go to Divination →')}</span>
               </Link>
             </div>
           </div>
         ) : (
-          <div className="space-y-3">
+          <div className="oriental-sanctuary-card divide-y divide-gold/15 overflow-hidden">
             {notifications.map(n => {
-              const config = TYPE_CONFIG[n.type] || TYPE_CONFIG.info
+              const typeMeta = TYPE_LABELS[n.type] || TYPE_LABELS.info
               const isExpanded = expandedId === n.id
 
               return (
@@ -130,10 +127,7 @@ export default function NotificationsPage() {
                   role="button"
                   tabIndex={0}
                   aria-expanded={isExpanded}
-                  className="oriental-sanctuary-card rounded-xl overflow-hidden transition-all cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-gold/60 shadow-sm"
-                  style={{
-                    border: `1px solid ${n.read ? 'rgba(212,168,83,0.16)' : 'rgba(212,168,83,0.45)'}`,
-                  }}
+                  className="px-5 py-4 transition-colors hover:bg-gold/5 cursor-pointer focus:outline-none focus-visible:ring-1 focus-visible:ring-inset focus-visible:ring-gold/60"
                   onClick={() => handleExpand(n.id)}
                   onKeyDown={(e) => {
                     if (e.key === 'Enter' || e.key === ' ') {
@@ -142,47 +136,52 @@ export default function NotificationsPage() {
                     }
                   }}
                 >
-                  <div className="px-4 py-3.5 flex items-start gap-3">
-                    <span className="flex-shrink-0 mt-0.5">{config.icon('w-5 h-5')}</span>
+                  <div className="flex items-start justify-between gap-4">
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span
-                          className="text-xs px-2 py-0.5 rounded-full"
-                          style={{ backgroundColor: config.color, color: 'var(--text-primary)' }}
-                        >
-                          {T(lang, config.label, config.labelEn)}
-                        </span>
                         {!n.read && (
-                          <span className="w-2 h-2 rounded-full bg-gold flex-shrink-0" />
+                          <span className="w-1.5 h-1.5 rounded-full bg-gold shrink-0" aria-label={T(lang, '未讀', 'Unread')} />
                         )}
+                        <span
+                          className={`text-[11px] font-serif px-2 py-0.5 rounded-full ${
+                            !n.read
+                              ? 'bg-gold/10 text-gold border border-gold/25'
+                              : 'bg-foreground/5 text-foreground/55'
+                          }`}
+                        >
+                          {T(lang, typeMeta.label, typeMeta.labelEn)}
+                        </span>
+                        <h3
+                          className={`text-sm font-serif truncate ${
+                            n.read ? 'text-foreground/75' : 'text-foreground font-medium'
+                          }`}
+                        >
+                          {T(lang, n.title, n.titleEn)}
+                        </h3>
                       </div>
-                      <h3
-                        className="text-sm font-medium mt-1 font-serif"
-                        style={{ color: n.read ? 'var(--text-secondary)' : 'var(--gold-light, #e8c278)' }}
-                      >
-                        {T(lang, n.title, n.titleEn)}
-                      </h3>
-                      <p className="text-xs mt-0.5" style={{ color: 'var(--text-muted, var(--text-secondary))' }}>
-                        {formatDate(n.createdAt, lang)}
-                      </p>
-                    </div>
-                    <svg
-                      className={`w-4 h-4 flex-shrink-0 mt-1 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
-                      style={{ color: 'var(--text-secondary)' }}
-                      fill="none" stroke="currentColor" viewBox="0 0 24 24"
-                    >
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
-                    </svg>
-                  </div>
 
-                  {isExpanded && (
-                    <div
-                      className="px-4 pb-4 pt-1 ml-10 text-sm whitespace-pre-wrap font-serif leading-relaxed border-t border-[rgba(212,168,83,0.1)]"
-                      style={{ color: 'var(--text-secondary)' }}
-                    >
-                      {T(lang, n.content, n.contentEn)}
+                      {isExpanded && (
+                        <p className="mt-3 pt-3 border-t border-gold/10 text-xs sm:text-sm text-foreground/75 whitespace-pre-wrap leading-relaxed">
+                          {T(lang, n.content, n.contentEn)}
+                        </p>
+                      )}
                     </div>
-                  )}
+
+                    <div className="flex items-center gap-2 shrink-0 pt-0.5">
+                      <span className="text-xs font-mono tabular-nums text-foreground/45">
+                        {formatDate(n.createdAt, lang)}
+                      </span>
+                      <svg
+                        className={`w-3.5 h-3.5 text-foreground/45 transition-transform ${isExpanded ? 'rotate-180' : ''}`}
+                        fill="none"
+                        stroke="currentColor"
+                        viewBox="0 0 24 24"
+                        aria-hidden="true"
+                      >
+                        <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={1.8} d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                  </div>
                 </div>
               )
             })}

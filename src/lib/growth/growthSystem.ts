@@ -1,13 +1,62 @@
 import {
   GrowthStats,
+  CreditGrantBreakdown,
   RealmTierInfo,
   Achievement,
   UserGrowthProfile,
 } from './types'
 
-export const XP_WEIGHT_DIVINATION = 50
-export const XP_WEIGHT_MASTER = 20
-export const XP_WEIGHT_CHAT = 10
+/** Every 10 granted Karma credits (from any grant source) yields 1 cultivation XP. */
+export const CREDITS_PER_XP = 10
+
+/** Usage counts no longer grant cultivation XP; retained as 0 for backward-compatible breakdown shape. */
+export const XP_WEIGHT_DIVINATION = 0
+export const XP_WEIGHT_MASTER = 0
+export const XP_WEIGHT_CHAT = 0
+
+export interface CreditGrantGroupRow {
+  action: string
+  _sum: { amount: number | null }
+}
+
+/**
+ * Pure aggregator for Prisma `creditLog.groupBy({ by: ['action'], _sum: { amount: true } })`.
+ * Counts every positive `grant*` entry (purchase, share, daily, gift, compensation, admin, etc.)
+ * while excluding consumption (`deduct`) and failed-reading hold returns (`refund`).
+ */
+export function summarizeCreditGrantRows(rows: CreditGrantGroupRow[]): {
+  totalCreditsGranted: number
+  creditBreakdown: CreditGrantBreakdown
+} {
+  let purchase = 0
+  let rewards = 0
+  let other = 0
+
+  for (const row of rows) {
+    if (!row.action.startsWith('grant')) continue
+    const amount = Math.max(0, Math.floor(Number(row._sum?.amount ?? 0)))
+    if (amount <= 0) continue
+
+    if (row.action === 'grant_purchase') {
+      purchase += amount
+    } else if (
+      row.action === 'grant_share' ||
+      row.action === 'grant_daily' ||
+      row.action === 'grant_gift' ||
+      row.action === 'grant_register' ||
+      row.action === 'grant_referral'
+    ) {
+      rewards += amount
+    } else {
+      other += amount
+    }
+  }
+
+  return {
+    totalCreditsGranted: purchase + rewards + other,
+    creditBreakdown: { purchase, rewards, other },
+  }
+}
 
 export const REALM_TIERS: RealmTierInfo[] = [
   {
@@ -17,7 +66,7 @@ export const REALM_TIERS: RealmTierInfo[] = [
     badge: '玄',
     color: '#d3d9e0',
     minXp: 0,
-    maxXp: 100,
+    maxXp: 50,
     description: {
       zh: '初入玄门，心怀困惑与期许，初识阴阳造化之妙。',
       'zh-TW': '初入玄門，心懷困惑與期許，初識陰陽造化之妙。',
@@ -35,8 +84,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '二阶 · 略窥爻象', 'zh-TW': '二階 · 略窺爻象', en: 'Tier II: Trigram Apprentice' },
     badge: '爻',
     color: '#9fc2cf',
-    minXp: 100,
-    maxXp: 300,
+    minXp: 50,
+    maxXp: 100,
     description: {
       zh: '辨识阴阳刚柔，能明单卦吉凶，初识周易与干支大意。',
       'zh-TW': '辨識陰陽剛柔，能明單卦吉凶，初識周易與干支大意。',
@@ -54,8 +103,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '三阶 · 洞察阴阳', 'zh-TW': '三階 · 洞察陰陽', en: 'Tier III: Yin-Yang Adept' },
     badge: '陰',
     color: '#6fbf9e',
-    minXp: 300,
-    maxXp: 650,
+    minXp: 100,
+    maxXp: 200,
     description: {
       zh: '通晓五行生克，不泥于一象一吉，渐知因势利导、顺逆之理。',
       'zh-TW': '通曉五行生剋，不泥於一象一吉，漸知因勢利導、順逆之理。',
@@ -73,8 +122,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '四阶 · 研几探賾', 'zh-TW': '四階 · 研幾探賾', en: 'Tier IV: Arcane Scholar' },
     badge: '幾',
     color: '#6e93cf',
-    minXp: 650,
-    maxXp: 1200,
+    minXp: 200,
+    maxXp: 400,
     description: {
       zh: '探幽寻微，深研八字紫微、六爻奇门之理，穷究事情起落因果。',
       'zh-TW': '探幽尋微，深研八字紫微、六爻奇門之理，窮究事情起落因果。',
@@ -92,8 +141,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '五阶 · 融通三才', 'zh-TW': '五階 · 融通三才', en: 'Tier V: Master of Three Realms' },
     badge: '才',
     color: '#e0b45c',
-    minXp: 1200,
-    maxXp: 2000,
+    minXp: 400,
+    maxXp: 800,
     description: {
       zh: '贯通天时、地利、人和之道，善择方位与时机，动定自若。',
       'zh-TW': '貫通天時、地利、人和之道，善擇方位與時機，動定自若。',
@@ -111,8 +160,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '六阶 · 参悟天机', 'zh-TW': '六階 · 參悟天機', en: 'Tier VI: Celestial Sage' },
     badge: '機',
     color: '#d4955c',
-    minXp: 2000,
-    maxXp: 3200,
+    minXp: 800,
+    maxXp: 1600,
     description: {
       zh: '星度推移、奇门演局洞若观火，与玄机大师意气相通，见微知著。',
       'zh-TW': '星度推移、奇門演局洞若觀火，與玄機大師意氣相通，見微知著。',
@@ -130,8 +179,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '七阶 · 出神入化', 'zh-TW': '七階 · 出神入化', en: 'Tier VII: Transcendent Seeker' },
     badge: '神',
     color: '#d4655a',
-    minXp: 3200,
-    maxXp: 4800,
+    minXp: 1600,
+    maxXp: 3200,
     description: {
       zh: '神无方而易无体，妙化无穷，知进退存亡而不失其正，从容驭世。',
       'zh-TW': '神無方而易無體，妙化無窮，知進退存亡而不失其正，從容馭世。',
@@ -149,8 +198,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '八阶 · 乾坤造化', 'zh-TW': '八階 · 乾坤造化', en: 'Tier VIII: Cosmic Architect' },
     badge: '乾',
     color: '#e8c278',
-    minXp: 4800,
-    maxXp: 7000,
+    minXp: 3200,
+    maxXp: 6400,
     description: {
       zh: '造化在手，乐天知命故不忧，安时处顺，自得其乐，万物皆备于我。',
       'zh-TW': '造化在手，樂天知命故不憂，安時處順，自得其樂，萬物皆備於我。',
@@ -168,7 +217,7 @@ export const REALM_TIERS: RealmTierInfo[] = [
     title: { zh: '九阶 · 天人合一', 'zh-TW': '九階 · 天人合一', en: 'Tier IX: Unity with the Tao' },
     badge: '道',
     color: '#f0d48a',
-    minXp: 7000,
+    minXp: 6400,
     maxXp: null,
     description: {
       zh: '达到术数修道之至高境界，返璞归真，道法自然，与宇宙大化同游。',
@@ -314,18 +363,29 @@ function getMasterGreeting(tier: number) {
 }
 
 /**
- * Pure calculation function for User Growth Profile
+ * Pure calculation function for User Growth Profile.
+ * Cultivation XP is derived solely from cumulative granted Karma credits (10 credits = 1 XP).
+ * Usage counts remain tracked for Achievements & Seals.
  */
 export function calculateGrowth(stats: GrowthStats): UserGrowthProfile {
   const divinationCount = Math.max(0, stats.usageDivination || 0)
   const masterCount = Math.max(0, stats.usageMaster || 0)
   const chatCount = Math.max(0, stats.usageChat || 0)
 
-  const divinationXp = divinationCount * XP_WEIGHT_DIVINATION
-  const masterXp = masterCount * XP_WEIGHT_MASTER
-  const chatXp = chatCount * XP_WEIGHT_CHAT
+  const rawCredits = typeof stats.totalCreditsGranted === 'number' && Number.isFinite(stats.totalCreditsGranted)
+    ? stats.totalCreditsGranted
+    : 0
+  const creditsGranted = Math.max(0, Math.floor(rawCredits))
+  const totalXp = Math.floor(creditsGranted / CREDITS_PER_XP)
+  const creditsToNextXp = CREDITS_PER_XP - (creditsGranted % CREDITS_PER_XP)
 
-  const totalXp = divinationXp + masterXp + chatXp
+  const creditBreakdown: CreditGrantBreakdown = stats.creditBreakdown
+    ? {
+        purchase: Math.max(0, Math.floor(stats.creditBreakdown.purchase || 0)),
+        rewards: Math.max(0, Math.floor(stats.creditBreakdown.rewards || 0)),
+        other: Math.max(0, Math.floor(stats.creditBreakdown.other || 0)),
+      }
+    : { purchase: creditsGranted, rewards: 0, other: 0 }
 
   // Find tier matching totalXp
   let currentRealmIndex = 0
@@ -363,10 +423,14 @@ export function calculateGrowth(stats: GrowthStats): UserGrowthProfile {
     nextRealm,
     xpToNextLevel,
     levelProgressPercent,
+    creditsGranted,
+    creditsPerXp: CREDITS_PER_XP,
+    creditsToNextXp,
+    creditBreakdown,
     breakdown: {
-      divination: { count: divinationCount, weight: XP_WEIGHT_DIVINATION, xp: divinationXp },
-      master: { count: masterCount, weight: XP_WEIGHT_MASTER, xp: masterXp },
-      chat: { count: chatCount, weight: XP_WEIGHT_CHAT, xp: chatXp },
+      divination: { count: divinationCount, weight: XP_WEIGHT_DIVINATION, xp: 0 },
+      master: { count: masterCount, weight: XP_WEIGHT_MASTER, xp: 0 },
+      chat: { count: chatCount, weight: XP_WEIGHT_CHAT, xp: 0 },
     },
     realms: REALM_TIERS,
     achievements,

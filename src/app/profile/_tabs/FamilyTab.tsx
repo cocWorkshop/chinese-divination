@@ -9,10 +9,14 @@ import { T } from '@/lib/i18n'
 const PAGE_SIZE = 5
 
 const relationLabels: Record<string, { zh: string; en: string }> = {
-  spouse: { zh: '配偶', en: 'Spouse' }, father: { zh: '父親', en: 'Father' },
-  mother: { zh: '母親', en: 'Mother' }, son: { zh: '兒子', en: 'Son' },
-  daughter: { zh: '女兒', en: 'Daughter' }, brother: { zh: '兄弟', en: 'Brother' },
-  sister: { zh: '姐妹', en: 'Sister' }, friend: { zh: '朋友', en: 'Friend' },
+  spouse: { zh: '配偶', en: 'Spouse' },
+  father: { zh: '父親', en: 'Father' },
+  mother: { zh: '母親', en: 'Mother' },
+  son: { zh: '兒子', en: 'Son' },
+  daughter: { zh: '女兒', en: 'Daughter' },
+  brother: { zh: '兄弟', en: 'Brother' },
+  sister: { zh: '姐妹', en: 'Sister' },
+  friend: { zh: '朋友', en: 'Friend' },
   other: { zh: '其他', en: 'Other' },
 }
 
@@ -91,91 +95,144 @@ export default function FamilyTab({ members, onMembersChange }: Props) {
 
   return (
     <>
-      {/* Header */}
-      <div className="flex items-center justify-between mb-4">
-        <div className="flex items-center gap-2">
-          <span className="text-lg">👨‍👩‍👧‍👦</span>
-          <h2 className="font-serif text-base" style={{ color: 'var(--gold)' }}>
-            {T(lang, '家庭成員', 'Family Members')}
-          </h2>
-          <span className="text-xs px-2 py-0.5 rounded-full" style={{ background: 'rgba(212,175,55,0.1)', color: 'var(--gold)' }}>{members.length}</span>
+      <div className="oriental-sanctuary-card divide-y divide-gold/15">
+        {/* Header Row */}
+        <div className="p-5 sm:p-6 flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 className="text-sm sm:text-base font-serif text-foreground font-medium">
+              {T(lang, '家人檔案', 'Family Members')}
+            </h2>
+            <p className="text-xs text-foreground/60 mt-0.5">
+              {T(lang, '保存親友生辰，起盤時可一鍵切換推演。', 'Save family birth details to cast readings for them in one tap.')}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleAdd}
+            className="px-4 py-2 rounded-xl text-xs sm:text-sm font-serif font-medium bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity cursor-pointer"
+          >
+            + {T(lang, '新增家人', 'Add Member')}
+          </button>
         </div>
-        <button
-          onClick={handleAdd}
-          className="px-3 py-1.5 rounded-lg text-xs font-medium transition-all"
-          style={{ background: 'var(--gold)', color: '#0a0f1e' }}
-        >
-          ➕ {T(lang, '新增', 'Add')}
-        </button>
+
+        {/* Optional Search Row */}
+        {members.length > 3 && (
+          <div className="px-5 sm:px-6 py-3">
+            <input
+              type="search"
+              value={search}
+              onChange={e => { setSearch(e.target.value); setPage(0) }}
+              placeholder={T(lang, '搜尋姓名或關係...', 'Search by name or relation...')}
+              className="w-full px-3.5 py-2 rounded-xl text-xs sm:text-sm bg-background/60 dark:bg-background/40 border border-gold/20 text-foreground placeholder:text-foreground/45 focus:outline-none focus:border-gold transition-colors"
+            />
+          </div>
+        )}
+
+        {/* Member List */}
+        {paged.length === 0 ? (
+          <div className="text-center py-10 px-6 text-foreground/55">
+            <p className="text-sm font-serif">
+              {search.trim()
+                ? T(lang, '未找到符合的家人紀錄', 'No matching family members')
+                : T(lang, '尚未新增家人檔案', 'No family members yet')}
+            </p>
+            {!search.trim() && (
+              <p className="text-xs text-foreground/45 mt-1">
+                {T(lang, '新增親友生辰後，即可在排盤頁直接選取', 'Add members to select them directly in any divination form')}
+              </p>
+            )}
+          </div>
+        ) : (
+          <div className="divide-y divide-gold/15">
+            {paged.map(m => {
+              const label = relationLabels[m.relation]
+              const relText = m.relationDetail || (label ? T(lang, label.zh, label.en) : m.relation)
+              const genderText = m.gender === 'female' ? T(lang, '女', 'F') : m.gender === 'male' ? T(lang, '男', 'M') : null
+              const birthSummary = [m.birthDate, m.birthTime, m.birthPlace, genderText].filter(Boolean).join(' · ')
+
+              return (
+                <div key={m.id} className="px-5 sm:px-6 py-4 flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <span className="text-[11px] font-serif px-2 py-0.5 rounded-full bg-gold/10 text-gold border border-gold/25">
+                        {relText}
+                      </span>
+                      {m.name && (
+                        <span className="text-sm font-serif font-medium text-foreground truncate">
+                          {m.name}
+                        </span>
+                      )}
+                    </div>
+                    <p className="text-xs text-foreground/55 mt-1 truncate">
+                      {birthSummary || T(lang, '未填寫生辰', 'No birth details')}
+                    </p>
+                  </div>
+
+                  <div className="flex items-center gap-2 shrink-0">
+                    <button
+                      type="button"
+                      onClick={() => handleEdit(m)}
+                      className="px-3 py-1.5 rounded-lg text-xs font-serif border border-gold/25 text-foreground/80 hover:border-gold hover:text-gold transition-colors cursor-pointer"
+                    >
+                      {T(lang, '編輯', 'Edit')}
+                    </button>
+                    {confirmDeleteId === m.id ? (
+                      <div className="flex items-center gap-1.5 text-xs">
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(m.id!)}
+                          className="px-2.5 py-1.5 rounded-lg bg-rose-600 text-white font-serif cursor-pointer"
+                        >
+                          {T(lang, '確認', 'Delete')}
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setConfirmDeleteId(null)}
+                          className="px-2 py-1.5 text-foreground/60 hover:text-foreground font-serif cursor-pointer"
+                        >
+                          {T(lang, '取消', 'Cancel')}
+                        </button>
+                      </div>
+                    ) : (
+                      <button
+                        type="button"
+                        onClick={() => setConfirmDeleteId(m.id!)}
+                        className="px-3 py-1.5 rounded-lg text-xs font-serif border border-rose-500/25 text-rose-700 dark:text-rose-400 hover:bg-rose-500/10 transition-colors cursor-pointer"
+                      >
+                        {T(lang, '刪除', 'Delete')}
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )
+            })}
+          </div>
+        )}
+
+        {/* Pagination */}
+        {totalPages > 1 && (
+          <div className="px-5 py-3 flex items-center justify-center gap-3 text-xs text-foreground/60">
+            <button
+              type="button"
+              disabled={page === 0}
+              onClick={() => setPage(p => p - 1)}
+              className="px-2.5 py-1 rounded-lg border border-gold/20 hover:border-gold hover:text-gold disabled:opacity-30 cursor-pointer"
+            >
+              ←
+            </button>
+            <span className="font-mono tabular-nums">{page + 1} / {totalPages}</span>
+            <button
+              type="button"
+              disabled={page >= totalPages - 1}
+              onClick={() => setPage(p => p + 1)}
+              className="px-2.5 py-1 rounded-lg border border-gold/20 hover:border-gold hover:text-gold disabled:opacity-30 cursor-pointer"
+            >
+              →
+            </button>
+          </div>
+        )}
       </div>
 
-      {/* Search */}
-      {members.length > 3 && (
-        <input
-          value={search}
-          onChange={e => { setSearch(e.target.value); setPage(0) }}
-          placeholder={T(lang, '🔍 搜尋家人...', '🔍 Search members...')}
-          className="w-full px-3 py-2 rounded-lg text-sm mb-4 focus:outline-none focus:ring-1"
-          style={{ backgroundColor: 'var(--bg-input, #0d1526)', border: '1px solid var(--border-gold, rgba(212,175,55,0.2))', color: 'var(--text-primary)' }}
-        />
-      )}
-
-      {/* Member list */}
-      {paged.length === 0 ? (
-        <div className="text-center py-12" style={{ color: 'var(--text-muted)' }}>
-          <p className="text-3xl mb-2">👥</p>
-          <p className="text-sm">{T(lang, '尚未添加家庭成員', 'No family members yet')}</p>
-          <p className="text-xs mt-1">{T(lang, '添加家人後可以為他們進行占卜', 'Add members to cast readings for them')}</p>
-        </div>
-      ) : (
-        <div className="space-y-2">
-          {paged.map(m => {
-            const label = relationLabels[m.relation]
-            const relText = m.relationDetail || (label ? T(lang, label.zh, label.en) : m.relation)
-            const genderEmoji = m.gender === 'female' ? '👩' : m.gender === 'male' ? '👨' : '👤'
-            const birthSummary = [m.birthDate, m.birthTime, m.birthPlace].filter(Boolean).join(' · ')
-
-            return (
-              <div key={m.id} className="card-quiet rounded-xl p-4 flex items-center gap-3" style={{ border: '1px solid var(--card-border)' }}>
-                <span className="text-2xl flex-shrink-0">{genderEmoji}</span>
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center gap-2">
-                    <span className="text-xs px-1.5 py-0.5 rounded" style={{ background: 'rgba(147,112,219,0.15)', color: 'rgb(167,139,250)' }}>{relText}</span>
-                    {m.name && <span className="text-sm font-medium" style={{ color: 'var(--text-primary)' }}>{m.name}</span>}
-                  </div>
-                  {birthSummary && <p className="text-xs mt-0.5 truncate" style={{ color: 'var(--text-muted)' }}>{birthSummary}</p>}
-                </div>
-                <div className="flex items-center gap-1 flex-shrink-0">
-                  <button onClick={() => handleEdit(m)} className="p-2 rounded-lg transition-colors hover:bg-foreground/10" style={{ color: 'var(--text-muted)' }} title={T(lang, '編輯', 'Edit')}>
-                    ✏️
-                  </button>
-                  {confirmDeleteId === m.id ? (
-                    <span className="flex items-center gap-1 text-[10px]">
-                      <button onClick={() => handleDelete(m.id!)} className="text-red-400 hover:text-red-300 font-medium">{T(lang, '刪除', 'Del')}</button>
-                      <button onClick={() => setConfirmDeleteId(null)} style={{ color: 'var(--text-muted)' }}>{T(lang, '取消', 'No')}</button>
-                    </span>
-                  ) : (
-                    <button onClick={() => setConfirmDeleteId(m.id!)} className="p-2 rounded-lg transition-colors hover:bg-red-500/10 text-red-400/50 hover:text-red-400" title={T(lang, '刪除', 'Delete')}>
-                      ✕
-                    </button>
-                  )}
-                </div>
-              </div>
-            )
-          })}
-        </div>
-      )}
-
-      {/* Pagination */}
-      {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-4 mt-4 text-sm" style={{ color: 'var(--text-muted)' }}>
-          <button disabled={page === 0} onClick={() => setPage(p => p - 1)} className="disabled:opacity-30">←</button>
-          <span>{page + 1} / {totalPages}</span>
-          <button disabled={page >= totalPages - 1} onClick={() => setPage(p => p + 1)} className="disabled:opacity-30">→</button>
-        </div>
-      )}
-
-      {/* Drawer */}
       <FamilyDrawer
         open={drawerOpen}
         member={editingMember}

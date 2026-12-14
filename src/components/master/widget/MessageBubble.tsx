@@ -213,7 +213,7 @@ export default function MessageBubble({
           {currentOracleType && msg.ctaPayload.divinationType === currentOracleType ? (
             <div className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-gold/15 text-gold-dark dark:text-gold-light border border-gold/30 text-xs font-serif font-medium">
               <span className="w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse shrink-0" />
-              <span>{TEN(isEn, '正在左側起盤中...', 'Casting on the left...')}</span>
+              <span>{TEN(isEn, '起盤中', 'In progress')}</span>
             </div>
           ) : (
             <button

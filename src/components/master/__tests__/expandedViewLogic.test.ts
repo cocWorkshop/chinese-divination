@@ -48,6 +48,29 @@ describe('ExpandedView copy button & suggestions logic', () => {
     // Uses intuitive PlusIcon for new chat instead of ambiguous SunMoonIcon
     expect(fileContent).toContain('<PlusIcon')
     expect(fileContent).not.toContain('<SunMoonIcon')
+    // Header keeps minimalist 「玄」 icon + single unified dot button (pulsing gold while loading, emerald/rose for memory state)
+    expect(fileContent).toContain('<MasterXuanIcon size={22}')
+    expect(fileContent).not.toContain("T(lang, '玄機大師', 'Master Xuanji')")
+    expect(fileContent).not.toContain("T(lang, '記憶', 'Memory')")
+    expect(fileContent).not.toContain('{loading && <span className="w-1.5 h-1.5')
+    expect(fileContent).toContain('bg-emerald-400')
+    expect(fileContent).toContain('bg-[var(--gold)] animate-pulse')
+  })
+
+  it('uses Plan 1 lightweight popover for Master Memory with inline 2-step delete and zero redundant return buttons', () => {
+    const fileContent = fs.readFileSync(
+      path.resolve(process.cwd(), 'src/components/master/widget/ExpandedView.tsx'),
+      'utf-8'
+    )
+    expect(fileContent).toContain('memory-popover-card')
+    expect(fileContent).toContain('memory-popover-backdrop')
+    expect(fileContent).toContain("document.addEventListener('pointerdown', onPointerDownOutside, true)")
+    expect(fileContent).toContain("fetch('/api/profile/portrait', { method: 'DELETE' })")
+    expect(fileContent).toContain('aria-expanded={showMemoryPanel}')
+    expect(fileContent).toContain('showDeleteMemoryConfirm')
+    expect(fileContent).not.toContain("T(lang, '← 返回對話', '← Chat')")
+    expect(fileContent).not.toContain("T(lang, '返回對話', 'Return to Chat')")
+    expect(fileContent).not.toContain("T(lang, '前往帳號設置刪除記憶 →'")
   })
 
   it('prefers viewingReadingQuestions over greeting.suggestions when present', () => {

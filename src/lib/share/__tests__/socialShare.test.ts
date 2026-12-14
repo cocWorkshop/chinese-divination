@@ -3,7 +3,11 @@ import {
   POSTER_RATIOS,
   buildLineShareUrl,
   buildWhatsAppShareUrl,
+  buildTelegramShareUrl,
   buildXShareUrl,
+  formatDynamicGanzhiYear,
+  extractReadingPosterTags,
+  generateInviteCopy,
   generateSocialCopy,
   canWebShare,
   triggerNativeShare,
@@ -206,6 +210,74 @@ describe('socialShare engine', () => {
       })
 
       expect(res).toBe(false)
+    })
+  })
+
+  describe('buildTelegramShareUrl, formatDynamicGanzhiYear, extractReadingPosterTags & generateInviteCopy', () => {
+    it('builds a valid Telegram share URL with text and reading url', () => {
+      const tgUrl = buildTelegramShareUrl({
+        title: '【玄機靈籤 · 四柱命局】',
+        motto: '逢凶化吉 · 貴人照臨',
+        url: 'https://chinese-divination.com/r/abc123',
+      })
+      const parsed = new URL(tgUrl)
+      expect(parsed.origin + parsed.pathname).toBe('https://t.me/share/url')
+      expect(parsed.searchParams.get('url')).toBe('https://chinese-divination.com/r/abc123')
+      expect(parsed.searchParams.get('text')).toContain('逢凶化吉')
+    })
+
+    it('dynamically formats sexagenary Ganzhi years from actual dates without hardcoding', () => {
+      expect(formatDynamicGanzhiYear('2026-06-15T00:00:00Z', 'zh-TW')).toContain('2026 丙午年')
+      expect(formatDynamicGanzhiYear('2027-06-15T00:00:00Z', 'zh-TW')).toContain('2027 丁未年')
+      expect(formatDynamicGanzhiYear('2027-06-15T00:00:00Z', 'en')).toBe('2027 · Ding-Wei Cycle')
+    })
+
+    it('extracts authentic chart tags across divination systems and returns [] on plain text (no fake tags)', () => {
+      const baziTags = extractReadingPosterTags(
+        'bazi',
+        JSON.stringify({
+          pillars: { day: { stem: '乙', element: '木' } },
+          formation: { name: '殺印相生格' },
+          dayMaster: { favorable: ['木', '水'] },
+        }),
+        'zh-TW',
+      )
+      expect(baziTags).toEqual(['乙木日主', '殺印相生格', '喜木水'])
+
+      const ziweiTags = extractReadingPosterTags(
+        'ziwei',
+        JSON.stringify({
+          ziweiChart: { fiveElementsClass: '水二局', soul: '祿存', body: '文昌' },
+          formation: { name: '殺破狼格' },
+        }),
+        'zh-TW',
+      )
+      expect(ziweiTags).toEqual(['水二局', '殺破狼格', '身主文昌'])
+
+      const liuyaoTags = extractReadingPosterTags(
+        'liuyao',
+        JSON.stringify({
+          originalHexagram: { fullName: '水火既濟' },
+          changedHexagram: { fullName: '澤火革' },
+          outcome: '吉',
+        }),
+        'zh-TW',
+      )
+      expect(liuyaoTags).toEqual(['水火既濟', '變 澤火革', '吉'])
+
+      // Never fabricates static tags when no structured JSON exists
+      expect(extractReadingPosterTags('bazi', 'Plain markdown text without JSON', 'zh-TW')).toEqual([])
+    })
+
+    it('formats bilateral invite copy with combined Karma reward', () => {
+      const copy = generateInviteCopy({
+        shareUrl: 'https://chinese-divination.com/share/abc123',
+        shareBonus: 3,
+        registerBonus: 6,
+        lang: 'zh-TW',
+      })
+      expect(copy).toContain('9 點永久機緣')
+      expect(copy).toContain('https://chinese-divination.com/share/abc123')
     })
   })
 })

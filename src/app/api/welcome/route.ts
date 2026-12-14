@@ -39,13 +39,21 @@ export async function GET() {
     let growth = null
 
     if (session?.user?.id) {
-      const [count, user] = await Promise.all([
+      const [count, user, creditGrantsAgg] = await Promise.all([
         prisma.reading.count({
           where: { userId: session.user.id, deletedAt: null, status: 'completed' },
         }),
         prisma.user.findUnique({
           where: { id: session.user.id },
           select: { usageDivination: true, usageMaster: true, usageChat: true },
+        }),
+        prisma.creditLog.aggregate({
+          where: {
+            userId: session.user.id,
+            action: { startsWith: 'grant' },
+            amount: { gt: 0 },
+          },
+          _sum: { amount: true },
         }),
       ])
       readingCount = count
@@ -54,6 +62,7 @@ export async function GET() {
           usageDivination: Math.max(user.usageDivination || 0, count),
           usageMaster: user.usageMaster || 0,
           usageChat: user.usageChat || 0,
+          totalCreditsGranted: creditGrantsAgg._sum.amount ?? 0,
         })
       }
     }

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react'
 import { useParams, useRouter } from 'next/navigation'
-import YinYangIcon from '@/components/YinYangIcon'
+import MysticalLoader from '@/components/MysticalLoader'
 import { useLang } from '@/components/LanguageContext'
 import { GiftVesselIcon, SparkleIcon, CheckSealIcon, LockSealIcon, AlertIcon, CloseIcon, SunMoonIcon } from '@/components/DivinationIcons'
 import { T } from '@/lib/i18n'
@@ -83,7 +83,7 @@ export default function GiftClaimPage() {
       case 'error':
         return <AlertIcon size={44} className="text-red-400" />
       default:
-        return <YinYangIcon size={44} className="animate-pulse" />
+        return null
     }
   }
 
@@ -119,8 +119,23 @@ export default function GiftClaimPage() {
 
   const info = getStatusText()
 
+  if (status === 'loading' || status === 'claiming') {
+    return (
+      <div className="flex-1 flex items-center justify-center p-4">
+        <div className="max-w-md w-full oriental-sanctuary-card rounded-2xl p-8 sm:p-10 text-center border border-gold/25">
+          <MysticalLoader
+            lang={lang}
+            variant="page"
+            size="md"
+            message={status === 'claiming' ? T(lang, '領取中...', 'Claiming...') : T(lang, '載入中...', 'Loading...')}
+          />
+        </div>
+      </div>
+    )
+  }
+
   return (
-    <div className="min-h-screen flex items-center justify-center p-4" style={{ background: 'var(--bg-primary)' }}>
+    <div className="flex-1 flex items-center justify-center p-4">
       <div className="max-w-md w-full oriental-sanctuary-card rounded-2xl p-8 sm:p-10 text-center space-y-6 border border-gold/30 shadow-2xl">
         <div className="w-16 h-16 rounded-full bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-2">
           {renderIcon()}

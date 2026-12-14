@@ -85,7 +85,7 @@ export default function ClaimPage() {
   }
 
   return (
-    <div className="flex-1 flex items-center justify-center p-4 min-h-screen bg-background">
+    <div className="flex-1 flex items-center justify-center p-4">
       <div className="max-w-md w-full">
         {/* Header */}
         <div className="text-center mb-8">
@@ -98,8 +98,8 @@ export default function ClaimPage() {
 
           {/* Loading */}
           {status === 'loading' && (
-            <div className="p-12 text-center">
-              <MysticalLoader size="md" message="正在載入..." />
+            <div className="p-10 text-center">
+              <MysticalLoader variant="page" size="md" message="正在載入..." />
             </div>
           )}
 
@@ -140,8 +140,8 @@ export default function ClaimPage() {
 
           {/* Claiming */}
           {status === 'claiming' && (
-            <div className="p-12 text-center">
-              <MysticalLoader size="md" message="正在領取..." />
+            <div className="p-10 text-center">
+              <MysticalLoader variant="page" size="md" message="正在領取..." />
             </div>
           )}
 

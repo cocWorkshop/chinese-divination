@@ -3,7 +3,7 @@
 import { useSession } from 'next-auth/react'
 import { useRouter, usePathname } from 'next/navigation'
 import { useEffect, useState } from 'react'
-import YinYangIcon from '@/components/YinYangIcon'
+import MysticalLoader from '@/components/MysticalLoader'
 import Link from 'next/link'
 
 export default function AdminLayout({ children }: { children: React.ReactNode }) {
@@ -23,8 +23,8 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
 
   if (status === 'loading' || isAdmin === null) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="animate-pulse"><YinYangIcon size={24} /></div>
+      <div className="flex-1 flex items-center justify-center py-20 bg-background">
+        <MysticalLoader variant="page" size="sm" />
       </div>
     )
   }

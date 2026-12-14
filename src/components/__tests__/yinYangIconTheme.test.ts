@@ -38,14 +38,15 @@ describe('YinYangIcon & MysticalLoader Dual-Theme Visual Integrity', () => {
     expect(content).toContain('cx="50" cy="74" r="6.5" fill="%230a0f1e"')
   })
 
-  it('MysticalLoader uses dual-theme drop-shadows and readable trigram contrast', () => {
+  it('MysticalLoader uses dual-theme drop-shadows and delegates Bagua Luopan linkage to StarField', () => {
     const loaderPath = path.resolve(__dirname, '../MysticalLoader.tsx')
     const content = fs.readFileSync(loaderPath, 'utf-8')
 
     // Subtle physical shadow in light mode, golden glow in dark mode
     expect(content).toContain('drop-shadow-[0_4px_20px_rgba(45,31,14,0.18)] dark:drop-shadow-[0_0_24px_rgba(212,168,83,0.5)]')
 
-    // High-contrast trigram symbols for light mode
-    expect(content).toContain('text-gold-dark/85 dark:text-gold/85 font-serif select-none drop-shadow-sm')
+    // Delegates Octagonal Bagua & Luopan to global StarField via celestialRitual event and keeps single tip dock
+    expect(content).toContain("publish('xuanji:celestialRitual'")
+    expect(content).not.toContain('divinationQuotes')
   })
 })

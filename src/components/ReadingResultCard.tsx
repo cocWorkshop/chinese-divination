@@ -135,6 +135,7 @@ export default function ReadingResultCard({
               divinationType={type}
               subjectName={subjectName}
               result={result}
+              createdAt={createdAt}
               lang={lang}
               defaultOpen={false}
             />

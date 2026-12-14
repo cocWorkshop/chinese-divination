@@ -116,7 +116,7 @@ export default function FengshuiPage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
       />
 
-      <div className="min-h-screen">
+      <div className="flex-1">
         <div className="max-w-4xl mx-auto px-4 py-16">
           {/* Hero Section */}
           <section className="text-center mb-16">
