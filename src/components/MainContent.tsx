@@ -51,7 +51,7 @@ export default function MainContent({ children }: MainContentProps) {
   return (
     <main
       id="main-content"
-      className={`pt-16 flex-1 flex flex-col pb-20 transition-all duration-300 ease-out ${
+      className={`relative z-10 pt-16 flex-1 flex flex-col pb-20 transition-all duration-300 ease-out ${
         isExpandedDesktop
           ? 'lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px] lg:h-[calc(100vh-4rem)] lg:overflow-y-auto lg:overflow-x-hidden lg:mt-16 lg:pt-0 lg:pb-12 custom-scrollbar'
           : ''

@@ -4,7 +4,7 @@ import YinYangIcon from '@/components/YinYangIcon'
 import { useState, useEffect, useRef } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import { getRandomPlaylist, TipPlaylist } from './divinationTips'
-import { T, TEN } from '@/lib/i18n'
+import { T } from '@/lib/i18n'
 
 const divinationQuotes = {
   'zh-TW': [
@@ -31,44 +31,6 @@ const divinationQuotes = {
     'Unity of heaven and humanity...',
     'Stars arrange, destiny awaits...',
   ],
-}
-
-// Hexagram-based divination types (use 卦象 instead of 命盤)
-const HEXAGRAM_TYPES = new Set(['iching', 'liuyao', 'qimen', 'fengshui', 'meihua', 'other'])
-
-// Three Celestial Rite Stages (三階天地氣象儀軌)
-function getCelestialRiteStage(elapsed: number, isEn: boolean, isHexagram: boolean) {
-  if (elapsed < 12) {
-    return {
-      stage: 1,
-      title: TEN(isEn, '乾坤定序', 'Ordering Heaven & Earth'),
-      desc: TEN(
-        isEn,
-        isHexagram ? '六爻定序，布列體用世應...' : '乾坤定序，排定四柱干支...',
-        isHexagram ? 'Casting hexagram and establishing host lines...' : 'Aligning the Four Pillars and cyclical stems...'
-      ),
-    }
-  }
-  if (elapsed < 45) {
-    return {
-      stage: 2,
-      title: TEN(isEn, '星曜入宮', 'Stars & Spirits Converge'),
-      desc: TEN(
-        isEn,
-        isHexagram ? '參詳變爻，感應動靜之機...' : '星曜入宮，吉凶神煞引聚...',
-        isHexagram ? 'Discerning changing lines and mutual resonance...' : 'Celestial stars enter palaces, gathering cosmic Qi...'
-      ),
-    }
-  }
-  return {
-    stage: 3,
-    title: TEN(isEn, '天機凝聚', 'Mystic Revelation'),
-    desc: TEN(
-      isEn,
-      isHexagram ? '天機凝聚，詳批卦辭將現...' : '天機凝聚，詳批命書將現...',
-      isHexagram ? 'Heavenly mechanisms align, oracle taking shape...' : 'Heavenly mechanisms align, fate report unfolding...'
-    ),
-  }
 }
 
 interface MysticalLoaderProps {
@@ -294,79 +256,6 @@ export default function MysticalLoader({
           </AnimatePresence>
         </motion.div>
       )}
-
-      {/* Three Celestial Nodes (三階氣象儀軌) */}
-      {(() => {
-        const isEn = lang === 'en'
-        const isHex = HEXAGRAM_TYPES.has(divinationType || '')
-        const current = getCelestialRiteStage(elapsed, isEn, isHex)
-        const stagesList = [
-          { num: 1, title: T(lang, '乾坤定序', 'Order') },
-          { num: 2, title: T(lang, '星曜入宮', 'Converge') },
-          { num: 3, title: T(lang, '天機凝聚', 'Reveal') },
-        ]
-        return (
-          <motion.div
-            className="w-full max-w-sm mx-auto px-4"
-            initial={{ opacity: 0 }}
-            animate={{ opacity: 1 }}
-            transition={{ duration: 0.8, delay: 0.5 }}
-          >
-            {/* Connected Stage Nodes */}
-            <div className="flex items-center justify-between relative mb-2">
-              {/* Connecting hairline */}
-              <div
-                className="absolute top-1/2 left-6 right-6 -translate-y-1/2 h-[1px] -z-0 pointer-events-none"
-                style={{
-                  background: 'linear-gradient(90deg, rgba(212,168,83,0.15) 0%, rgba(212,168,83,0.4) 50%, rgba(212,168,83,0.15) 100%)',
-                }}
-              />
-              {stagesList.map((st) => {
-                const isActive = current.stage === st.num
-                const isPassed = current.stage > st.num
-                return (
-                  <div key={st.num} className="relative z-10 flex flex-col items-center gap-1.5">
-                    <div
-                      className={`w-7 h-7 rounded-full flex items-center justify-center text-[10px] font-serif transition-all duration-500 ${
-                        isActive
-                          ? 'border border-gold bg-gold/25 text-gold-light shadow-[0_0_12px_rgba(212,168,83,0.4)] scale-110'
-                          : isPassed
-                          ? 'border border-gold/40 bg-gold/10 text-gold/80'
-                          : 'border border-gold/15 bg-surface/60 text-foreground/30'
-                      }`}
-                    >
-                      {isActive ? '✧' : isPassed ? '✓' : st.num}
-                    </div>
-                    <span
-                      className={`text-[11px] font-serif transition-colors duration-300 ${
-                        isActive ? 'text-gold font-medium' : isPassed ? 'text-gold/70' : 'text-foreground/35'
-                      }`}
-                    >
-                      {st.title}
-                    </span>
-                  </div>
-                )
-              })}
-            </div>
-
-            {/* Current Stage Descriptive Line */}
-            <div className="text-center min-h-[1.5rem] mt-2">
-              <AnimatePresence mode="wait">
-                <motion.p
-                  key={current.desc}
-                  initial={{ opacity: 0, y: 4 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0, y: -4 }}
-                  transition={{ duration: 0.4 }}
-                  className="text-xs font-serif text-gold/80 leading-relaxed"
-                >
-                  {current.desc}
-                </motion.p>
-              </AnimatePresence>
-            </div>
-          </motion.div>
-        )
-      })()}
 
       {/* Timeout reassurance — appears gently after 3 minutes */}
       {elapsed >= 180 && (

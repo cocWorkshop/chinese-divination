@@ -53,8 +53,8 @@ describe('Desktop Split-Screen Sanctuary Workspace (Design A)', () => {
     const footerPath = path.resolve(__dirname, '../../Footer.tsx')
     const content = fs.readFileSync(footerPath, 'utf-8')
 
-    // Shifts by matching desktop margin classes
-    expect(content).toContain("isExpandedDesktop ? 'lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px]' : ''")
+    // Shifts synchronously and hides on lg+ while workspace-docked so external footer never overlaps left scroll pane
+    expect(content).toContain("isExpandedDesktop ? 'lg:hidden lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px]' : ''")
     expect(content).toContain('transition-all duration-300 ease-out')
   })
 

@@ -17,17 +17,17 @@ export default function PrivacySettings() {
   } = useDivination()
 
   return (
-    <details className="oriental-sanctuary-card rounded-xl group shadow-sm">
-      <summary className="px-4 py-3 cursor-pointer list-none flex items-center justify-between text-gold-light/90 text-sm font-serif font-medium tracking-wide hover:text-gold transition-colors">
+    <details className="group">
+      <summary className="py-1 cursor-pointer list-none flex items-center justify-between text-foreground/65 text-xs font-serif tracking-wide hover:text-gold transition-colors">
         <span className="flex items-center gap-1.5">
-          <LockSealIcon className="w-3.5 h-3.5 text-gold" />
+          <LockSealIcon className="w-3.5 h-3.5 text-gold/80" />
           <span>{T(lang, '隱私設置', 'Privacy Settings')}</span>
         </span>
-        <svg className="w-4 h-4 text-gold/60 group-open:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <svg className="w-3.5 h-3.5 text-foreground/45 group-open:rotate-180 transition-transform" fill="none" viewBox="0 0 24 24" stroke="currentColor">
           <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 9l-7 7-7-7" />
         </svg>
       </summary>
-      <div className="px-4 pb-4 pt-2 space-y-3 border-t border-gold/10">
+      <div className="pt-3 pb-1 space-y-3">
 
       {/* Save to History */}
       <label className="flex items-start gap-3 cursor-pointer group">

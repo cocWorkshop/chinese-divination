@@ -2,7 +2,7 @@ import { T } from '@/lib/i18n'
 
 /**
  * Social Media Sharing Engine for Xuanji
- * Supports Line, WeChat (Chat & Moments), Instagram (Stories & Feed), and TikTok.
+ * Supports WhatsApp, Line, X (Twitter), WeChat (Chat & Moments), Instagram (Stories & Feed), and TikTok.
  */
 
 export type PosterRatio = '3:4' | '9:16'
@@ -25,9 +25,9 @@ export const POSTER_RATIOS: Record<PosterRatio, PosterDimensions> = {
     aspectRatio: 3 / 4,
     nameZh: '3:4 經典籤卡',
     nameEn: '3:4 Classic Card',
-    recommendedForZh: '適合 微信朋友圈 / 微信聊天 / 小紅書 / Line',
-    recommendedForEn: 'Best for WeChat Moments & Chat, Xiaohongshu, Line',
-    platforms: ['wechat_moments', 'wechat_chat', 'line'],
+    recommendedForZh: '適合 微信朋友圈 / 微信聊天 / 小紅書 / Line / WhatsApp / X',
+    recommendedForEn: 'Best for WeChat Moments & Chat, Xiaohongshu, Line, WhatsApp, X',
+    platforms: ['wechat_moments', 'wechat_chat', 'line', 'whatsapp', 'x'],
   },
   '9:16': {
     width: 1080,
@@ -41,7 +41,15 @@ export const POSTER_RATIOS: Record<PosterRatio, PosterDimensions> = {
   },
 }
 
-export type SocialPlatform = 'line' | 'wechat_moments' | 'wechat_chat' | 'instagram' | 'tiktok' | 'general'
+export type SocialPlatform =
+  | 'line'
+  | 'whatsapp'
+  | 'x'
+  | 'wechat_moments'
+  | 'wechat_chat'
+  | 'instagram'
+  | 'tiktok'
+  | 'general'
 
 export interface ShareCopyParams {
   typeZh: string
@@ -96,18 +104,48 @@ export function extractCleanReadingExcerpt(rawResult: string | null | undefined,
   return clean.length > maxLen ? `${clean.slice(0, maxLen)}...` : clean
 }
 
+function formatMessagingShareText(params: { title: string; motto?: string; url: string }): string {
+  return [
+    params.title,
+    params.motto ? `「${params.motto}」` : null,
+    params.url,
+  ].filter(Boolean).join('\n')
+}
+
 /**
  * Builds the Line direct sharing URL scheme.
  * Opens the Line app on mobile or desktop with prefilled text & URL.
  */
 export function buildLineShareUrl(params: { title: string; motto?: string; url: string }): string {
-  const content = [
-    params.title,
-    params.motto ? `「${params.motto}」` : null,
-    params.url,
-  ].filter(Boolean).join('\n')
+  return `https://line.me/R/msg/text/?${encodeURIComponent(formatMessagingShareText(params))}`
+}
 
-  return `https://line.me/R/msg/text/?${encodeURIComponent(content)}`
+/**
+ * Builds the WhatsApp universal Click-to-Chat sharing URL (`wa.me`).
+ * Opens WhatsApp mobile app or WhatsApp Web with prefilled text & URL.
+ */
+export function buildWhatsAppShareUrl(params: { title: string; motto?: string; url: string }): string {
+  return `https://wa.me/?text=${encodeURIComponent(formatMessagingShareText(params))}`
+}
+
+/**
+ * Builds the X (Twitter) Web Intent share URL (`x.com/intent/post`).
+ * Opens X compose sheet prefilled with title/motto text, reading URL, and optional hashtags.
+ */
+export function buildXShareUrl(params: {
+  title: string
+  motto?: string
+  url: string
+  hashtags?: string[]
+}): string {
+  const search = new URLSearchParams()
+  const text = [params.title, params.motto ? `「${params.motto}」` : null].filter(Boolean).join(' ')
+  search.set('text', text)
+  search.set('url', params.url)
+  if (params.hashtags && params.hashtags.length > 0) {
+    search.set('hashtags', params.hashtags.join(','))
+  }
+  return `https://x.com/intent/post?${search.toString()}`
 }
 
 /**
@@ -131,6 +169,25 @@ export function generateSocialCopy(platform: SocialPlatform, params: ShareCopyPa
         T(lang, '👉 點此查看專屬命理推演：', '👉 View full reading:'),
         params.shareUrl,
       ].filter(line => line !== null && line !== undefined).join('\n').trim()
+
+    case 'whatsapp':
+      return [
+        title,
+        motto,
+        subject,
+        snippet,
+        '',
+        T(lang, '👉 點此查看完整命理推演：', '👉 View full reading:'),
+        params.shareUrl,
+      ].filter(Boolean).join('\n')
+
+    case 'x':
+      return [
+        `${title}${motto ? ` ${motto}` : ''}`,
+        snippet,
+        params.shareUrl,
+        T(lang, '#玄機 #Xuanji #命理', '#Xuanji #ChineseDivination #Astrology'),
+      ].filter(Boolean).join('\n')
 
     case 'wechat_moments':
       return [

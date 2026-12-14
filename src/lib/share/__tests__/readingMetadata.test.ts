@@ -55,7 +55,7 @@ describe('generateReadingMetadata (OpenGraph & Twitter Card SSR)', () => {
     expect(og?.locale).toBe('en_US')
   })
 
-  it('returns fallback metadata when reading is not found or revoked', async () => {
+  it('returns fallback metadata when reading is not found', async () => {
     vi.mocked(prisma.reading.findFirst).mockResolvedValue(null)
 
     const metadata = await generateReadingMetadata('nonexistent')

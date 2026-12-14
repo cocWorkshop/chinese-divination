@@ -94,82 +94,85 @@ body {
   --font-noto-serif: 'Noto Serif TC', serif;
   --font-inter: 'Inter', sans-serif;
 
-  /* Light theme (default root, but we default to dark via class) */
-  --bg-primary: #faf8f0;
-  --bg-surface: #ffffff;
-  --bg-card: rgba(255, 255, 255, 0.85);
-  --text-primary: #2d1f0e;
-  /* Secondary/muted alphas raised (0.6→0.72, 0.4→0.55) so body-size text on
-     the cream background clears WCAG AA 4.5:1; was ~2.3:1 at 0.4 alpha. */
-  --text-secondary: rgba(45, 31, 14, 0.72);
-  --text-muted: rgba(45, 31, 14, 0.55);
-  --gold: #b8860b;
-  --gold-light: #d4a853;
-  --gold-dark: #8b6508;
-  --border-color: #e8dcc8;
-  --border-gold: rgba(184, 134, 11, 0.3);
-  --card-border: rgba(184, 134, 11, 0.2);
-  --card-bg: rgba(255, 255, 255, 0.7);
-  --card-shadow: 0 4px 24px rgba(45, 31, 14, 0.08);
-  --nav-bg: rgba(250, 248, 240, 0.85);
-  --input-bg: #ffffff;
-  --accent-bg: rgba(184, 134, 11, 0.06);
+  /* Light theme — Su-Jian Song-Ink (素箋松煙 · 溫潤沉靜古宣紙，與暗色松煙玄墨陰陽對稱) */
+  --bg-primary: #f3efe6;
+  --bg-surface: #faf8f3;
+  --bg-card: rgba(250, 248, 243, 0.88);
+  --text-primary: #1c1915;
+  /* Global high-contrast Song-ink hierarchy on Su-Jian Xuan-paper (#f3efe6 / #faf8f3):
+     primary ~15.8:1, secondary ~9.6:1, muted ~5.8:1, gold ~4.8:1 (all WCAG AA+). */
+  --text-secondary: rgba(28, 25, 21, 0.84);
+  --text-muted: rgba(28, 25, 21, 0.64);
+  --gold: #946a0b;
+  --gold-light: #b8891e;
+  --gold-dark: #745206;
+  --border-color: #dfd6c5;
+  --border-gold: rgba(148, 106, 11, 0.28);
+  --card-border: rgba(148, 106, 11, 0.20);
+  --card-bg: rgba(250, 248, 243, 0.88);
+  --card-shadow: 0 8px 28px rgba(28, 25, 21, 0.065);
+  --nav-bg: rgba(243, 239, 230, 0.86);
+  --input-bg: #faf8f3;
+  --accent-bg: rgba(148, 106, 11, 0.06);
 
   /* Surface additions (ui-restyle-2026-10 P1) */
-  --bg-elevated: #f5f0e3;
-  --bg-secondary: #f5f0e3;
-  --bg-input: #ffffff;
-  --scrim: rgba(45, 31, 14, 0.45);
+  --bg-elevated: #ebe5d8;
+  --bg-secondary: #ebe5d8;
+  --bg-input: #faf8f3;
+  --scrim: rgba(28, 25, 21, 0.45);
 
   /* RGB channels — consumed by tailwind.config.js via <alpha-value> so
-     /opacity modifiers work in BOTH modes. 宣紙 uses AA-darkened golds. */
-  --fg-rgb: 45 31 14;
-  --line-rgb: 45 31 14;
-  --gold-rgb: 139 101 8;
-  --gold-light-rgb: 139 101 8;
-  --gold-dark-rgb: 112 80 0;
-  --jade-rgb: 30 107 85;
-  --vermillion-rgb: 176 45 34;
-  --bg-primary-rgb: 250 248 240;
-  --bg-surface-rgb: 255 255 255;
-  --bg-elevated-rgb: 245 240 227;
+     /opacity modifiers work in BOTH modes. 素箋 uses AA-darkened quiet gold. */
+  --fg-rgb: 28 25 21;
+  --line-rgb: 28 25 21;
+  --gold-rgb: 148 106 11;
+  --gold-light-rgb: 148 106 11;
+  --gold-dark-rgb: 116 82 6;
+  --jade-rgb: 27 107 84;
+  --vermillion-rgb: 168 51 41;
+  --bg-primary-rgb: 243 239 230;
+  --bg-surface-rgb: 250 248 243;
+  --bg-elevated-rgb: 235 229 216;
 }
 
 .dark {
   color-scheme: dark;
-  --bg-primary: #0a0f1e;
-  --bg-surface: #111d35;
-  --bg-card: rgba(17, 29, 53, 0.6);
-  --text-primary: #ffffff;
-  --text-secondary: rgba(255, 255, 255, 0.7);
-  --text-muted: rgba(255, 255, 255, 0.4);
-  --gold: #d4a853;
-  --gold-light: #e8c278;
-  --gold-dark: #b8893a;
-  --border-color: rgba(212, 168, 83, 0.2);
-  --border-gold: rgba(212, 168, 83, 0.3);
-  --card-border: rgba(212, 168, 83, 0.2);
-  --card-bg: rgba(17, 29, 53, 0.6);
+  /* Obsidian Xuan-Ink (松煙玄墨近黑) — neutral charcoal-lacquer tiers without cold blue cast */
+  --bg-primary: #0b0c0e;
+  --bg-surface: #131418;
+  --bg-card: rgba(19, 20, 24, 0.78);
+  --text-primary: #f5f2eb;
+  /* Global high-contrast warm ivory hierarchy on obsidian ink (#0b0c0e / #131418):
+     primary ~16.8:1, secondary ~12.2:1, muted ~7.4:1, gold ~10.2:1 (all WCAG AA+). */
+  --text-secondary: rgba(244, 240, 232, 0.86);
+  --text-muted: rgba(230, 226, 216, 0.68);
+  --gold: #e0b865;
+  --gold-light: #edd08c;
+  --gold-dark: #c49844;
+  --border-color: rgba(224, 184, 101, 0.18);
+  --border-gold: rgba(224, 184, 101, 0.3);
+  --card-border: rgba(224, 184, 101, 0.18);
+  --card-bg: rgba(19, 20, 24, 0.78);
   --card-shadow: none;
-  --nav-bg: rgba(13, 21, 38, 0.8);
-  --input-bg: #111d35;
-  --accent-bg: rgba(17, 29, 53, 0.5);
+  --nav-bg: rgba(11, 12, 14, 0.86);
+  --input-bg: #131418;
+  --accent-bg: rgba(255, 255, 255, 0.035);
 
-  --bg-elevated: #162444;
-  --bg-secondary: #162444;
-  --bg-input: #111d35;
-  --scrim: rgba(4, 8, 16, 0.85);
+  --bg-elevated: #1b1d22;
+  --bg-secondary: #1b1d22;
+  --bg-input: #131418;
+  --scrim: rgba(0, 0, 0, 0.82);
 
-  --fg-rgb: 255 255 255;
+  --fg-rgb: 245 242 235;
   --line-rgb: 255 255 255;
-  --gold-rgb: 212 168 83;
-  --gold-light-rgb: 232 194 120;
-  --gold-dark-rgb: 184 137 58;
+  --gold-rgb: 224 184 101;
+  --gold-light-rgb: 237 208 140;
+  --gold-dark-rgb: 196 152 68;
   --jade-rgb: 45 138 110;
   --vermillion-rgb: 192 57 43;
-  --bg-primary-rgb: 10 15 30;
-  --bg-surface-rgb: 17 29 53;
-  --bg-elevated-rgb: 22 36 68;
+  --bg-primary-rgb: 11 12 14;
+  --bg-surface-rgb: 19 20 24;
+  --bg-elevated-rgb: 27 29 34;
 }
 
 html, body {
@@ -261,7 +264,7 @@ option {
 /* Placeholder */
 :root:not(.dark) input::placeholder,
 :root:not(.dark) textarea::placeholder {
-  color: rgba(45, 31, 14, 0.45) !important;
+  color: rgba(28, 25, 21, 0.44) !important;
 }
 
 /* Element colors in light mode — darker for readability */
@@ -482,43 +485,43 @@ option {
 }
 
 .card-mystic-l1 {
-  background: rgba(13, 21, 38, 0.65);
+  background: rgba(19, 20, 24, 0.78);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
-  border: 1px solid rgba(212, 168, 83, 0.18);
-  border-radius: 1.25rem;
-  box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.36);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  border: 1px solid var(--card-border);
+  border-radius: 1rem;
+  box-shadow: 0 10px 32px -4px rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(224, 184, 101, 0.12);
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
 .card-mystic-l1:hover {
-  border-color: rgba(212, 168, 83, 0.45);
+  border-color: rgba(224, 184, 101, 0.42);
   transform: translateY(-2px);
-  box-shadow: 0 14px 40px -8px rgba(212, 168, 83, 0.15), inset 0 0 20px rgba(212, 168, 83, 0.03);
+  box-shadow: 0 16px 40px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(224, 184, 101, 0.22);
 }
 
 .card-mystic-featured {
-  background: linear-gradient(145deg, rgba(212, 168, 83, 0.08) 0%, rgba(13, 21, 38, 0.85) 50%, rgba(212, 168, 83, 0.04) 100%);
+  background: linear-gradient(145deg, rgba(224, 184, 101, 0.08) 0%, rgba(19, 20, 24, 0.90) 50%, rgba(224, 184, 101, 0.04) 100%);
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  border: 1px solid rgba(212, 168, 83, 0.35);
-  border-radius: 1.5rem;
-  box-shadow: 0 12px 48px rgba(0, 0, 0, 0.45), inset 0 0 30px rgba(212, 168, 83, 0.06);
+  border: 1px solid var(--border-gold);
+  border-radius: 1rem;
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.5), inset 0 1px 0 0 rgba(224, 184, 101, 0.2);
 }
 
 .oriental-sanctuary-card {
-  background: linear-gradient(180deg, rgba(13, 21, 38, 0.78) 0%, rgba(8, 12, 23, 0.94) 100%);
-  border: 1px solid rgba(212, 168, 83, 0.16);
-  box-shadow: 0 12px 36px 0 rgba(0, 0, 0, 0.45), inset 0 1px 0 0 rgba(212, 168, 83, 0.18);
-  border-radius: 1.25rem;
+  background: linear-gradient(180deg, rgba(21, 22, 27, 0.92) 0%, rgba(14, 15, 18, 0.97) 100%);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 12px 36px -4px rgba(0, 0, 0, 0.48), inset 0 1px 0 0 rgba(224, 184, 101, 0.14);
+  border-radius: 1rem;
   backdrop-filter: blur(20px);
   -webkit-backdrop-filter: blur(20px);
-  transition: all 0.35s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: border-color 0.3s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.3s cubic-bezier(0.16, 1, 0.3, 1), transform 0.3s cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.oriental-sanctuary-card:hover {
-  border-color: rgba(212, 168, 83, 0.38);
-  box-shadow: 0 16px 48px -8px rgba(0, 0, 0, 0.6), inset 0 1px 0 0 rgba(212, 168, 83, 0.32);
+.oriental-sanctuary-card-interactive:hover {
+  border-color: rgba(224, 184, 101, 0.42);
+  box-shadow: 0 18px 44px -8px rgba(0, 0, 0, 0.62), inset 0 1px 0 0 rgba(224, 184, 101, 0.26);
   transform: translateY(-2px);
 }
 
@@ -559,33 +562,33 @@ option {
   justify-content: center;
 }
 
-/* ─── Light mode overrides for Oriental Sanctuary & Mystical Cards ─── */
+/* ─── Light mode overrides for Oriental Sanctuary & Mystical Cards (Su-Jian Song-Ink) ─── */
 :root:not(.dark) .oriental-sanctuary-card {
-  background: linear-gradient(180deg, rgba(255, 255, 255, 0.94) 0%, rgba(250, 246, 238, 0.96) 100%);
-  border: 1px solid rgba(184, 134, 11, 0.22);
-  box-shadow: 0 8px 30px rgba(45, 31, 14, 0.06), inset 0 1px 0 0 rgba(255, 255, 255, 0.8);
+  background: linear-gradient(180deg, rgba(250, 248, 243, 0.90) 0%, rgba(247, 243, 235, 0.93) 100%);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 10px 30px -4px rgba(28, 25, 21, 0.065), inset 0 1px 0 0 rgba(255, 255, 255, 0.78);
 }
 
-:root:not(.dark) .oriental-sanctuary-card:hover {
-  border-color: rgba(184, 134, 11, 0.45);
-  box-shadow: 0 14px 38px rgba(184, 134, 11, 0.12), inset 0 1px 0 0 rgba(255, 255, 255, 1);
+:root:not(.dark) .oriental-sanctuary-card-interactive:hover {
+  border-color: rgba(148, 106, 11, 0.42);
+  box-shadow: 0 14px 36px -6px rgba(28, 25, 21, 0.10), inset 0 1px 0 0 rgba(255, 255, 255, 0.92);
 }
 
 :root:not(.dark) .card-mystic-l1 {
-  background: rgba(255, 255, 255, 0.92);
-  border: 1px solid rgba(184, 134, 11, 0.2);
-  box-shadow: 0 6px 24px rgba(45, 31, 14, 0.06);
+  background: rgba(250, 248, 243, 0.90);
+  border: 1px solid var(--card-border);
+  box-shadow: 0 10px 30px -4px rgba(28, 25, 21, 0.065), inset 0 1px 0 0 rgba(255, 255, 255, 0.78);
 }
 
 :root:not(.dark) .card-mystic-l1:hover {
-  border-color: rgba(184, 134, 11, 0.45);
-  box-shadow: 0 12px 32px rgba(184, 134, 11, 0.12);
+  border-color: rgba(148, 106, 11, 0.42);
+  box-shadow: 0 14px 36px -6px rgba(28, 25, 21, 0.10);
 }
 
 :root:not(.dark) .card-mystic-featured {
-  background: linear-gradient(145deg, rgba(184, 134, 11, 0.08) 0%, rgba(255, 255, 255, 0.95) 50%, rgba(184, 134, 11, 0.04) 100%);
-  border: 1px solid rgba(184, 134, 11, 0.32);
-  box-shadow: 0 10px 36px rgba(184, 134, 11, 0.1), inset 0 0 20px rgba(184, 134, 11, 0.04);
+  background: linear-gradient(145deg, rgba(148, 106, 11, 0.06) 0%, rgba(250, 248, 243, 0.93) 50%, rgba(148, 106, 11, 0.03) 100%);
+  border: 1px solid var(--border-gold);
+  box-shadow: 0 10px 30px -4px rgba(28, 25, 21, 0.07), inset 0 1px 0 0 rgba(255, 255, 255, 0.85);
 }
 
 :root:not(.dark) .stamp-gold {
@@ -607,4 +610,242 @@ option {
 /* Veil tint calibration — bg-black veils read as tea-gold on 宣紙 */
 :root:not(.dark) .bg-black\/20 { background-color: rgba(184, 134, 11, 0.05) !important; }
 :root:not(.dark) .bg-black\/30 { background-color: rgba(184, 134, 11, 0.08) !important; }
+
+/* ─── Divination Interactive Casting Stage (3D Coins + BaGua Dials) ─── */
+.xj-cast-stage {
+  background: radial-gradient(circle at 50% 46%, rgba(224, 184, 101, 0.085) 0%, rgba(18, 19, 24, 0.72) 54%, rgba(10, 11, 13, 0.96) 100%);
+  border: 1px solid rgba(224, 184, 101, 0.16);
+}
+:root:not(.dark) .xj-cast-stage {
+  background: radial-gradient(circle at 50% 46%, rgba(154, 109, 6, 0.10) 0%, rgba(250, 246, 238, 0.90) 58%, rgba(243, 236, 222, 0.96) 100%);
+  border: 1px solid rgba(154, 109, 6, 0.18);
+}
+
+.xj-charge-track {
+  fill: none;
+  stroke: rgba(224, 184, 101, 0.18);
+  stroke-width: 1.2;
+  stroke-dasharray: 3 4;
+}
+:root:not(.dark) .xj-charge-track {
+  stroke: rgba(154, 109, 6, 0.22);
+}
+
+.xj-charge-inner {
+  fill: none;
+  stroke: rgba(224, 184, 101, 0.12);
+  stroke-width: 0.8;
+}
+:root:not(.dark) .xj-charge-inner {
+  stroke: rgba(154, 109, 6, 0.15);
+}
+
+.xj-charge-arc {
+  fill: none;
+  stroke: var(--gold);
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-dasharray: 597;
+  filter: drop-shadow(0 0 8px rgba(224, 184, 101, 0.6));
+  transition: stroke-dashoffset 0.06s linear, opacity 0.25s ease;
+}
+
+.xj-cast-stage.is-shaking .xj-charge-track {
+  stroke: rgba(224, 184, 101, 0.42);
+  animation: xjTrackSpin 2.6s linear infinite;
+  transform-origin: 113px 113px;
+}
+
+@keyframes xjTrackSpin {
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
+}
+
+.xj-charge-aura {
+  background: radial-gradient(circle, rgba(224, 184, 101, 0.26) 0%, rgba(224, 184, 101, 0.04) 55%, transparent 72%);
+  opacity: 0;
+  transform: scale(0.75);
+  transition: opacity 0.25s ease, transform 0.25s ease;
+}
+.xj-cast-stage.is-shaking .xj-charge-aura {
+  opacity: 1;
+  transform: scale(1.12);
+}
+
+.xj-ripple {
+  border: 1.5px solid var(--gold);
+  opacity: 0;
+}
+.xj-ripple.is-burst {
+  animation: xjRippleOut 0.68s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+.xj-ripple.is-burst-changing {
+  border-color: #f59e0b;
+  animation: xjRippleOut 0.78s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+@keyframes xjRippleOut {
+  0%   { opacity: 0.72; transform: scale(0.48); }
+  100% { opacity: 0; transform: scale(1.75); }
+}
+
+.xj-spark {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 9999px;
+  background: #f5dc99;
+  box-shadow: 0 0 8px var(--gold);
+  pointer-events: none;
+  animation: xjSparkFly 0.72s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+:root:not(.dark) .xj-spark {
+  background: #b45309;
+  box-shadow: 0 0 6px rgba(180, 83, 9, 0.55);
+}
+@keyframes xjSparkFly {
+  0%   { opacity: 1; transform: translate(0, 0) scale(1); }
+  100% { opacity: 0; transform: translate(var(--dx), var(--dy)) scale(0.1); }
+}
+
+.xj-coins-row {
+  perspective: 1000px;
+}
+.xj-coin-unit {
+  transform-style: preserve-3d;
+}
+.xj-coin-body {
+  transform-style: preserve-3d;
+  will-change: transform;
+}
+.xj-coin-side {
+  position: absolute;
+  inset: 0;
+  border-radius: 9999px;
+  backface-visibility: hidden;
+  -webkit-backface-visibility: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: inset 0 2px 6px rgba(255, 255, 255, 0.24), inset 0 -3px 7px rgba(0, 0, 0, 0.4), 0 6px 16px rgba(0, 0, 0, 0.32);
+}
+.xj-coin-side::before {
+  content: "";
+  position: absolute;
+  inset: 5px;
+  border-radius: 9999px;
+  border: 1px solid currentColor;
+  opacity: 0.26;
+  pointer-events: none;
+}
+.xj-coin-yang {
+  background: radial-gradient(circle at 28% 24%, #fae4a6 0%, #dfb456 50%, #986c1c 100%);
+  border: 2px solid rgba(255, 240, 192, 0.9);
+  color: #221605;
+  transform: translateZ(2px);
+}
+:root:not(.dark) .xj-coin-yang {
+  background: radial-gradient(circle at 28% 24%, #fae097 0%, #d1a13f 52%, #916414 100%);
+  border-color: rgba(212, 168, 83, 0.95);
+  color: #261805;
+}
+.xj-coin-yin {
+  background: radial-gradient(circle at 30% 26%, #3c404b 0%, #22252d 58%, #13151a 100%);
+  border: 2px solid rgba(224, 184, 101, 0.46);
+  color: #ebe3d2;
+  transform: rotateX(180deg) translateZ(2px);
+}
+:root:not(.dark) .xj-coin-yin {
+  background: radial-gradient(circle at 30% 26%, #6a5d4f 0%, #463d33 58%, #2b241d 100%);
+  border-color: rgba(154, 109, 6, 0.55);
+  color: #f7f2e6;
+}
+.xj-coin-hole {
+  width: 16px;
+  height: 16px;
+  border-radius: 2px;
+  background: var(--bg-primary);
+  border: 1.5px solid currentColor;
+  opacity: 0.88;
+  box-shadow: inset 0 1px 4px rgba(0, 0, 0, 0.5);
+}
+.xj-coin-shadow {
+  background: radial-gradient(ellipse at center, rgba(0, 0, 0, 0.48) 0%, transparent 72%);
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+.xj-cast-stage.is-shaking .xj-coin-shadow {
+  transform: translateX(-50%) scale(0.68);
+  opacity: 0.3;
+}
+
+.xj-forge-bar {
+  animation: xjForgeBar 0.42s cubic-bezier(0.16, 1, 0.3, 1);
+  transform-origin: center;
+}
+@keyframes xjForgeBar {
+  0%   { transform: scaleX(0.12); opacity: 0.2; }
+  70%  { transform: scaleX(1.03); opacity: 1; }
+  100% { transform: scaleX(1); opacity: 1; }
+}
+
+/* MeiHua Dual BaGua Spoke & Dial Styles */
+.xj-bagua-ring {
+  will-change: transform;
+}
+.xj-bagua-spoke {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 28px;
+  height: 28px;
+  margin-left: -14px;
+  margin-top: -14px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 16px;
+  color: var(--text-muted);
+  opacity: 0.45;
+  pointer-events: none;
+}
+.xj-bagua-spoke.is-lit {
+  color: var(--gold);
+  opacity: 1;
+  font-size: 19px;
+  text-shadow: 0 0 12px rgba(224, 184, 101, 0.65);
+}
+:root:not(.dark) .xj-bagua-spoke.is-lit {
+  text-shadow: 0 0 10px rgba(154, 109, 6, 0.42);
+}
+
+.xj-dial-input::-webkit-inner-spin-button,
+.xj-dial-input::-webkit-outer-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+.xj-dial-input {
+  -moz-appearance: textfield;
+}
+
+/* ─── Bare Xuanji Master Emblem (brushed metallic modern Songti 「玄」, no glass orb or spin) ─── */
+.xj-master-emblem {
+  background-image: linear-gradient(155deg, #b89143 0%, #87611b 48%, #c49a48 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  filter: drop-shadow(0 1px 1.5px rgba(96, 68, 22, 0.2));
+}
+.dark .xj-master-emblem {
+  background-image: linear-gradient(155deg, #fff0c4 0%, #e2ba68 50%, #b88b36 100%);
+  filter: drop-shadow(0 1.5px 4px rgba(212, 168, 83, 0.36));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .xj-cast-stage.is-shaking .xj-charge-track,
+  .xj-ripple.is-burst,
+  .xj-ripple.is-burst-changing,
+  .xj-spark,
+  .xj-forge-bar {
+    animation: none !important;
+  }
+}
 

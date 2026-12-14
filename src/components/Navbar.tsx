@@ -10,7 +10,8 @@ import { T } from '@/lib/i18n'
 import toast from 'react-hot-toast'
 import NotificationBell from './NotificationBell'
 import FeedbackModal from './FeedbackModal'
-import { SunMoonIcon, ScrollIcon } from './DivinationIcons'
+import { SunMoonIcon, ScrollIcon, MasterXuanIcon } from './DivinationIcons'
+import { useOptionalMasterChatActions } from './master/MasterChatContext'
 import YinYangIcon from './YinYangIcon'
 
 export default function Navbar() {
@@ -32,6 +33,19 @@ export default function Navbar() {
   // competing CTAs (Login / Register / Karma Shop) in the top bar.
   const pathname = usePathname()
   const isFunnel = pathname?.startsWith('/start') ?? false
+  const masterActions = useOptionalMasterChatActions()
+  const showMasterTrigger = Boolean(session && masterActions?.enabled)
+  const isMasterOpen = Boolean(showMasterTrigger && masterActions?.shape === 'expanded' && pathname !== '/')
+
+  const handleMasterToggle = () => {
+    setMenuOpen(false)
+    setUserMenuOpen(false)
+    if (pathname === '/') {
+      document.getElementById('section-master')?.scrollIntoView({ behavior: 'smooth' })
+      return
+    }
+    masterActions?.toggleShape()
+  }
 
   const [growthBadge, setGrowthBadge] = useState<{ badge: string; name: string; title: string } | null>(null)
 
@@ -125,43 +139,75 @@ export default function Navbar() {
 
   if (isFunnel) return null
 
+  const isDivination = pathname?.startsWith('/divination') ?? false
+  const isDashboard = pathname === '/dashboard' || (pathname?.startsWith('/reading') ?? false)
+  const isSubscribe = pathname === '/subscribe'
+  const isWiki = pathname?.startsWith('/wiki') ?? false
+
+  const navLinkCls = (active: boolean) =>
+    `relative py-5 font-serif text-sm tracking-wide transition-colors ${
+      active
+        ? 'text-gold font-medium after:content-[\'\'] after:absolute after:left-0 after:right-0 after:bottom-0 after:h-[1.5px] after:bg-gold after:rounded-full'
+        : 'text-foreground/80 hover:text-gold'
+    }`
+
   return (
     <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b" style={{ backgroundColor: 'var(--nav-bg)', borderColor: 'var(--border-color)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
           {/* Logo */}
-          <Link href="/" className="text-2xl font-serif text-gold hover:text-gold-light transition-colors">
+          <Link href="/" className="text-2xl font-serif text-gold hover:text-gold-light transition-colors tracking-wider">
             玄機
           </Link>
 
           {/* Desktop nav */}
           <div className="hidden lg:flex items-center gap-6">
-            <Link href="/divination" className="text-foreground/80 hover:text-gold transition-colors">
+            <Link href="/divination" className={navLinkCls(isDivination)}>
               {T(lang, '占卜', 'Divination')}
             </Link>
             {session && (
-              <Link href="/dashboard" className="text-foreground/80 hover:text-gold transition-colors">
+              <Link href="/dashboard" className={navLinkCls(isDashboard)}>
                 {T(lang, '歷史', 'History')}
               </Link>
             )}
-            <Link href="/subscribe" className="text-foreground/80 hover:text-gold transition-colors">
+            <Link href="/subscribe" className={navLinkCls(isSubscribe)}>
               {T(lang, '機緣商店', 'Karma Shop')}
             </Link>
             {session && (
               <button
                 onClick={handleShare}
                 disabled={sharing}
-                className="text-foreground/80 hover:text-gold transition-colors disabled:opacity-50 inline-flex items-center gap-1 font-serif text-sm"
+                className="text-foreground/80 hover:text-gold transition-colors disabled:opacity-50 inline-flex items-center gap-1 font-serif text-sm tracking-wide cursor-pointer"
               >
                 <span className="text-gold/70 text-xs">✧</span>
                 <span>{T(lang, '分享賺機緣', 'Share for Karma')}</span>
               </button>
             )}
             {showWiki && (
-              <Link href="/wiki" className="text-foreground/80 hover:text-gold transition-colors inline-flex items-center gap-1 font-serif text-sm">
+              <Link href="/wiki" className={`${navLinkCls(isWiki)} inline-flex items-center gap-1`}>
                 <ScrollIcon size={14} className="text-gold/70" />
                 <span>{T(lang, '知識庫', 'Wiki')}</span>
               </Link>
+            )}
+
+            {showMasterTrigger && (
+              <>
+                <span className="h-4 w-px bg-gold/20" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={handleMasterToggle}
+                  aria-expanded={isMasterOpen}
+                  aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
+                  className={`h-8 pl-2.5 pr-3 rounded-full border font-serif text-[13px] tracking-wide inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                    isMasterOpen
+                      ? 'border-gold bg-gold/15 text-gold shadow-[0_0_0_1px_rgba(212,168,83,0.18)]'
+                      : 'border-gold/30 text-foreground/90 hover:border-gold hover:bg-gold/10 hover:text-gold'
+                  }`}
+                >
+                  <MasterXuanIcon size={15} />
+                  <span>{T(lang, '玄機大師', 'Master')}</span>
+                </button>
+              </>
             )}
 
             <NotificationBell />
@@ -169,7 +215,7 @@ export default function Navbar() {
             {/* Theme toggle */}
             <button
               onClick={toggleTheme}
-              className="px-2 py-1.5 rounded-lg border border-gold/30 text-gold/80 hover:border-gold hover:text-gold transition-colors flex items-center justify-center"
+              className="h-8 w-8 rounded-lg border border-gold/25 text-foreground/75 hover:border-gold hover:text-gold transition-colors inline-flex items-center justify-center cursor-pointer"
               aria-label={theme === 'dark'
                 ? T(lang, '切換為淺色模式', 'Switch to light mode')
                 : T(lang, '切換為深色模式', 'Switch to dark mode')}
@@ -180,14 +226,14 @@ export default function Navbar() {
               <SunMoonIcon isDark={theme === 'dark'} size={15} className="text-gold" />
             </button>
 
-            {/* Language toggle */}
+            {/* Compact Language toggle — height-matched with theme button */}
             <button
               onClick={() => { if (lang === 'zh-TW') setLang('en'); else setLang('zh-TW') }}
-              className="px-2.5 py-1 rounded-lg border border-gold/30 text-gold/80 hover:border-gold hover:text-gold text-xs font-serif transition-colors"
+              className="h-8 min-w-[32px] px-2 rounded-lg border border-gold/25 text-foreground/80 hover:border-gold hover:text-gold text-xs font-serif font-medium transition-colors inline-flex items-center justify-center cursor-pointer"
               aria-label={T(lang, 'Switch to English', '切換到繁體中文')}
               title={T(lang, 'Switch to English', '切換到繁體中文')}
             >
-              {T(lang, 'Switch to English', '切換到繁體中文')}
+              {T(lang, 'EN', '繁')}
             </button>
 
             {session ? (
@@ -271,13 +317,13 @@ export default function Navbar() {
               <div className="flex items-center gap-3">
                 <Link
                   href="/login"
-                  className="text-foreground/80 hover:text-gold transition-colors"
+                  className="font-serif text-sm text-foreground/80 hover:text-gold transition-colors"
                 >
                   {T(lang, '登入', 'Login')}
                 </Link>
                 <Link
                   href="/register"
-                  className="px-4 py-1.5 bg-gold text-navy-950 rounded-lg font-medium hover:bg-gold-light transition-colors text-sm"
+                  className="px-4 py-1.5 rounded-lg font-serif font-medium text-sm bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity"
                 >
                   {T(lang, '註冊', 'Register')}
                 </Link>
@@ -288,39 +334,73 @@ export default function Navbar() {
           {/* Compact tablet nav (768–1023px) — the three core destinations
               stay visible instead of vanishing into the hamburger; everything
               else (share/wiki/toggles/account) remains in the menu. */}
-          <div className="hidden md:flex lg:hidden items-center gap-4 mr-2">
-            <Link href="/divination" className="text-sm text-foreground/80 hover:text-gold transition-colors">
+          <div className="hidden md:flex lg:hidden items-center gap-5 mr-2">
+            <Link href="/divination" className={navLinkCls(isDivination)}>
               {T(lang, '占卜', 'Divination')}
             </Link>
             {session && (
-              <Link href="/dashboard" className="text-sm text-foreground/80 hover:text-gold transition-colors">
+              <Link href="/dashboard" className={navLinkCls(isDashboard)}>
                 {T(lang, '歷史', 'History')}
               </Link>
             )}
-            <Link href="/subscribe" className="text-sm text-foreground/80 hover:text-gold transition-colors">
+            <Link href="/subscribe" className={navLinkCls(isSubscribe)}>
               {T(lang, '機緣商店', 'Karma Shop')}
             </Link>
+            {showMasterTrigger && (
+              <button
+                type="button"
+                onClick={handleMasterToggle}
+                aria-expanded={isMasterOpen}
+                aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
+                className={`h-8 pl-2.5 pr-3 rounded-full border font-serif text-[13px] tracking-wide inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                  isMasterOpen
+                    ? 'border-gold bg-gold/15 text-gold'
+                    : 'border-gold/30 text-foreground/90 hover:border-gold hover:bg-gold/10 hover:text-gold'
+                }`}
+              >
+                <MasterXuanIcon size={15} />
+                <span>{T(lang, '玄機大師', 'Master')}</span>
+              </button>
+            )}
             <NotificationBell />
           </div>
 
-          {/* Mobile hamburger */}
-          <button
-            ref={mobileToggleRef}
-            className="lg:hidden text-foreground/80 hover:text-gold min-h-[44px] min-w-[44px] flex items-center justify-center"
-            onClick={() => setMenuOpen(!menuOpen)}
-            aria-label={menuOpen
-              ? T(lang, '關閉選單', 'Close menu')
-              : T(lang, '開啟選單', 'Open menu')}
-            aria-expanded={menuOpen}
-          >
-            <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              {menuOpen ? (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
-              ) : (
-                <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
-              )}
-            </svg>
-          </button>
+          {/* Mobile Master pill + hamburger */}
+          <div className="flex items-center gap-2 lg:hidden">
+            {showMasterTrigger && (
+              <button
+                type="button"
+                onClick={handleMasterToggle}
+                aria-expanded={isMasterOpen}
+                aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
+                className={`md:hidden h-8 pl-2.5 pr-3 rounded-full border font-serif text-[13px] tracking-wide inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
+                  isMasterOpen
+                    ? 'border-gold bg-gold/15 text-gold'
+                    : 'border-gold/30 text-foreground/90 hover:border-gold hover:bg-gold/10 hover:text-gold'
+                }`}
+              >
+                <MasterXuanIcon size={14} />
+                <span>{T(lang, '大師', 'Master')}</span>
+              </button>
+            )}
+            <button
+              ref={mobileToggleRef}
+              className="text-foreground/80 hover:text-gold min-h-[44px] min-w-[44px] flex items-center justify-center"
+              onClick={() => setMenuOpen(!menuOpen)}
+              aria-label={menuOpen
+                ? T(lang, '關閉選單', 'Close menu')
+                : T(lang, '開啟選單', 'Open menu')}
+              aria-expanded={menuOpen}
+            >
+              <svg className="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                {menuOpen ? (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" />
+                ) : (
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M4 6h16M4 12h16M4 18h16" />
+                )}
+              </svg>
+            </button>
+          </div>
         </div>
       </div>
 

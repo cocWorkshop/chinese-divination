@@ -355,16 +355,9 @@ export default function ProfilePage() {
 
   return (
     <div className="flex-1 py-6 sm:py-10 px-3 sm:px-4 w-full max-w-2xl mx-auto">
-      {/* Top Navigation & Breadcrumbs */}
-      <div className="flex items-center justify-between gap-3 mb-6">
-        <BackButton fallbackHref="/divination" label={T(lang, '返回', 'Back')} variant="pill" />
-        <div className="flex items-center gap-2 text-xs text-foreground/50 font-serif">
-          <Link href="/divination" className="hover:text-gold transition-colors">
-            {T(lang, '占卜大廳', 'Divinations')}
-          </Link>
-          <span className="text-foreground/20">/</span>
-          <span className="text-gold/80">{T(lang, '個人檔案', 'Profile')}</span>
-        </div>
+      {/* Unified Top-Left Minimal Back */}
+      <div className="mb-4">
+        <BackButton fallbackHref="/divination" />
       </div>
 
       {/* Page Header Card */}
@@ -386,8 +379,8 @@ export default function ProfilePage() {
             {T(lang, '個人命盤檔案', 'Profile')}
           </h1>
           {isPaidUser && (
-            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-serif bg-gradient-to-r from-amber-500/20 via-amber-400/25 to-amber-500/20 text-amber-300 border border-amber-400/30 shadow-sm">
-              <span>👑</span>
+            <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-xs font-serif bg-gold/15 text-gold border border-gold/30">
+              <span>✦</span>
               <span>{T(lang, '尊享結緣緣主', 'VIP Patron')}</span>
             </span>
           )}

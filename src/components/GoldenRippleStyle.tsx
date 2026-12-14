@@ -137,6 +137,82 @@ export default function GoldenRippleStyle() {
         inherits: false;
       }
 
+      /* Full-page frameless streaming golden perimeter stream & breathing flame aura */
+      .golden-ripple-fullpage::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        padding: 3px;
+        background: conic-gradient(
+          from var(--golden-stream-angle, 0deg),
+          rgba(212, 168, 83, 0.08) 0%,
+          rgba(245, 158, 11, 0.55) 6%,
+          rgba(254, 240, 138, 0.95) 12%,
+          rgba(245, 158, 11, 0.55) 18%,
+          rgba(212, 168, 83, 0.08) 25%,
+          rgba(245, 158, 11, 0.55) 31%,
+          rgba(254, 240, 138, 0.95) 37%,
+          rgba(245, 158, 11, 0.55) 43%,
+          rgba(212, 168, 83, 0.08) 50%,
+          rgba(245, 158, 11, 0.55) 56%,
+          rgba(254, 240, 138, 0.95) 62%,
+          rgba(245, 158, 11, 0.55) 68%,
+          rgba(212, 168, 83, 0.08) 75%,
+          rgba(245, 158, 11, 0.55) 81%,
+          rgba(254, 240, 138, 0.95) 87%,
+          rgba(245, 158, 11, 0.55) 93%,
+          rgba(212, 168, 83, 0.08) 100%
+        );
+        -webkit-mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        -webkit-mask-composite: xor;
+        mask:
+          linear-gradient(#fff 0 0) content-box,
+          linear-gradient(#fff 0 0);
+        mask-composite: exclude;
+        animation: goldenStreamRotate 4.5s linear infinite;
+      }
+
+      :root:not(.dark) .golden-ripple-fullpage::before {
+        background: conic-gradient(
+          from var(--golden-stream-angle, 0deg),
+          rgba(184, 134, 11, 0.12) 0%,
+          rgba(184, 134, 11, 0.65) 6%,
+          rgba(139, 101, 8, 0.95) 12%,
+          rgba(184, 134, 11, 0.65) 18%,
+          rgba(184, 134, 11, 0.12) 25%,
+          rgba(184, 134, 11, 0.65) 31%,
+          rgba(139, 101, 8, 0.95) 37%,
+          rgba(184, 134, 11, 0.65) 43%,
+          rgba(184, 134, 11, 0.12) 50%,
+          rgba(184, 134, 11, 0.65) 56%,
+          rgba(139, 101, 8, 0.95) 62%,
+          rgba(184, 134, 11, 0.65) 68%,
+          rgba(184, 134, 11, 0.12) 75%,
+          rgba(184, 134, 11, 0.65) 81%,
+          rgba(139, 101, 8, 0.95) 87%,
+          rgba(184, 134, 11, 0.65) 93%,
+          rgba(184, 134, 11, 0.12) 100%
+        );
+      }
+
+      .golden-ripple-fullpage::after {
+        content: '';
+        position: absolute;
+        inset: 0;
+        box-shadow:
+          inset 0 0 36px rgba(245, 158, 11, 0.24),
+          inset 0 0 80px rgba(212, 168, 83, 0.1);
+        animation: goldenStreamPulse 2.8s ease-in-out infinite;
+      }
+
+      :root:not(.dark) .golden-ripple-fullpage::after {
+        box-shadow:
+          inset 0 0 30px rgba(184, 134, 11, 0.18),
+          inset 0 0 64px rgba(184, 134, 11, 0.08);
+      }
+
       /* Flame sparks neutralized to invisible */
       .flame-sparks {
         display: none !important;

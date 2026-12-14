@@ -104,11 +104,11 @@ describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3
     expect(contextContent).toContain('options?: { immediate?: boolean }')
   })
 
-  it('should use Traditional Chinese 玄機 for stamp in MasterEntryCard', async () => {
+  it('should avoid legacy 玄機驗證 stamp text in MasterEntryCard', async () => {
     const fs = await import('fs')
     const path = await import('path')
     const fileContent = fs.readFileSync(path.resolve(__dirname, '../MasterEntryCard.tsx'), 'utf-8')
-    expect(fileContent).toContain("T(lang, '玄機', 'XuanJi')")
+    expect(fileContent).toContain('oriental-sanctuary-card')
     expect(fileContent).not.toContain('玄機驗證')
     expect(fileContent).not.toContain('玄机验证')
   })
@@ -160,9 +160,10 @@ describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3
     // Offsets <main>'s layout pb-20 to avoid forcing an artificial vertical scrollbar
     expect(pageContent).toContain('-mb-20')
 
-    // Fixed dock layout: Master card pinned at bottom of viewport (fixed bottom-0 z-30)
-    expect(pageContent).toContain('fixed bottom-0')
-    expect(pageContent).toContain('z-30')
+    // Unified cohesive sanctuary layout: DailyAlmanacCard header + 6 oracle cards + inline MasterEntryCard
+    expect(pageContent).toContain('<DailyAlmanacCard')
+    expect(pageContent).toContain('variant="header"')
+    expect(pageContent).toContain('<MasterEntryCard')
     // Oracle cards: 2 columns on mobile (grid-cols-2) and 3 on desktop (lg:grid-cols-3)
     expect(pageContent).toContain('grid-cols-2 lg:grid-cols-3')
 
@@ -210,35 +211,39 @@ describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3
     expect(iconsContent).toContain('export function DivinationIcon')
   })
 
-  it('should render StarField with subtle cosmic motion, harmonic twinkle, and subtle meteors', async () => {
+  it('should render StarField with ancient Chinese celestial ecliptic motion, harmonic twinkle, and diverse meteors', async () => {
     const fs = await import('fs')
     const path = await import('path')
     const starContent = fs.readFileSync(path.resolve(__dirname, '../../../components/StarField.tsx'), 'utf-8')
+    const layoutContent = fs.readFileSync(path.resolve(__dirname, '../../layout.tsx'), 'utf-8')
 
-    // Subtle cosmic float & harmonic twinkle
-    expect(starContent).toContain('s.vx')
-    expect(starContent).toContain('s.vy')
-    expect(starContent).toContain('alphaAmp')
+    // Mounted globally in root layout with fixed full-viewport positioning
+    expect(layoutContent).toContain('<StarField />')
+    expect(starContent).toContain('fixed inset-0')
+
+    // Serene ecliptic rotation, Big Dipper + 28-Mansion asterisms, harmonic twinkle
+    expect(starContent).toContain('CELESTIAL_DRIFT_DEG_PER_SEC')
+    expect(starContent).toContain('BIG_DIPPER')
+    expect(starContent).toContain('ECLIPTIC_MANSIONS')
     expect(starContent).toContain('Math.sin')
 
-    // Occasional subtle meteor feature
-    expect(starContent).toContain('spawnMeteor')
-    expect(starContent).toContain('meteor.active')
+    // Diverse living meteors (micro, classic, twin, bolide)
+    expect(starContent).toContain('spawnNaturalMeteor')
+    expect(starContent).toContain('evaluateMeteorEnvelope')
 
     // Respect reduced motion and theme awareness across dark & light modes
     expect(starContent).toContain('prefersReduced')
     expect(starContent).toContain('themeObserver')
     expect(starContent).toContain('visibilitychange')
-    // Dual-theme palette support (visible in both dark mode and light parchment mode)
-    expect(starContent).toContain('goldPaletteLight')
-    expect(starContent).toContain('pearlPaletteLight')
+    expect(starContent).toContain('DARK_PALETTE')
+    expect(starContent).toContain('LIGHT_PALETTE')
 
     // globals.css does not suppress StarField in light mode
     const cssContent = fs.readFileSync(path.resolve(__dirname, '../../globals.css'), 'utf-8')
     expect(cssContent).not.toContain(':root:not(.dark) .xj-stars {\n  display: none !important;\n}')
   })
 
-  it('should naturally squeeze oracle cards upward and compress grid layout when presets expand', async () => {
+  it('should expand quick presets inline inside MasterEntryCard when toggled on /divination', async () => {
     const fs = await import('fs')
     const path = await import('path')
     const pageContent = fs.readFileSync(path.resolve(__dirname, '../page.tsx'), 'utf-8')
@@ -253,13 +258,5 @@ describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3
     expect(pageContent).toContain('const [presetsExpanded, setPresetsExpanded] = useState(false)')
     expect(pageContent).toContain('presetsExpanded={presetsExpanded}')
     expect(pageContent).toContain('onTogglePresets={setPresetsExpanded}')
-
-    // Squeezes grid position upward via motion translation
-    expect(pageContent).toContain('y: presetsExpanded ?')
-
-    // Dynamically compresses bottom padding, card padding, and grid gap
-    expect(pageContent).toContain("presetsExpanded ? 'gap-2 sm:gap-3.5' : 'gap-2.5 sm:gap-4.5'")
-    expect(pageContent).toContain("presetsExpanded ? 'p-2.5 sm:p-4' : 'p-3 sm:p-5'")
-    expect(pageContent).toContain("presetsExpanded\n          ? 'pb-36 sm:pb-44'\n          : 'pb-24 sm:pb-28'")
   })
 })

@@ -24,22 +24,23 @@ export default function TimeModeInput({ layoutId, showHints = false }: { layoutI
           title={T(lang, EARLY_LATE_ZI_EXPLANATION.label.zh, EARLY_LATE_ZI_EXPLANATION.label.en)}
         />
       </div>
-      <div className="flex rounded-full border border-gold/30 overflow-hidden bg-surface w-fit mb-3">
+      <div className="inline-flex p-0.5 rounded-xl border border-gold/20 bg-elevated/70 mb-2.5">
         {([['fuzzy', '模糊（時辰）', 'Fuzzy (Shichen)'], ['precise', '精確（時分）', 'Precise (HH:MM)']] as const).map(([val, zh, en]) => (
           <motion.button
             key={val}
             type="button"
             onClick={() => setField('timeMode', val)}
-            className={`px-4 py-2 text-sm font-medium transition-colors relative ${
-              form.timeMode === val ? 'text-navy-900' : 'text-foreground/60 hover:text-foreground/80'
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-serif font-medium transition-colors relative cursor-pointer ${
+              form.timeMode === val
+                ? 'text-[#faf8f0] dark:text-[#191205]'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
             {form.timeMode === val && (
               <motion.div
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-full"
-                style={{ backgroundColor: '#d4a853' }}
-                transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                className="absolute inset-0 rounded-lg bg-[#261a0b] dark:bg-gold shadow-sm"
+                transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
               />
             )}
             <span className="relative z-10">{T(lang, zh, en)}</span>

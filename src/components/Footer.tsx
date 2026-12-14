@@ -18,16 +18,18 @@ export default function Footer() {
 
   return (
     <footer
-      className={`py-6 text-center text-xs border-t border-gold/10 transition-all duration-300 ease-out ${
-        isExpandedDesktop ? 'lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px]' : ''
+      className={`relative z-10 py-6 px-4 text-center text-xs border-t border-gold/10 transition-all duration-300 ease-out ${
+        isExpandedDesktop ? 'lg:hidden lg:mr-[440px] xl:mr-[480px] 2xl:mr-[520px]' : ''
       }`}
       style={{ color: 'var(--text-muted)' }}
     >
-      <div className="flex items-center justify-center gap-2 mb-2 font-serif text-[11px] tracking-widest text-gold/70">
-        <span>✧</span>
-        <span>{T(lang, '古法智慧 · 當代精算', 'Ancient Wisdom, Contemporary Calculation')}</span>
-        <span>✧</span>
-      </div>
+      <p className="text-[11px] max-w-xl mx-auto leading-relaxed mb-2 opacity-80">
+        {T(
+          lang,
+          '內容僅供文化研習與個人參考，不構成醫療、法律或財務建議。',
+          'For cultural & personal reference only — not medical, legal, or financial advice.',
+        )}
+      </p>
       <div className="flex items-center justify-center gap-2">
         <a href="/privacy" className="hover:text-gold transition-colors" style={{ color: 'var(--text-muted)' }}>
           {T(lang, '隱私政策', 'Privacy Policy')}

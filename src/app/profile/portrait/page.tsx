@@ -22,7 +22,8 @@ import { publish, subscribe } from '@/lib/events'
 import { useLang } from '@/components/LanguageContext'
 import { useMasterChat } from '@/components/master/MasterChatContext'
 import MysticalLoader from '@/components/MysticalLoader'
-import { MasterSageIcon, DivinationIcon } from '@/components/DivinationIcons'
+import { MasterSageIcon } from '@/components/DivinationIcons'
+import BackButton from '@/components/BackButton'
 import { T } from '@/lib/i18n'
 
 interface PortraitData {
@@ -305,58 +306,33 @@ function PortraitContent() {
   const SHOW_MEMORY_DETAILS: boolean = false
 
   return (
-    <div className="flex-1 px-4 py-8 sm:py-12 pb-32 sm:pb-20" style={{ background: 'var(--bg-primary)' }}>
+    <div className="flex-1 px-4 py-6 sm:py-10 pb-28 sm:pb-20">
       <div className="max-w-3xl mx-auto space-y-6">
 
-        {/* Top Navigation & Breadcrumbs Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(212,168,83,0.16)]">
+        {/* Unified Top-Left Minimal Back + Title Header */}
+        <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">
-            <button
-              onClick={handleBack}
-              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-serif transition-colors hover:bg-[rgba(212,168,83,0.1)] text-[var(--gold)] border border-[rgba(212,168,83,0.25)] min-h-[36px]"
-              title={T(lang, '返回上一頁', 'Go back')}
-            >
-              <span className="text-sm">←</span>
-              <span>{T(lang, '返回', 'Back')}</span>
-            </button>
-            <nav className="flex items-center gap-1.5 text-xs text-[var(--text-muted)] font-serif" aria-label="Breadcrumb">
-              <Link href="/divination" className="hover:text-[var(--gold)] transition-colors">
-                {T(lang, '占卜大廳', 'Divination')}
-              </Link>
-              <span>/</span>
-              <button
-                onClick={handleReturnToMaster}
-                className="hover:text-[var(--gold)] transition-colors inline-flex items-center gap-1 text-[var(--text-muted)]"
-              >
-                <MasterSageIcon size={13} color="currentColor" />
-                <span>{T(lang, '玄機大師', 'Master Xuanji')}</span>
-              </button>
-              <span>/</span>
-              <span className="text-[var(--gold)]">{T(lang, '記憶設定', 'Memory Settings')}</span>
-            </nav>
+            <BackButton onClick={handleBack} />
+            <span className="h-4 w-px bg-gold/25 shrink-0" aria-hidden="true" />
+            <h1 className="text-xl sm:text-2xl font-serif text-gold font-medium tracking-wide">
+              {T(lang, '記憶設定', 'Memory Settings')}
+            </h1>
           </div>
 
-          <div className="hidden sm:flex items-center gap-2">
+          {(from === 'master' || returnUrl) && (
             <button
               onClick={handleReturnToMaster}
-              className="px-3.5 py-1.5 rounded-full text-xs font-serif flex items-center gap-1.5 transition-all border border-[rgba(212,168,83,0.3)] hover:border-[rgba(212,168,83,0.6)] bg-[rgba(212,168,83,0.06)] text-[var(--gold)] min-h-[36px] hover:shadow-[0_0_12px_rgba(212,168,83,0.15)]"
+              className="px-3.5 py-1.5 rounded-full text-xs font-serif inline-flex items-center gap-1.5 transition-all border border-gold/30 hover:border-gold/60 bg-gold/10 text-gold min-h-[34px] cursor-pointer"
             >
               <MasterSageIcon size={15} color="var(--gold)" />
               <span>{T(lang, '返回玄機大師', 'Back to Master')}</span>
             </button>
-            <Link
-              href="/divination"
-              className="px-3.5 py-1.5 rounded-full text-xs font-serif flex items-center gap-1.5 transition-all border border-[rgba(212,168,83,0.2)] hover:border-[rgba(212,168,83,0.4)] text-[var(--text-muted)] hover:text-[var(--gold)] min-h-[36px]"
-            >
-              <DivinationIcon type="bazi" size={14} color="currentColor" />
-              <span>{T(lang, '占卜大廳', 'Divination')}</span>
-            </Link>
-          </div>
+          )}
         </div>
 
         {/* Contextual Master Arrival Banner */}
         {(from === 'master' || returnUrl) && (
-          <section className="oriental-sanctuary-card p-4 sm:p-5 border border-[rgba(212,168,83,0.3)] bg-gradient-to-r from-[rgba(212,168,83,0.1)] to-[rgba(13,21,38,0.85)]">
+          <section className="oriental-sanctuary-card p-4 sm:p-5 border border-gold/30">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
               <div className="flex items-center gap-3">
                 <span className="p-2.5 rounded-full bg-[rgba(212,168,83,0.12)] border border-[rgba(212,168,83,0.3)] flex-shrink-0">
@@ -457,19 +433,11 @@ function PortraitContent() {
             <div className="flex flex-wrap items-center gap-2.5">
               <button
                 onClick={handleReturnToMaster}
-                className="px-4 py-2 rounded-xl text-xs font-serif font-medium transition-all min-h-[40px] flex items-center gap-1.5"
-                style={{ background: 'var(--gold)', color: '#080c17' }}
+                className="px-4 py-2 rounded-xl text-xs font-serif font-medium transition-all min-h-[40px] inline-flex items-center gap-1.5 bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 cursor-pointer"
               >
-                <MasterSageIcon size={16} color="#080c17" />
+                <MasterSageIcon size={16} color="currentColor" />
                 <span>{T(lang, '返回玄機大師對話', 'Back to Master')}</span>
               </button>
-              <Link
-                href="/divination"
-                className="px-4 py-2 rounded-xl text-xs font-serif transition-all min-h-[40px] flex items-center gap-1.5 border border-[rgba(212,168,83,0.25)] text-[var(--gold)] hover:bg-[rgba(212,168,83,0.08)]"
-              >
-                <DivinationIcon type="bazi" size={15} color="currentColor" />
-                <span>{T(lang, '前往占卜大廳', 'Go to Divination')}</span>
-              </Link>
             </div>
           </div>
         </section>
@@ -620,31 +588,6 @@ function PortraitContent() {
         )}
 
       </div>
-
-      {/* Mobile Sticky Bottom Bar — Ergonomic Thumb Zone */}
-      <aside
-        className="sm:hidden fixed bottom-0 left-0 right-0 z-40 bg-[#080c17]/95 backdrop-blur-md border-t border-[rgba(212,168,83,0.25)] p-3 px-4 shadow-2xl"
-        style={{ paddingBottom: 'calc(0.75rem + env(safe-area-inset-bottom, 0px))' }}
-        aria-label={T(lang, '快捷導航', 'Quick navigation')}
-      >
-        <div className="flex items-center gap-2.5 max-w-lg mx-auto">
-          <button
-            onClick={handleReturnToMaster}
-            className="flex-1 min-h-[48px] rounded-xl text-xs font-serif font-medium flex items-center justify-center gap-1.5 shadow-md transition-all active:scale-[0.98]"
-            style={{ background: 'var(--gold)', color: '#080c17' }}
-          >
-            <MasterSageIcon size={18} color="#080c17" />
-            <span>{T(lang, '返回玄機大師對談', 'Return to Master')}</span>
-          </button>
-          <button
-            onClick={handleReturnToDivination}
-            className="min-h-[48px] px-4 rounded-xl text-xs font-serif flex items-center justify-center gap-1.5 transition-all border border-[rgba(212,168,83,0.3)] bg-[rgba(13,21,38,0.8)] text-[var(--gold)] active:scale-[0.98]"
-          >
-            <DivinationIcon type="bazi" size={16} color="currentColor" />
-            <span>{T(lang, '占卜大廳', 'Divination')}</span>
-          </button>
-        </div>
-      </aside>
     </div>
   )
 }
@@ -654,7 +597,7 @@ export default function PortraitPage() {
   return (
     <Suspense
       fallback={
-        <div className="flex-1 px-4 py-16 flex items-center justify-center" style={{ background: 'var(--bg-primary)' }}>
+        <div className="flex-1 px-4 py-16 flex items-center justify-center">
           <MysticalLoader lang={lang} />
         </div>
       }

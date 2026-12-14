@@ -206,6 +206,7 @@ export default function ReadingDetailPage() {
           birthPlace: reading.inputData.birthPlace as string | undefined,
           exactTime: reading.inputData.timeMode === 'precise' ? (reading.inputData.exactTime as string | undefined) : undefined,
         } : null}
+        inputData={reading.inputData ?? null}
         createdAt={reading.createdAt}
         targetType={reading.targetType}
         familyMember={reading.familyMember}
@@ -217,7 +218,7 @@ export default function ReadingDetailPage() {
 
   // Not-found / pending / failed states.
   return (
-    <div className="flex-1 py-8 sm:py-12 px-3 sm:px-4 max-w-4xl mx-auto w-full overflow-x-hidden">
+    <div className="flex-1 py-8 sm:py-12 px-3 sm:px-6 max-w-5xl mx-auto w-full overflow-x-hidden">
       <div className="mb-4">
         <BackButton fallbackHref="/dashboard" />
       </div>

@@ -19,6 +19,7 @@ import NativeInitializer from '@/components/NativeInitializer'
 import InstallPrompt from '@/components/InstallPrompt'
 import ScrollToTop from '@/components/ScrollToTop'
 import SentryClientInit from '@/components/SentryClientInit'
+import StarField from '@/components/StarField'
 import './globals.css'
 
 const inter = Inter({ subsets: ['latin'], variable: '--font-inter' })
@@ -167,6 +168,7 @@ export default function RootLayout({
             <a href="#main-content" className="sr-only focus:not-sr-only focus:fixed focus:top-2 focus:left-2 focus:z-[100] focus:px-4 focus:py-2 focus:bg-gold focus:text-navy-950 focus:rounded-lg focus:text-sm focus:font-medium">
               Skip to content
             </a>
+            <StarField />
             <Navbar />
             <MainContent>
               {children}

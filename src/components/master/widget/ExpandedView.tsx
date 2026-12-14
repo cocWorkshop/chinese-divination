@@ -21,7 +21,7 @@ import { renderGreeting } from '@/lib/master/greetings'
 import { withCtaNonce } from '@/lib/master/ctaNav'
 import MessageBubble from './MessageBubble'
 import type { GateIntent } from './CollapsedBar'
-import { MasterSageIcon, PlusIcon, CloseIcon, CopyIcon } from '@/components/DivinationIcons'
+import { MasterXuanIcon, PlusIcon, CloseIcon, CopyIcon } from '@/components/DivinationIcons'
 import { copyToClipboard, formatMessagesForCopy } from './chatCopy'
 import { MasterWelcomeBoard } from './MasterWelcomeBoard'
 import { T } from '@/lib/i18n'
@@ -31,6 +31,8 @@ interface Props {
   needsMemoryGate: boolean
   gateVisible: boolean
   onRequestGate: (intent: GateIntent) => void
+  /** 'overlay' (default floating modal/dock) vs 'inline' (embedded directly in homepage section 3). */
+  mode?: 'overlay' | 'inline'
 }
 
 interface OracleDetail {
@@ -129,7 +131,8 @@ const ORACLE_DETAILS: Record<string, OracleDetail> = {
   },
 }
 
-export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGate }: Props) {
+export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGate, mode = 'overlay' }: Props) {
+  const isInline = mode === 'inline'
   const { lang } = useLang()
   const isEn = lang === 'en'
   const {
@@ -219,10 +222,11 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
     if (justOpenedRef.current) justOpenedRef.current = false
   }, [messages, toolStatus, isSelectMode])
 
-  // Focus input on mount.
+  // Focus input on mount in overlay mode only — never steal focus or jump scroll on inline homepage.
   useEffect(() => {
+    if (isInline) return
     setTimeout(() => inputRef.current?.focus(), 100)
-  }, [])
+  }, [isInline])
 
   // Escape exits selection mode first, or collapses the overlay (standard modal dismissal).
   useEffect(() => {
@@ -231,14 +235,14 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
         if (isSelectMode) {
           setIsSelectMode(false)
           setSelectedIndices(new Set())
-        } else {
+        } else if (!isInline) {
           setShape('collapsed')
         }
       }
     }
     document.addEventListener('keydown', onKeyDown)
     return () => document.removeEventListener('keydown', onKeyDown)
-  }, [gateVisible, isSelectMode, setShape])
+  }, [gateVisible, isInline, isSelectMode, setShape])
 
   const selectableIndices = useMemo(() => {
     return messages
@@ -349,38 +353,50 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
   return (
     <AnimatePresence>
       <motion.div
-        key="expanded"
-        initial={{ opacity: 0 }}
+        key={isInline ? 'inline-master' : 'expanded'}
+        initial={isInline ? false : { opacity: 0 }}
         animate={{ opacity: 1 }}
-        exit={{ opacity: 0 }}
+        exit={isInline ? undefined : { opacity: 0 }}
         transition={{ duration: 0.2 }}
-        className={`fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 ${
-          isWorkspace
-            ? 'lg:inset-auto lg:top-16 lg:bottom-0 lg:right-0 lg:left-auto lg:w-[440px] xl:w-[480px] 2xl:w-[520px] lg:z-30 lg:p-0 lg:block'
-            : ''
-        }`}
-        style={{ paddingTop: isWorkspace ? undefined : 'env(safe-area-inset-top)' }}
+        className={
+          isInline
+            ? 'relative w-full'
+            : `fixed inset-0 z-50 flex items-center justify-center p-0 sm:p-4 ${
+                isWorkspace
+                  ? 'lg:inset-auto lg:top-16 lg:bottom-0 lg:right-0 lg:left-auto lg:w-[440px] xl:w-[480px] 2xl:w-[520px] lg:z-30 lg:p-0 lg:block'
+                  : ''
+              }`
+        }
+        style={{ paddingTop: isInline || isWorkspace ? undefined : 'env(safe-area-inset-top)' }}
       >
-        <div
-          className={`absolute inset-0 ${isWorkspace ? 'lg:hidden' : ''}`}
-          style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.06) 0%, var(--bg-primary) 70%)' }}
-        />
+        {!isInline && (
+          <div
+            className={`absolute inset-0 ${isWorkspace ? 'lg:hidden' : ''}`}
+            style={{ background: 'radial-gradient(ellipse at 50% 0%, rgba(212,175,55,0.06) 0%, var(--bg-primary) 70%)' }}
+          />
+        )}
 
         <motion.div
-          initial={{ y: 40, opacity: 0 }}
+          initial={isInline ? false : { y: 40, opacity: 0 }}
           animate={{ y: 0, opacity: 1 }}
-          exit={{ y: 40, opacity: 0 }}
+          exit={isInline ? undefined : { y: 40, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 220, damping: 24 }}
-          className={`relative w-full max-w-[100vw] h-full sm:h-[85vh] sm:max-w-2xl flex flex-col rounded-none sm:rounded-2xl overflow-hidden shadow-2xl ${
-            isWorkspace
-              ? 'border border-[var(--card-border)] lg:w-full lg:max-w-none lg:h-full lg:rounded-none lg:border-l lg:border-t-0 lg:border-r-0 lg:border-b-0 lg:border-[rgba(212,168,83,0.25)] lg:shadow-2xl'
-              : 'border border-[var(--card-border)]'
-          }`}
-          role={isWorkspace ? 'region' : 'dialog'}
-          aria-modal={isWorkspace ? undefined : true}
+          className={
+            isInline
+              ? 'oriental-sanctuary-card relative w-full h-[540px] sm:h-[620px] flex flex-col overflow-hidden'
+              : `relative w-full max-w-[100vw] h-full sm:h-[85vh] sm:max-w-2xl flex flex-col rounded-none sm:rounded-2xl overflow-hidden shadow-2xl ${
+                  isWorkspace
+                    ? 'border border-[var(--card-border)] lg:w-full lg:max-w-none lg:h-full lg:rounded-none lg:border-l lg:border-t-0 lg:border-r-0 lg:border-b-0 lg:border-[rgba(212,168,83,0.25)] lg:shadow-2xl'
+                    : 'border border-[var(--card-border)]'
+                }`
+          }
+          role={isInline || isWorkspace ? 'region' : 'dialog'}
+          aria-modal={isInline || isWorkspace ? undefined : true}
           aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
         >
-          <div className="absolute inset-0" style={{ backgroundColor: 'var(--bg-primary)', opacity: 0.98 }} />
+          {!isInline && (
+            <div className="absolute inset-0" style={{ backgroundColor: 'var(--bg-primary)', opacity: 0.98 }} />
+          )}
 
           {/* Header */}
           <div
@@ -388,13 +404,7 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
             style={{ borderBottom: '1px solid var(--card-border)' }}
           >
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
-              <span
-                className="leading-none shrink-0"
-                style={{ filter: 'drop-shadow(0 1px 3px rgba(212,175,55,0.4))' }}
-                aria-hidden
-              >
-                <MasterSageIcon size={22} color="var(--gold)" />
-              </span>
+              <MasterXuanIcon size={22} className="shrink-0" />
               <span className="font-serif text-base sm:text-lg tracking-wide whitespace-nowrap shrink-0" style={{ color: 'var(--gold)' }}>
                 {showMemoryPanel
                   ? (T(lang, '記憶設定', 'Memory Settings'))
@@ -489,15 +499,17 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
                 <PlusIcon size={13} color="var(--gold)" />
                 <span className="hidden sm:inline">{T(lang, '新對話', 'New chat')}</span>
               </button>
-              <button
-                onClick={() => setShape('collapsed')}
-                className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full transition-colors shrink-0 hover:bg-[rgba(212,175,55,0.08)]"
-                style={{ color: 'var(--text-muted)' }}
-                title={isWorkspace ? T(lang, '收起大師面板', 'Collapse Master panel') : T(lang, '收合對話', 'Close chat')}
-                aria-label={isWorkspace ? T(lang, '收起大師面板', 'Collapse Master panel') : T(lang, '收合對話', 'Close chat')}
-              >
-                <CloseIcon size={15} />
-              </button>
+              {!isInline && (
+                <button
+                  onClick={() => setShape('collapsed')}
+                  className="w-7 h-7 sm:w-8 sm:h-8 flex items-center justify-center rounded-full transition-colors shrink-0 hover:bg-[rgba(212,175,55,0.08)]"
+                  style={{ color: 'var(--text-muted)' }}
+                  title={isWorkspace ? T(lang, '收起大師面板', 'Collapse Master panel') : T(lang, '收合對話', 'Close chat')}
+                  aria-label={isWorkspace ? T(lang, '收起大師面板', 'Collapse Master panel') : T(lang, '收合對話', 'Close chat')}
+                >
+                  <CloseIcon size={15} />
+                </button>
+              )}
             </div>
           </div>
 
@@ -505,8 +517,8 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
             <div className="relative flex-1 flex flex-col p-5 sm:p-6 overflow-y-auto" style={{ background: 'var(--bg-primary)' }}>
               <div className="max-w-md mx-auto w-full space-y-5 my-auto">
                 <div className="text-center space-y-2">
-                  <div className="inline-flex p-3 rounded-full bg-[rgba(212,168,83,0.1)] border border-[rgba(212,168,83,0.25)]">
-                    <MasterSageIcon size={32} color="var(--gold)" />
+                  <div className="inline-flex p-2">
+                    <MasterXuanIcon size={34} />
                   </div>
                   <h3 className="text-xl font-serif text-[var(--gold)]">
                     {T(lang, '大師記憶管治', 'Master Memory Governance')}

@@ -1,8 +1,8 @@
 'use client'
 
 import { useMasterChat } from '@/components/master/MasterChatContext'
+import { MasterXuanIcon } from '@/components/DivinationIcons'
 import { motion } from 'framer-motion'
-import { MasterSageIcon } from '@/components/DivinationIcons'
 import { T } from '@/lib/i18n'
 import { useMemo, useEffect } from 'react'
 
@@ -131,62 +131,46 @@ export default function InContextMasterPrompt({
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 15 }}
+      initial={{ opacity: 0, y: 12 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ duration: 0.6 }}
-      className="oriental-sanctuary-card p-5 sm:p-7 my-6 rounded-2xl relative overflow-hidden"
+      transition={{ duration: 0.45 }}
+      className="oriental-sanctuary-card p-5 sm:p-6 relative overflow-hidden"
     >
-      {/* Subtle corner badge */}
-      <div className="flex items-center justify-between gap-3 mb-4">
+      <div className="flex items-center justify-between gap-3 mb-3.5">
         <div className="flex items-center gap-2.5">
-          <MasterSageIcon size={24} color="var(--gold)" />
-          <h3 className="font-serif text-base sm:text-lg text-gold-light font-medium tracking-wide">
-            {T(lang, '玄機大師 · 依盤解惑', 'Master Xuanji · In-Depth Consultation')}
+          <MasterXuanIcon size={20} className="flex-shrink-0" />
+          <h3 className="font-serif text-base font-medium text-[var(--text-primary)] tracking-wide">
+            {T(lang, '玄機大師', 'Master Xuanji')}
           </h3>
         </div>
-        <span className="text-[11px] px-2.5 py-0.5 rounded-full border border-gold/20 text-gold/80 bg-gold/5 font-serif hidden sm:inline-block">
-          {T(lang, '連貫上下文解盤', 'Context-Aware')}
-        </span>
+        <button
+          type="button"
+          onClick={() => setShape('expanded')}
+          className="px-3.5 py-1.5 rounded-lg text-xs font-medium bg-[#2d1f0e] text-[#faf8f0] dark:bg-[#d4a853] dark:text-[#181105] hover:opacity-90 transition-opacity cursor-pointer inline-flex items-center gap-1.5 flex-shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+        >
+          <span>{T(lang, '展開', 'Expand')}</span>
+          <span aria-hidden="true">→</span>
+        </button>
       </div>
 
-      <p className="text-xs sm:text-sm text-[var(--text-secondary)] font-light leading-relaxed mb-4">
-        {T(
-          lang,
-          '大師已研讀您的這份推演。若心中尚有未明之結，可直接點選下方要點向大師追問：',
-          'The Master has examined your reading. Click any key inquiry below to continue the consultation in real time:'
-        )}
-      </p>
-
-      {/* In-context question chips */}
-      <div className="flex flex-col gap-2.5">
+      {/* Clean hairline-divided inquiry rows */}
+      <div className="divide-y divide-gold/15">
         {prompts.map((q, idx) => (
           <button
             key={idx}
+            type="button"
             onClick={() => handleAsk(q)}
             disabled={loading}
-            className="w-full text-left p-3 sm:py-3 sm:px-4 rounded-xl bg-[var(--accent-bg)] hover:bg-gold/10 border border-gold/20 hover:border-gold/40 text-[var(--text-primary)] hover:text-gold transition-all duration-200 text-xs sm:text-sm font-light flex items-center justify-between gap-3 group cursor-pointer disabled:opacity-50"
+            className={`w-full text-left ${idx === prompts.length - 1 ? 'pt-3 pb-0.5' : 'py-3'} text-[var(--text-secondary)] hover:text-[var(--text-primary)] transition-colors duration-150 text-sm flex items-center justify-between gap-3 group cursor-pointer disabled:opacity-50 rounded-md focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70`}
           >
-            <span className="flex-1 leading-relaxed">
-              <span className="text-gold/60 mr-2 font-serif">#{idx + 1}</span>
+            <span className="flex-1 leading-relaxed group-hover:underline underline-offset-4 decoration-gold/40">
               {q}
             </span>
-            <span className="text-gold/40 group-hover:text-gold group-hover:translate-x-1 transition-all duration-200 text-sm font-sans flex-shrink-0">
+            <span className="text-gold/60 group-hover:text-gold group-hover:translate-x-0.5 transition-all duration-150 text-xs font-sans flex-shrink-0">
               →
             </span>
           </button>
         ))}
-      </div>
-
-      {/* Manual open prompt */}
-      <div className="mt-4 pt-3 border-t border-gold/15 flex items-center justify-between text-xs text-[var(--text-muted)]">
-        <span>{T(lang, '亦可自定義向大師提問', 'Or type your own custom question')}</span>
-        <button
-          onClick={() => setShape('expanded')}
-          className="text-gold/80 hover:text-gold transition-colors font-medium cursor-pointer inline-flex items-center gap-1.5"
-        >
-          <span>{T(lang, '展開大師對話', 'Open Master Chat')}</span>
-          <span aria-hidden="true">→</span>
-        </button>
       </div>
     </motion.div>
   )

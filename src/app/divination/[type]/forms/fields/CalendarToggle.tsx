@@ -14,22 +14,23 @@ export default function CalendarToggle({ layoutId }: { layoutId: string }) {
   return (
     <div>
       <span className={labelCls}>{T(lang, '曆法', 'Calendar')}</span>
-      <div className="flex rounded-full border border-gold/30 overflow-hidden bg-surface w-fit">
+      <div className="inline-flex p-0.5 rounded-xl border border-gold/20 bg-elevated/70 h-[42px] items-center">
         {([['solar', '公曆', 'Solar'], ['lunar', '農曆', 'Lunar']] as const).map(([val, zh, en]) => (
           <motion.button
             key={val}
             type="button"
             onClick={() => setField('lunarToggle', val)}
-            className={`px-5 py-2 text-sm font-medium transition-colors relative ${
-              form.lunarToggle === val ? 'text-navy-900' : 'text-foreground/60 hover:text-foreground/80'
+            className={`px-4 h-full rounded-lg text-xs sm:text-sm font-serif font-medium transition-colors relative cursor-pointer ${
+              form.lunarToggle === val
+                ? 'text-[#faf8f0] dark:text-[#191205]'
+                : 'text-foreground/65 hover:text-foreground'
             }`}
           >
             {form.lunarToggle === val && (
               <motion.div
                 layoutId={layoutId}
-                className="absolute inset-0 rounded-full"
-                style={{ backgroundColor: '#d4a853' }}
-                transition={{ type: 'spring', bounce: 0.2, duration: 0.4 }}
+                className="absolute inset-0 rounded-lg bg-[#261a0b] dark:bg-gold shadow-sm"
+                transition={{ type: 'spring', bounce: 0.2, duration: 0.35 }}
               />
             )}
             <span className="relative z-10">{T(lang, zh, en)}</span>

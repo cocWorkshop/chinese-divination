@@ -7,11 +7,16 @@ import remarkGfm from 'remark-gfm'
 import toast from 'react-hot-toast'
 import { useLang } from '../LanguageContext'
 import XuanjiChatCard from './XuanjiChatCard'
-import PersonInfoHeader from './PersonInfoHeader'
-import SectionDrawer from './SectionDrawer'
+import EditorialSectionMatrix from './EditorialSectionMatrix'
 import StreamingKeyPredictions from './StreamingKeyPredictions'
 import StreamingKeyAdvice from './StreamingKeyAdvice'
-import StreamingLuckyInfo from './StreamingLuckyInfo'
+import {
+  ELEMENT_TEXT,
+  ELEMENT_BAR,
+  ELEMENT_PILL,
+  LUCK_TAG_CLASS,
+  FiveElementIcon,
+} from './resultTheme'
 import type { DivinationResultProps, BaziDataV2, ShenShaEntry, LiuNianEntry, AnnualFortuneYear, DetailedAnnualFortunesMap } from '@/types/divination'
 import { T } from '@/lib/i18n'
 import {
@@ -20,7 +25,6 @@ import {
   generateLiuNianAnalysis,
   evaluateLiuNianLuck,
 } from '@/lib/baziCalculator'
-import { useMasterChatActions } from '@/components/master/MasterChatContext'
 import {
   BaZiIcon,
   CareerIcon,
@@ -34,7 +38,6 @@ import {
   UnlockSealIcon,
   CloseIcon,
   RefreshIcon,
-  MasterSageIcon,
 } from '@/components/DivinationIcons'
 
 const STEM_ELEMENT_MAP: Record<string, string> = {
@@ -47,16 +50,8 @@ const BRANCH_ELEMENT_MAP: Record<string, string> = {
 }
 const charElement = (ch: string): string => STEM_ELEMENT_MAP[ch] || BRANCH_ELEMENT_MAP[ch] || ''
 
-const elClr: Record<string, string> = {
-  金: 'text-amber-200',     木: 'text-emerald-400',  水: 'text-sky-400',
-  火: 'text-rose-400',      土: 'text-yellow-600',
-  metal: 'text-amber-200',  wood: 'text-emerald-400', water: 'text-sky-400',
-  fire: 'text-rose-400',    earth: 'text-yellow-600',
-}
-const elBar: Record<string, string> = {
-  金: 'bg-amber-300', 木: 'bg-emerald-500', 水: 'bg-sky-400', 火: 'bg-rose-500', 土: 'bg-yellow-600',
-  metal: 'bg-amber-300', wood: 'bg-emerald-500', water: 'bg-sky-400', fire: 'bg-rose-500', earth: 'bg-yellow-600',
-}
+const elClr = ELEMENT_TEXT
+const elBar = ELEMENT_BAR
 
 const sectionsList = [
   { key: 'overview', label: '總覽', en: 'Overview', icon: <BaZiIcon size={16} /> },
@@ -66,7 +61,7 @@ const sectionsList = [
   { key: 'health', label: '健康', en: 'Health', icon: <HealthIcon size={16} /> },
 ]
 
-export default function BaziResultV2({ data, isShared, rawResult, readingId, chatMessages, subjectName, birthInfo, createdAt, streaming }: DivinationResultProps) {
+export default function BaziResultV2({ data, isShared, rawResult, readingId, chatMessages, streaming }: DivinationResultProps) {
   const d = data as unknown as BaziDataV2
   const { lang } = useLang()
   // Chart-only (排盤) reading: the chart fields are present but there are no
@@ -106,41 +101,8 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
     return (d.detailedAnnualFortunes || {}) as DetailedAnnualFortunesMap
   })
   const [generatingDecade, setGeneratingDecade] = useState<number | null>(null)
-  const masterChat = useMasterChatActions()
 
-  const handleAskMasterAboutDaYun = (decadeIdx: number, activeDaYun: any) => {
-    if (!masterChat) return
-    if (!masterChat.enabled) {
-      toast.error(T(lang, '請先登入後向玄機大師深度解盤', 'Please sign in to consult Master Xuanji'))
-      return
-    }
-    masterChat.setShape('expanded')
-    const dm = d.dayMaster?.stem || ''
-    const prompt = T(
-      lang,
-      `請大師為我推究八字大運中的第【${decadeIdx + 1}】步大運【${activeDaYun.stem}${activeDaYun.branch}】（${activeDaYun.startAge}-${activeDaYun.endAge}歲，公曆${activeDaYun.startYear}-${activeDaYun.endYear}年）。我日主為【${dm}】，此步大運納音【${activeDaYun.nayin || ''}】。請為我解析此十年氣候生剋、行運喜忌，以及在事業、財運與人生轉折處的關鍵指引。`,
-      `Master Xuanji, please analyze Step ${decadeIdx + 1} of my BaZi Major Life Cycles (Da Yun): 【${activeDaYun.stem}${activeDaYun.branch}】 (Ages ${activeDaYun.startAge}-${activeDaYun.endAge}, years ${activeDaYun.startYear}-${activeDaYun.endYear}). My Day Master is 【${dm}】, and this cycle's NaYin is 【${activeDaYun.nayin || ''}】. Please guide me on elemental interactions, favorable/unfavorable timing, career & wealth outlook, and turning points.`,
-    )
-    masterChat.sendMessage(prompt)
-  }
-
-  const handleAskMasterAboutLiuNian = (ln: LiuNianEntry, activeDaYun: any) => {
-    if (!masterChat) return
-    if (!masterChat.enabled) {
-      toast.error(T(lang, '請先登入後向玄機大師深度解盤', 'Please sign in to consult Master Xuanji'))
-      return
-    }
-    masterChat.setShape('expanded')
-    const dm = d.dayMaster?.stem || ''
-    const prompt = T(
-      lang,
-      `請大師為我深度推演八字流年【${ln.year}年（${ln.stem}${ln.branch}）】（虛歲${ln.age}歲，十神【${ln.tenGod}】，納音【${ln.nayin}】）。當前大運為【${activeDaYun.stem}${activeDaYun.branch}】，我日主為【${dm}】。請為我解析此年歲運交鋒的具體吉凶象意、月份應期與趨吉避凶之策。`,
-      `Master Xuanji, please provide a detailed reading for the Annual Year 【${ln.year} (${ln.stem}${ln.branch})】 (Nominal Age ${ln.age}, Ten God: 【${ln.tenGod}】, NaYin: 【${ln.nayin}】). The current Da Yun is 【${activeDaYun.stem}${activeDaYun.branch}】 and my Day Master is 【${dm}】. What are the key portents, critical months, and guidance for seizing auspicious opportunities and averting adversity?`,
-    )
-    masterChat.sendMessage(prompt)
-  }
-
-  const handleGenerateAnnualFortune = async (decadeIdx: number, activeDaYun: any) => {
+  const handleGenerateAnnualFortune = async (decadeIdx: number, activeDaYun: any, force = false) => {
     if (generatingDecade !== null) return
     if (!readingId) {
       toast.error(T(lang, '請先登入或保存占卜記錄後再推演流年精批', 'Please save reading to channel annual fortune'))
@@ -193,6 +155,7 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
             theme: d.daYunAnalysis?.[decadeIdx]?.theme,
           },
           lang,
+          ...(force ? { force: true } : {}),
         }),
       })
       const data = await res.json()
@@ -259,292 +222,442 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
   const br = d.branchRelationships
 
   return (
-    <div className="space-y-3 sm:space-y-4 overflow-x-auto">
+    <div className="space-y-3 sm:space-y-4">
 
-      <PersonInfoHeader subjectName={subjectName} birthInfo={birthInfo} createdAt={createdAt} />
-
-      {/* ═══ FORMATION BADGE + DAY MASTER ═══
-          Mobile-first layout: stacked sections (day master row, formation,
-          five-elements bars, lucky/avoid + extras). On sm+ the day master
-          badge floats left and the rest stacks alongside it. The previous
-          3-column flex squashed badly on phones. */}
-      <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }}
-        className="card-quiet rounded-xl p-3 sm:p-4 border border-gold/20">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-3 sm:gap-4">
-          {/* Day Master badge — full row on mobile, fixed col on sm+ */}
-          <div className="flex sm:flex-col items-center sm:items-center justify-between sm:justify-start gap-3 sm:gap-1 sm:flex-shrink-0 sm:w-16">
-            <div className="flex flex-col items-center">
-              <div className={`text-3xl font-serif font-bold ${elClr[d.dayMaster?.element || '']}`}>
-                {d.dayMaster?.stem}
-              </div>
-              <div className={`text-[10px] ${elClr[d.dayMaster?.element || '']}`}>
-                {d.dayMaster?.yinYang || ''}{d.dayMaster?.element}
-              </div>
-              <div className="mt-1 px-2 py-0.5 rounded-full bg-gold/10 border border-gold/30 text-gold text-[10px] whitespace-nowrap">
-                {d.dayMaster?.strengthLabel || d.dayMaster?.strength}
-              </div>
-            </div>
-
-            {/* Mobile-only: Lucky/Avoid inline next to day master */}
-            <div className="sm:hidden flex flex-col items-end text-right space-y-0.5 flex-1 min-w-0">
-              <div>
-                <span className="text-[var(--text-muted)] text-[10px]">{T(lang, '喜', 'Lucky')}: </span>
-                {(d.luckyElements || []).map(el => (
-                  <span key={el} className={`text-xs font-bold ${elClr[el] || ''}`}>{el}</span>
-                ))}
-              </div>
-              <div>
-                <span className="text-[var(--text-muted)] text-[10px]">{T(lang, '忌', 'Avoid')}: </span>
-                {(d.avoidElements || []).map(el => (
-                  <span key={el} className="text-red-400 text-xs font-bold">{el}</span>
-                ))}
-              </div>
-            </div>
-          </div>
-
-          {/* Formation + Five Elements */}
-          <div className="flex-1 space-y-2 min-w-0">
-            {d.formation && (
-              <div className="group relative">
-                <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-gold/10 border border-gold/30">
-                  <span className="text-gold font-serif text-xs font-bold">{d.formation.name}</span>
-                </div>
-                {d.formation.analysis && (
-                  <div className="mt-1.5 text-[var(--text-secondary)] text-xs leading-relaxed break-words">
-                    {d.formation.analysis}
-                  </div>
+      {/* ═══ CHART DATA — Unified Oriental Sanctuary Chart Card (no redundant header bar) ═══
+          Single anchor card: Golden-Ratio Four Pillars (with Five-Element icons
+          beside every Stem/Branch & Day Pillar spotlight) + Day Master & Five Elements
+          + Branch Relationships + Xiao Yun cleanly below the chart. */}
+      <div className="oriental-sanctuary-card p-5 sm:p-6 mb-5">
+        <div className="space-y-6">
+          {/* Four Pillars Table */}
+          <div>
+            {tst && (
+              <div className="flex flex-wrap items-center gap-1.5 mb-2.5 text-[11px]">
+                <span className="text-gold">{T(lang, '真太陽時：', 'True Solar Time: ')}</span>
+                <span className="text-[var(--text-muted)]">
+                  {tst.originalTime} → {tst.correctedTime} ({tst.correctionMinutes >= 0 ? '+' : ''}{tst.correctionMinutes.toFixed(0)}min)
+                </span>
+                {tst.shichenChanged && (
+                  <span className="text-amber-700 dark:text-amber-300 text-[10px] border border-amber-700/30 dark:border-amber-400/30 bg-amber-700/10 dark:bg-amber-400/10 px-1.5 py-0.5 rounded">
+                    {T(lang, '時辰已變', 'Hour shifted')}
+                  </span>
                 )}
               </div>
             )}
-
-            {d.seasonalNote && (
-              <div className="text-[var(--text-muted)] text-xs italic leading-relaxed break-words">
-                {d.seasonalNote}
-              </div>
-            )}
-
-            <div className="space-y-1">
-              {feEntries.map(([el, count]) => (
-                <div key={el} className="flex items-center gap-1.5">
-                  <span className={`w-4 text-[10px] ${elClr[el]}`}>{el}</span>
-                  <div className="flex-1 bg-gold/15 rounded-full h-1.5 min-w-0">
-                    <div className={`h-1.5 rounded-full ${elBar[el]}`} style={{ width: `${(count / feMax) * 100}%` }} />
-                  </div>
-                  <span className="text-[var(--text-muted)] text-[10px] w-4 text-right">{count}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          {/* Lucky/Avoid + Extras — sm+ only (mobile shows lucky/avoid inline above) */}
-          <div className="hidden sm:block flex-shrink-0 text-right space-y-1">
-            <div>
-              <span className="text-[var(--text-muted)] text-[10px]">{T(lang, '喜', 'Lucky')}: </span>
-              {(d.luckyElements || []).map(el => (
-                <span key={el} className={`text-xs font-bold ${elClr[el] || ''}`}>{el}</span>
-              ))}
-            </div>
-            <div>
-              <span className="text-[var(--text-muted)] text-[10px]">{T(lang, '忌', 'Avoid')}: </span>
-              {(d.avoidElements || []).map(el => (
-                <span key={el} className="text-red-400 text-xs font-bold">{el}</span>
-              ))}
-            </div>
-          </div>
-        </div>
-      </motion.div>
-
-      {/* ═══ BRANCH RELATIONSHIPS (if any) ═══ */}
-      {br && (br.clashes.length > 0 || br.combines.length > 0 || br.harms.length > 0 || br.punishments.length > 0 || (br.triCombines?.length ?? 0) > 0 || (br.threeWayMeets?.length ?? 0) > 0) && (
-        <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.03 }}
-          className="card-quiet rounded-xl p-3 border border-gold/20">
-          <h3 className="text-gold font-serif text-xs mb-2">{T(lang, '地支關係', 'Branch Relationships')}</h3>
-          <div className="flex flex-wrap gap-1.5">
-            {br.clashes.map((c, i) => (
-              <span key={`clash-${i}`} className="px-2 py-0.5 rounded border border-red-400/30 bg-red-400/10 text-red-400 text-[10px]">
-                {c.branch1}{c.branch2} {T(lang, '冲', 'Clash')} ({T(lang, c.pillar1 === 'year' ? '年' : c.pillar1 === 'month' ? '月' : c.pillar1 === 'day' ? '日' : '時', c.pillar1)}-{T(lang, c.pillar2 === 'year' ? '年' : c.pillar2 === 'month' ? '月' : c.pillar2 === 'day' ? '日' : '時', c.pillar2)})
-              </span>
-            ))}
-            {br.combines.map((c, i) => (
-              <span key={`combine-${i}`} className="px-2 py-0.5 rounded border border-emerald-400/30 bg-emerald-400/10 text-emerald-400 text-[10px]">
-                {c.branch1}{c.branch2} {T(lang, '合', 'Combine')} → {c.result}
-              </span>
-            ))}
-            {br.harms.map((h, i) => (
-              <span key={`harm-${i}`} className="px-2 py-0.5 rounded border border-amber-400/30 bg-amber-400/10 text-amber-400 text-[10px]">
-                {h.branch1}{h.branch2} {T(lang, '害', 'Harm')}
-              </span>
-            ))}
-            {br.punishments.map((p, i) => (
-              <span key={`punish-${i}`} className="px-2 py-0.5 rounded border border-rose-400/30 bg-rose-400/10 text-rose-400 text-[10px]">
-                {p.branches.join('')} {T(lang, '刑', 'Punish')} ({p.type})
-              </span>
-            ))}
-            {br.triCombines?.map((t, i) => (
-              <span key={`tricombine-${i}`} className="px-2 py-0.5 rounded border border-teal-400/30 bg-teal-400/10 text-teal-400 text-[10px]">
-                {t.branches.join('')} {T(lang, t.kind === 'full' ? '三合' : t.kind === 'half' ? '半三合' : '拱合', t.kind === 'full' ? 'Tri-Combine' : t.kind === 'half' ? 'Half Tri' : 'Gong')} → {t.element}
-              </span>
-            ))}
-            {br.threeWayMeets?.map((t, i) => (
-              <span key={`trimeet-${i}`} className="px-2 py-0.5 rounded border border-sky-400/30 bg-sky-400/10 text-sky-400 text-[10px]">
-                {t.branches.join('')} {T(lang, t.kind === 'full' ? '三會' : '半會', t.kind === 'full' ? 'Tri-Meet' : 'Half Meet')} → {t.direction}{t.element}
-              </span>
-            ))}
-          </div>
-          {d.branchAnalysis && (
-            <p className="mt-2 text-[var(--text-secondary)] text-xs leading-relaxed">{d.branchAnalysis}</p>
-          )}
-        </motion.div>
-      )}
-
-      {/* ═══ CHART DATA — top-level drawer, defaults open, centered title ═══
-          The chart is the centerpiece of a bazi reading; rendering it open
-          on first paint makes the four pillars / shensha / xiao yun
-          immediately visible without an extra tap. The centered title
-          announces this drawer as the chart category, distinct from the
-          left-aligned analysis section drawers below. */}
-      <SectionDrawer
-        icon={<BaZiIcon size={20} />}
-        title={T(lang, '八字命盤', 'BaZi Chart')}
-        align="center"
-        size="lg"
-      >
-        <div className="space-y-3">
-          {/* Four Pillars Table */}
-          <motion.div className="card-quiet rounded-xl p-2 sm:p-4 border border-gold/20">
-            {tst && (
-              <div className="flex items-center gap-1.5 mb-2 px-1">
-                <span className="text-gold/70 text-[10px]">真太陽時：</span>
-                <span className="text-[var(--text-muted)] text-[10px]">
-                  {tst.originalTime} → {tst.correctedTime} ({tst.correctionMinutes >= 0 ? '+' : ''}{tst.correctionMinutes.toFixed(0)}min)
-                </span>
-                {tst.shichenChanged && <span className="text-amber-400 text-[10px] border border-amber-400/30 px-1 py-0.2 rounded">{T(lang, '時辰已變', 'Hour shifted')}</span>}
-              </div>
-            )}
-            <div className="overflow-x-auto">
-            <table className={`w-full text-center border-collapse ${palaceCount > 0 ? 'min-w-[520px]' : ''}`}>
-              <thead>
-                <tr>
-                  <td className="text-[var(--text-muted)] text-[10px] sm:text-xs py-1 w-12 sm:w-16"></td>
-                  {tableColumns.map((p, ci) => (
-                    <td key={p.label} className={`text-[10px] sm:text-xs py-1 font-medium ${ci < palaceCount ? 'text-gold/80' : 'text-[var(--text-secondary)]'}${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>
-                      {T(lang, p.label, p.en)}
-                    </td>
-                  ))}
-                </tr>
-              </thead>
-              <tbody>
-                <tr className="border-t border-gold/10">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '主星', 'God')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => {
-                    const god = label === '日柱' ? T(lang, '日主', 'Self') : p?.tenGods?.[0]?.god || ''
-                    return <td key={label} className={`text-[var(--text-secondary)] text-[10px] sm:text-xs py-1${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>{god}</td>
+            <div className="overflow-x-auto lg:overflow-x-visible">
+              <table className={`w-full text-center border-collapse ${palaceCount > 0 ? 'min-w-[540px] lg:min-w-0 lg:table-fixed' : 'min-w-[400px] lg:min-w-0 lg:table-fixed'}`}>
+                {/* Golden-ratio (38.2% : 61.8%) column proportions:
+                    compact left auxiliary zone (label + 命宮/身宮/胎元 = 38.2%) vs commanding right Four Pillars (年/月/日/時 = 61.8%). */}
+                <colgroup>
+                  <col
+                    style={{
+                      width:
+                        palaceCount === 3
+                          ? '6.4%'
+                          : palaceCount === 2
+                          ? '7%'
+                          : palaceCount === 1
+                          ? '8%'
+                          : '10%',
+                    }}
+                  />
+                  {tableColumns.map((col, ci) => {
+                    const isAux = ci < palaceCount
+                    const pct = isAux
+                      ? palaceCount === 3
+                        ? '10.6%'
+                        : palaceCount === 2
+                        ? '12.5%'
+                        : '13%'
+                      : palaceCount === 3
+                      ? '15.45%'
+                      : palaceCount === 2
+                      ? '17%'
+                      : palaceCount === 1
+                      ? '19.75%'
+                      : '22.5%'
+                    return <col key={col.label} style={{ width: pct }} />
                   })}
-                </tr>
-                <tr className="border-t border-[var(--text-muted)]/10">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '天干', 'Stem')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => {
-                    const el = charElement(p?.stem || '')
-                    return (
-                      <td key={label} className={`py-1.5${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>
-                        <span className={`text-lg sm:text-xl font-serif font-bold ${elClr[el]}`}>{p?.stem || '?'}</span>
-                      </td>
-                    )
-                  })}
-                </tr>
-                <tr className="border-t border-[var(--text-muted)]/10">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '地支', 'Branch')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => {
-                    const el = charElement(p?.branch || '')
-                    return (
-                      <td key={label} className={`py-1.5${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>
-                        <span className={`text-lg sm:text-xl font-serif font-bold ${elClr[el]}`}>{p?.branch || '?'}</span>
-                      </td>
-                    )
-                  })}
-                </tr>
-                <tr className="border-t border-gold/10">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '藏干', 'Hidden')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => (
-                    <td key={label} className={`text-[10px] py-1 leading-tight${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>
-                      {(p?.hiddenStems || []).map((hs, i) => (
-                        <span key={i} className={elClr[STEM_ELEMENT_MAP[hs] || ''] || 'text-[var(--text-muted)]'}>{hs} </span>
-                      ))}
-                    </td>
-                  ))}
-                </tr>
-                <tr className="border-t border-line/5">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '副星', 'Sub')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => (
-                    <td key={label} className={`text-[var(--text-muted)] text-[10px] py-1 leading-tight${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>
-                      {(p?.tenGods || []).slice(1).map((tg, i) => <div key={i}>{tg.god}</div>)}
-                    </td>
-                  ))}
-                </tr>
-                <tr className="border-t border-line/5">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '長生', 'Stage')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => (
-                    <td key={label} className={`text-[var(--text-muted)] text-[10px] py-1${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>{p?.changSheng || ''}</td>
-                  ))}
-                </tr>
-                <tr className="border-t border-line/5">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '納音', 'Nayin')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => (
-                    <td key={label} className={`text-[var(--text-muted)] text-[10px] py-1${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>{p?.nayin || ''}</td>
-                  ))}
-                </tr>
-                <tr className="border-t border-line/5">
-                  <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '空亡', 'Void')}</td>
-                  {tableColumns.map(({ label, data: p }, ci) => (
-                    <td key={label} className={`text-[var(--text-muted)] text-[10px] py-1${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>{(p?.kongWang || []).join('')}</td>
-                  ))}
-                </tr>
-                {allPillarShenSha && (
-                  <tr className="border-t border-line/5">
-                    <td className="text-[var(--text-muted)] text-[10px] py-1 align-top">{T(lang, '神煞', 'Spirits')}</td>
-                    {tableColumns.map(({ label, data: p }, ci) => {
-                      const ss = p?.shenSha || []
+                </colgroup>
+                <thead>
+                  <tr className="border-b border-gold/15">
+                    <td className="text-[var(--text-muted)] text-[11px] py-2 text-left" />
+                    {tableColumns.map((p, ci) => {
+                      const isDay = p.label === '日柱'
+                      const isAux = ci < palaceCount
                       return (
-                        <td key={label} className={`py-1 align-top${ci === palaceCount - 1 ? ' border-r border-gold/25' : ''}`}>
-                          <div className="flex flex-col items-center gap-0.5">
-                            {ss.length > 0 ? ss.map((s: ShenShaEntry, i: number) => (
-                              <span key={i} className="group relative px-1 py-0.5 rounded border border-gold/20 bg-gold/5 text-gold text-[9px] cursor-default leading-none whitespace-nowrap">
-                                {s.name}
-                                <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-1.5 py-0.5 bg-surface border border-gold/30 rounded text-foreground/70 text-[9px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50">
-                                  {s.description}
-                                </span>
+                        <td
+                          key={p.label}
+                          className={`py-2 ${
+                            isDay
+                              ? 'text-xs sm:text-[13px] font-serif text-gold font-semibold bg-gold/[0.06] rounded-t-lg'
+                              : isAux
+                              ? 'text-[11px] text-[var(--text-muted)] font-normal'
+                              : 'text-xs sm:text-[13px] font-serif text-[var(--text-primary)] font-medium'
+                          }${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          {T(lang, p.label, p.en)}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr className="border-b border-gold/10">
+                    <td className="text-[var(--text-muted)] text-[11px] py-1.5 text-left">{T(lang, '主星', 'God')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isDay = label === '日柱'
+                      const isAux = ci < palaceCount
+                      const god = isDay ? T(lang, '日主', 'Self') : p?.tenGods?.[0]?.god || ''
+                      return (
+                        <td
+                          key={label}
+                          className={`py-1.5 ${
+                            isDay
+                              ? 'text-xs text-gold font-semibold bg-gold/[0.06]'
+                              : isAux
+                              ? 'text-[11px] text-[var(--text-muted)]'
+                              : 'text-xs text-[var(--text-secondary)] font-medium'
+                          }${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          {god}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr>
+                    <td className="text-[var(--text-muted)] text-[11px] pt-3 pb-1 text-left">{T(lang, '天干', 'Stem')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isDay = label === '日柱'
+                      const isMainPillar = ci >= palaceCount
+                      const el = charElement(p?.stem || '')
+                      return (
+                        <td
+                          key={label}
+                          className={`pt-3 pb-1 ${isDay ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          <span className={`inline-flex items-center justify-center ${isMainPillar ? 'gap-1' : 'gap-0.5 opacity-80'} ${elClr[el] || 'text-[var(--text-primary)]'}`}>
+                            <span className={`${isMainPillar ? 'text-2xl sm:text-[1.7rem]' : 'text-base sm:text-lg'} font-serif font-bold leading-none`}>
+                              {p?.stem || '?'}
+                            </span>
+                            {el && (
+                              <span className="inline-flex flex-col items-center leading-none opacity-90">
+                                <FiveElementIcon element={el} size={isMainPillar ? 11 : 10} />
+                                <span className={`${isMainPillar ? 'text-[10px]' : 'text-[9px]'} font-medium mt-0.5`}>{el}</span>
                               </span>
-                            )) : <span className="text-[var(--text-muted)] text-[10px]">—</span>}
+                            )}
+                          </span>
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr className="border-b border-gold/10">
+                    <td className="text-[var(--text-muted)] text-[11px] pt-1 pb-3 text-left">{T(lang, '地支', 'Branch')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isDay = label === '日柱'
+                      const isMainPillar = ci >= palaceCount
+                      const el = charElement(p?.branch || '')
+                      return (
+                        <td
+                          key={label}
+                          className={`pt-1 pb-3 ${isDay ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          <span className={`inline-flex items-center justify-center ${isMainPillar ? 'gap-1' : 'gap-0.5 opacity-80'} ${elClr[el] || 'text-[var(--text-primary)]'}`}>
+                            <span className={`${isMainPillar ? 'text-2xl sm:text-[1.7rem]' : 'text-base sm:text-lg'} font-serif font-bold leading-none`}>
+                              {p?.branch || '?'}
+                            </span>
+                            {el && (
+                              <span className="inline-flex flex-col items-center leading-none opacity-90">
+                                <FiveElementIcon element={el} size={isMainPillar ? 11 : 10} />
+                                <span className={`${isMainPillar ? 'text-[10px]' : 'text-[9px]'} font-medium mt-0.5`}>{el}</span>
+                              </span>
+                            )}
+                          </span>
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr className="border-b border-gold/10">
+                    <td className="text-[var(--text-muted)] text-[11px] py-1.5 text-left">{T(lang, '藏干', 'Hidden')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isDay = label === '日柱'
+                      const isAux = ci < palaceCount
+                      return (
+                        <td
+                          key={label}
+                          className={`${isAux ? 'text-[10.5px] opacity-80' : 'text-xs'} py-1.5 px-1 leading-snug ${isDay ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          <div className="flex flex-wrap items-center justify-center gap-x-1 gap-y-0.5">
+                            {(p?.hiddenStems || []).map((hs, i) => {
+                              const hEl = STEM_ELEMENT_MAP[hs] || ''
+                              return (
+                                <span key={i} className={`inline-block ${elClr[hEl] || 'text-[var(--text-muted)]'}`}>
+                                  {hs}{hEl}
+                                </span>
+                              )
+                            })}
                           </div>
                         </td>
                       )
                     })}
                   </tr>
-                )}
-              </tbody>
-            </table>
+                  <tr className="border-b border-gold/10">
+                    <td className="text-[var(--text-muted)] text-[11px] py-1.5 text-left">{T(lang, '副星', 'Sub')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isAux = ci < palaceCount
+                      return (
+                        <td
+                          key={label}
+                          className={`${isAux ? 'text-[10.5px] text-[var(--text-muted)] opacity-80' : 'text-xs text-[var(--text-secondary)]'} py-1.5 leading-tight ${label === '日柱' ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          {(p?.tenGods || []).slice(1).map((tg, i) => <div key={i}>{tg.god}</div>)}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr className="border-b border-gold/10">
+                    <td className="text-[var(--text-muted)] text-[11px] py-1.5 text-left">{T(lang, '長生', 'Stage')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isAux = ci < palaceCount
+                      return (
+                        <td
+                          key={label}
+                          className={`${isAux ? 'text-[10.5px] text-[var(--text-muted)] opacity-80' : 'text-xs text-[var(--text-secondary)]'} py-1.5 ${label === '日柱' ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          {p?.changSheng || ''}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr className="border-b border-gold/10">
+                    <td className="text-[var(--text-muted)] text-[11px] py-1.5 text-left">{T(lang, '納音', 'Nayin')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isAux = ci < palaceCount
+                      return (
+                        <td
+                          key={label}
+                          className={`${isAux ? 'text-[10.5px] text-[var(--text-muted)] opacity-80' : 'text-xs text-[var(--text-secondary)]'} py-1.5 ${label === '日柱' ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          {p?.nayin || ''}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  <tr className={allPillarShenSha ? 'border-b border-gold/10' : ''}>
+                    <td className="text-[var(--text-muted)] text-[11px] py-1.5 text-left">{T(lang, '空亡', 'Void')}</td>
+                    {tableColumns.map(({ label, data: p }, ci) => {
+                      const isAux = ci < palaceCount
+                      return (
+                        <td
+                          key={label}
+                          className={`${isAux ? 'text-[10.5px] text-[var(--text-muted)] opacity-80' : 'text-xs text-[var(--text-secondary)]'} py-1.5 ${label === '日柱' ? 'bg-gold/[0.06]' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                        >
+                          {(p?.kongWang || []).join('')}
+                        </td>
+                      )
+                    })}
+                  </tr>
+                  {allPillarShenSha && (
+                    <tr>
+                      <td className="text-[var(--text-muted)] text-[11px] py-2 align-top text-left">{T(lang, '神煞', 'Spirits')}</td>
+                      {tableColumns.map(({ label, data: p }, ci) => {
+                        const ss = p?.shenSha || []
+                        const isAux = ci < palaceCount
+                        const tooltipAlign = ci >= tableColumns.length - 2
+                          ? 'right-0'
+                          : ci === 0
+                          ? 'left-0'
+                          : 'left-1/2 -translate-x-1/2'
+                        return (
+                          <td
+                            key={label}
+                            className={`py-2 px-0.5 align-top ${label === '日柱' ? 'bg-gold/[0.06] rounded-b-lg' : ''}${ci === palaceCount - 1 ? ' border-r border-gold/25 pr-2.5' : ''}${ci === palaceCount && palaceCount > 0 ? ' pl-2.5' : ''}`}
+                          >
+                            <div className="flex flex-col items-center gap-1">
+                              {ss.length > 0 ? ss.map((s: ShenShaEntry, i: number) => (
+                                <span
+                                  key={i}
+                                  title={s.description}
+                                  className={`group relative px-1.5 py-0.5 rounded border border-gold/25 bg-gold/10 text-amber-800 dark:text-amber-200 ${isAux ? 'text-[9.5px] opacity-80' : 'text-[10.5px]'} cursor-default leading-none whitespace-nowrap`}
+                                >
+                                  {s.name}
+                                  <span className={`hidden group-hover:block absolute bottom-full ${tooltipAlign} mb-1 px-2.5 py-1.5 bg-[var(--bg-surface)] border border-gold/30 rounded text-[var(--text-secondary)] text-[10px] leading-snug w-max max-w-[180px] whitespace-normal text-left pointer-events-none z-50 shadow-md`}>
+                                    {s.description}
+                                  </span>
+                                </span>
+                              )) : <span className="text-[var(--text-muted)] text-[11px] opacity-60">—</span>}
+                            </div>
+                          </td>
+                        )
+                      })}
+                    </tr>
+                  )}
+                </tbody>
+              </table>
             </div>
-          </motion.div>
+          </div>
 
-          {/* Xiao Yun (pre-DaYun years, shown directly in chart drawer if present) */}
-          {d.xiaoYun && d.xiaoYun.length > 0 && (
-            <div className="card-quiet rounded-xl p-3 border border-gold/20">
-              <h3 className="text-gold font-serif text-xs mb-2">{T(lang, '小運（起運前）', 'Xiao Yun')}</h3>
-              <div className="flex flex-wrap gap-1">
-                {d.xiaoYun.map((xy, i) => (
-                  <div key={i} className="px-2 py-1.5 rounded border border-gold/20 bg-gold/5 text-center">
-                    <div className="text-[var(--text-muted)] text-[10px]">{xy.age}{T(lang, '歲', '')}</div>
-                    <div className="text-sm font-serif">
-                      <span className={elClr[charElement(xy.stem)] || ''}>{xy.stem}</span>
-                      <span className={elClr[charElement(xy.branch)] || ''}>{xy.branch}</span>
+          {/* ═══ FORMATION BADGE + DAY MASTER ═══ (Integrated zone inside main chart card) */}
+          <div className="pt-2 grid grid-cols-1 md:grid-cols-12 gap-5 items-start">
+            {/* Day Master Emblem + Lucky/Avoid Five-Element Pills */}
+            <div className="md:col-span-4 flex md:flex-col items-center justify-between md:justify-center gap-3 md:text-center p-3.5 rounded-xl bg-[var(--accent-bg)] border border-gold/15">
+              <div className="flex md:flex-col items-center gap-3 md:gap-1.5">
+                <div className={`w-14 h-14 shrink-0 rounded-2xl flex items-center justify-center text-3xl font-serif font-bold leading-none border ${ELEMENT_PILL[d.dayMaster?.element || ''] || 'border-gold/25 bg-gold/10 text-gold'}`}>
+                  {d.dayMaster?.stem}
+                </div>
+                <div>
+                  <div className={`inline-flex items-center gap-1 text-xs font-medium ${elClr[d.dayMaster?.element || ''] || 'text-gold'}`}>
+                    <FiveElementIcon element={d.dayMaster?.element} size={13} />
+                    <span>{d.dayMaster?.yinYang || ''}{d.dayMaster?.element}{T(lang, '日主', '')}</span>
+                  </div>
+                  {(d.dayMaster?.strengthLabel || d.dayMaster?.strength) && (
+                    <div className="mt-1">
+                      <span className="px-2.5 py-0.5 rounded-full bg-gold/10 border border-gold/25 text-amber-800 dark:text-amber-200 text-[11px] whitespace-nowrap">
+                        {d.dayMaster?.strengthLabel || d.dayMaster?.strength}
+                      </span>
                     </div>
+                  )}
+                </div>
+              </div>
+
+              <div className="text-right md:text-center space-y-1.5 md:pt-2.5 md:mt-1 md:border-t md:border-gold/15 md:w-full">
+                {(d.luckyElements || []).length > 0 && (
+                  <div className="flex items-center justify-end md:justify-center gap-1.5 flex-wrap">
+                    <span className="text-[var(--text-muted)] text-[11px]">{T(lang, '喜', 'Lucky')}</span>
+                    {(d.luckyElements || []).map(el => (
+                      <span key={el} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-medium ${ELEMENT_PILL[el] || 'border-gold/25 text-gold'}`}>
+                        <FiveElementIcon element={el} size={12} />
+                        <span>{el}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+                {(d.avoidElements || []).length > 0 && (
+                  <div className="flex items-center justify-end md:justify-center gap-1.5 flex-wrap">
+                    <span className="text-[var(--text-muted)] text-[11px]">{T(lang, '忌', 'Avoid')}</span>
+                    {(d.avoidElements || []).map(el => (
+                      <span key={el} className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-md border text-xs font-medium ${ELEMENT_PILL[el] || 'border-rose-700/25 text-rose-700 dark:text-rose-400'}`}>
+                        <FiveElementIcon element={el} size={12} />
+                        <span>{el}</span>
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Formation + Seasonal Note + Five Elements Bars WITH Icons */}
+            <div className="md:col-span-8 space-y-3.5 min-w-0">
+              {(d.formation || d.seasonalNote) && (
+                <div className="space-y-1.5">
+                  {d.formation && (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="font-serif text-sm font-semibold text-gold">{d.formation.name}</span>
+                    </div>
+                  )}
+                  {d.formation?.analysis && (
+                    <p className="text-[var(--text-secondary)] text-xs leading-relaxed break-words">
+                      {d.formation.analysis}
+                    </p>
+                  )}
+                  {d.seasonalNote && (
+                    <p className="text-[var(--text-muted)] text-xs italic leading-relaxed break-words">
+                      {d.seasonalNote}
+                    </p>
+                  )}
+                </div>
+              )}
+
+              <div className="space-y-2">
+                {feEntries.map(([el, count]) => (
+                  <div key={el} className="flex items-center gap-2.5 text-xs">
+                    <span className={`inline-flex items-center gap-1.5 w-11 font-medium flex-shrink-0 ${elClr[el] || ''}`}>
+                      <FiveElementIcon element={el} size={13} />
+                      <span>{el}</span>
+                    </span>
+                    <div className="flex-1 bg-gold/15 rounded-full h-2 min-w-0 overflow-hidden">
+                      <div className={`h-full rounded-full ${elBar[el] || 'bg-gold'}`} style={{ width: `${(count / feMax) * 100}%` }} />
+                    </div>
+                    <span className="text-[var(--text-primary)] font-mono text-xs w-8 text-right">{count}</span>
                   </div>
                 ))}
               </div>
             </div>
+          </div>
+
+          {/* Branch Relationships & Xiao Yun (Clean footer inside main chart card) */}
+          {((br && (br.clashes.length > 0 || br.combines.length > 0 || br.harms.length > 0 || br.punishments.length > 0 || (br.triCombines?.length ?? 0) > 0 || (br.threeWayMeets?.length ?? 0) > 0)) || (d.xiaoYun && d.xiaoYun.length > 0)) && (
+            <div className="pt-2 grid grid-cols-1 md:grid-cols-2 gap-5 text-xs">
+              {br && (br.clashes.length > 0 || br.combines.length > 0 || br.harms.length > 0 || br.punishments.length > 0 || (br.triCombines?.length ?? 0) > 0 || (br.threeWayMeets?.length ?? 0) > 0) && (
+                <div>
+                  <h3 className="text-gold font-serif text-xs font-medium mb-2">{T(lang, '地支關係', 'Branch Relationships')}</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {br.clashes.map((c, i) => {
+                      const p1 = T(lang, c.pillar1 === 'year' ? '年' : c.pillar1 === 'month' ? '月' : c.pillar1 === 'day' ? '日' : '時', c.pillar1)
+                      const p2 = T(lang, c.pillar2 === 'year' ? '年' : c.pillar2 === 'month' ? '月' : c.pillar2 === 'day' ? '日' : '時', c.pillar2)
+                      return (
+                        <span key={`clash-${i}`} className="px-2 py-0.5 rounded-md border border-rose-700/25 dark:border-rose-400/30 bg-rose-700/10 dark:bg-rose-400/10 text-rose-800 dark:text-rose-300 text-[11px]">
+                          {p1}{c.branch1} ⇄ {p2}{c.branch2} · {T(lang, '沖', 'Clash')}
+                        </span>
+                      )
+                    })}
+                    {br.combines.map((c, i) => {
+                      const p1 = T(lang, c.pillar1 === 'year' ? '年' : c.pillar1 === 'month' ? '月' : c.pillar1 === 'day' ? '日' : '時', c.pillar1)
+                      const p2 = T(lang, c.pillar2 === 'year' ? '年' : c.pillar2 === 'month' ? '月' : c.pillar2 === 'day' ? '日' : '時', c.pillar2)
+                      return (
+                        <span key={`combine-${i}`} className="px-2 py-0.5 rounded-md border border-emerald-700/25 dark:border-emerald-400/30 bg-emerald-700/10 dark:bg-emerald-400/10 text-emerald-800 dark:text-emerald-300 text-[11px]">
+                          {p1}{c.branch1} ⇄ {p2}{c.branch2} · {T(lang, '合', 'Combine')} → {c.result}
+                        </span>
+                      )
+                    })}
+                    {br.harms.map((h, i) => (
+                      <span key={`harm-${i}`} className="px-2 py-0.5 rounded-md border border-amber-700/25 dark:border-amber-400/30 bg-amber-700/10 dark:bg-amber-400/10 text-amber-800 dark:text-amber-300 text-[11px]">
+                        {h.branch1}{h.branch2} {T(lang, '害', 'Harm')}
+                      </span>
+                    ))}
+                    {br.punishments.map((p, i) => (
+                      <span key={`punish-${i}`} className="px-2 py-0.5 rounded-md border border-rose-700/25 dark:border-rose-400/30 bg-rose-700/10 dark:bg-rose-400/10 text-rose-800 dark:text-rose-300 text-[11px]">
+                        {p.branches.join('')} {T(lang, '刑', 'Punish')} ({p.type})
+                      </span>
+                    ))}
+                    {br.triCombines?.map((t, i) => (
+                      <span key={`tricombine-${i}`} className="px-2 py-0.5 rounded-md border border-teal-700/25 dark:border-teal-400/30 bg-teal-700/10 dark:bg-teal-400/10 text-teal-800 dark:text-teal-300 text-[11px]">
+                        {t.branches.join('')} {T(lang, t.kind === 'full' ? '三合' : t.kind === 'half' ? '半三合' : '拱合', t.kind === 'full' ? 'Tri-Combine' : t.kind === 'half' ? 'Half Tri' : 'Gong')} → {t.element}
+                      </span>
+                    ))}
+                    {br.threeWayMeets?.map((t, i) => (
+                      <span key={`trimeet-${i}`} className="px-2 py-0.5 rounded-md border border-sky-700/25 dark:border-sky-400/30 bg-sky-700/10 dark:bg-sky-400/10 text-sky-800 dark:text-sky-300 text-[11px]">
+                        {t.branches.join('')} {T(lang, t.kind === 'full' ? '三會' : '半會', t.kind === 'full' ? 'Tri-Meet' : 'Half Meet')} → {t.direction}{t.element}
+                      </span>
+                    ))}
+                  </div>
+                  {d.branchAnalysis && (
+                    <p className="mt-2 text-[var(--text-secondary)] text-xs leading-relaxed">{d.branchAnalysis}</p>
+                  )}
+                </div>
+              )}
+
+              {d.xiaoYun && d.xiaoYun.length > 0 && (
+                <div>
+                  <h3 className="text-gold font-serif text-xs font-medium mb-2">{T(lang, '小運（起運前）', 'Xiao Yun')}</h3>
+                  <div className="flex flex-wrap gap-1.5">
+                    {d.xiaoYun.map((xy, i) => (
+                      <div key={i} className="px-2.5 py-1 rounded-lg border border-gold/15 bg-[var(--accent-bg)] text-center">
+                        <div className="text-[var(--text-muted)] text-[10px]">{xy.age}{T(lang, '歲', '')}</div>
+                        <div className="text-sm font-serif font-semibold">
+                          <span className={elClr[charElement(xy.stem)] || ''}>{xy.stem}</span>
+                          <span className={elClr[charElement(xy.branch)] || ''}>{xy.branch}</span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+            </div>
           )}
         </div>
-      </SectionDrawer>
+      </div>
 
       {/* ═══ OVERVIEW — main text, NOT a drawer ═══
           Overview is the lede of the reading; it's always-visible main
@@ -556,13 +669,13 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
         const hasContent = typeof overview === 'string' && overview.trim().length > 0
         return (
           <motion.div
-            initial={{ opacity: 0, y: 20 }}
+            initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ delay: 0.04 }}
-            className={`px-1 sm:px-2 pt-2 border-t border-gold/10 transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}
+            className={`pt-1 pb-4 transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}
           >
-            <h3 className="text-gold font-serif text-base mb-3 flex items-center gap-2">
-              <BaZiIcon size={18} />
+            <h3 className="font-serif text-base font-medium text-[var(--text-primary)] mb-2 flex items-center gap-2">
+              <span className="text-gold"><BaZiIcon size={17} /></span>
               <span>{T(lang, '總覽', 'Overview')}</span>
               {streaming && !hasContent && (
                 <span className="inline-flex gap-0.5 ml-1">
@@ -572,7 +685,7 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
                 </span>
               )}
             </h3>
-            <div className="text-[var(--text-secondary)] text-base leading-relaxed ziwei-markdown break-words">
+            <div className="text-[var(--text-secondary)] text-[15px] leading-[1.72] ziwei-markdown break-words">
               {hasContent ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{overview}</ReactMarkdown>
               ) : streaming ? (
@@ -591,55 +704,20 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
         )
       })()}
 
-      {/* ═══ OTHER SECTIONS — drawer style (all default-open) ═══
-          Each remaining section is its own collapsible drawer. Default
-          is open so the full reading is visible top-to-bottom on first
-          paint; users can collapse individually. During streaming the
-          drawer header shows a typing-dot indicator and the body has a
-          gaussian blur placeholder until content starts arriving. */}
+      {/* ═══ OTHER SECTIONS — Plan A 2-Column Editorial Matrix (雙欄分宮矩陣) ═══ */}
       {!isPaipan && (
-      <div className="space-y-2">
-        {sectionsList.filter(s => s.key !== 'overview').map((s) => {
-          const content = d.sections?.[s.key as keyof typeof d.sections]
-          const hasContent = typeof content === 'string' && content.trim().length > 0
-          return (
-            <SectionDrawer
-              key={s.key}
-              icon={s.icon}
-              title={T(lang, s.label, s.en)}
-              trailing={streaming && !hasContent ? (
-                <span className="inline-flex gap-0.5">
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold/60 animate-[dotPulseV2_1.4s_ease_infinite]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold/60 animate-[dotPulseV2_1.4s_ease_0.2s_infinite]" />
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold/60 animate-[dotPulseV2_1.4s_ease_0.4s_infinite]" />
-                </span>
-              ) : undefined}
-            >
-              <div className={`text-[var(--text-secondary)] text-base leading-relaxed ziwei-markdown overflow-x-auto break-words transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}>
-                {/* TL;DR summary badge */}
-                {d.sectionSummaries?.[s.key as keyof (typeof d.sectionSummaries & object)] && (
-                  <p className="text-xs mb-2 px-2 py-1 rounded-lg inline-block" style={{ background: 'rgba(212,175,55,0.1)', color: 'var(--gold)' }}>
-                    {d.sectionSummaries[s.key as keyof typeof d.sectionSummaries]}
-                  </p>
-                )}
-                {hasContent ? (
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
-                ) : streaming ? (
-                  <p className="text-[var(--text-muted)] leading-relaxed">
-                    {T(lang,
-                      '此段正在由玄機大師撰寫，將根據命盤結構性數據進行深度分析，請稍候片刻…',
-                      'This section is being composed by Master Xuanji based on your chart data…')}
-                  </p>
-                ) : (
-                  <span className="text-[var(--text-muted)] text-sm">
-                    {T(lang, '暫無內容', 'No content')}
-                  </span>
-                )}
-              </div>
-            </SectionDrawer>
-          )
-        })}
-      </div>
+        <EditorialSectionMatrix
+          streaming={streaming}
+          items={sectionsList
+            .filter(s => s.key !== 'overview')
+            .map((s) => ({
+              key: s.key,
+              icon: s.icon,
+              title: T(lang, s.label, s.en),
+              subtitle: d.sectionSummaries?.[s.key as keyof (typeof d.sectionSummaries & object)],
+              content: d.sections?.[s.key as keyof typeof d.sections],
+            }))}
+        />
       )}
       <style jsx global>{`
         @keyframes dotPulseV2 {
@@ -648,7 +726,11 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
         }
       `}</style>
 
+      {/* ═══ KEY PREDICTIONS ═══ */}
+      <StreamingKeyPredictions predictions={d.keyPredictions} streaming={streaming} delay={0.1} />
 
+      {/* ═══ KEY ADVICE (Lucky Colors & Directions moved to title PersonInfoHeader) ═══ */}
+      <StreamingKeyAdvice items={d.keyAdvice} streaming={streaming} delay={0.1} />
 
       {/* ═══ DA YUN & 10-YEAR ANNUAL FORTUNE ═══ */}
       {d.daYun && d.daYun.length > 0 && (() => {
@@ -668,11 +750,13 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
           }))
 
         return (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }}>
-            <div className="flex flex-wrap items-center justify-between gap-2 mb-2">
-              <h3 className="text-gold font-serif text-base flex items-center gap-2">
-                <KeyPredictionIcon size={16} className="text-gold" />
-                <span>{T(lang, '大運排盤（點擊任一步大運展開十年流年）', 'Da Yun (Click decade to expand 10-yr annual fortunes)')}</span>
+          <motion.section initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.08 }} className="pt-4">
+            <div className="flex flex-wrap items-center justify-between gap-2 mb-3.5">
+              <h3 className="font-serif text-lg font-medium text-[var(--text-primary)] flex flex-wrap items-baseline gap-2.5">
+                <span className="inline-flex items-center gap-2">
+                  <KeyPredictionIcon size={17} className="text-gold" />
+                  <span>{T(lang, '大運', 'Da Yun')}</span>
+                </span>
                 {d.qiYun && (
                   <span className="text-[var(--text-muted)] text-xs font-normal">
                     {d.qiYun.direction} · {T(
@@ -685,44 +769,53 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
               </h3>
             </div>
 
-            <div className="card-quiet rounded-xl p-3 sm:p-4 border border-gold/20 space-y-3">
-              {/* Horizontal DaYun Selection Strip */}
-              <div className="flex gap-2 overflow-x-auto scrollbar-hide -mx-2 px-2 pt-2.5 pb-2.5">
+            <div className="oriental-sanctuary-card p-5 sm:p-7 space-y-5">
+              {/* Horizontal DaYun Selection Strip — stretches evenly across full width with overflow scroll safety */}
+              <div className="flex gap-2.5 overflow-x-auto scrollbar-hide -mx-2 px-2 py-3">
                 {d.daYun.map((dy, i) => {
                   const currentYear = new Date().getFullYear()
                   const isCurrent = currentYear >= dy.startYear && currentYear <= dy.endYear
                   const isSelected = i === selectedDaYunIndex
                   const isUnlocked = isDaYunUnlocked(i, unlockedDecades, freeDaYunLimit)
+                  const hasDecadeFortunes = Boolean(detailedFortunes[`decade_${i}`]?.length)
 
                   return (
                     <button
                       key={i}
+                      type="button"
                       onClick={() => {
                         setSelectedDaYunIndex(i)
                         setActiveLiuNianYear(null)
                       }}
-                      className={`flex-shrink-0 px-2.5 py-1.5 rounded-lg border text-center min-w-[3.5rem] transition-all relative ${
+                      className={`flex-1 min-w-[4.75rem] px-2 py-2.5 rounded-xl border text-center transition-all relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)] ${
                         isSelected
                           ? 'border-gold ring-2 ring-gold/60 bg-gold/20 shadow-md scale-105 z-10'
                           : isCurrent
                           ? 'border-gold/60 ring-1 ring-gold/40 bg-gold/10 hover:bg-gold/15'
-                          : 'border-gold/20 bg-foreground/5 hover:border-gold/40 hover:bg-foreground/10'
+                          : 'border-gold/20 bg-[var(--accent-bg)] hover:border-gold/40'
                       }`}
                     >
-                      <div className="text-[var(--text-muted)] text-[10px]">{dy.startAge}-{dy.endAge}{T(lang, '歲', '')}</div>
-                      <div className="text-sm font-serif font-bold">
+                      {hasDecadeFortunes && (
+                        <span
+                          className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-gold"
+                          title={T(lang, '已推演十年流年', '10-year fortunes channeled')}
+                        />
+                      )}
+                      <div className={`text-[11px] leading-tight ${isSelected || isCurrent ? 'text-gold' : 'text-[var(--text-muted)]'}`}>
+                        {dy.startAge}-{dy.endAge}{T(lang, '歲', '')}
+                      </div>
+                      <div className="text-lg font-serif font-bold my-1 leading-none tracking-wide">
                         <span className={elClr[charElement(dy.stem)] || ''}>{dy.stem}</span>
                         <span className={elClr[charElement(dy.branch)] || ''}>{dy.branch}</span>
                       </div>
-                      <div className="text-[var(--text-muted)] text-[9px]">{dy.startYear}</div>
-                      {/* Status tag */}
-                      <div className="mt-0.5">
+                      <div className="text-[var(--text-muted)] text-[11px] flex items-center justify-center gap-1 mt-1.5 leading-none">
+                        <span>{dy.startYear}</span>
                         {i < freeDaYunLimit ? (
-                          <span className="text-[8px] text-emerald-400">免</span>
+                          <span className="text-[10px] text-emerald-700 dark:text-emerald-400 font-medium">免</span>
                         ) : isUnlocked ? (
                           <span className="inline-flex items-center justify-center text-gold"><UnlockSealIcon size={11} color="#d4a853" /></span>
                         ) : (
-                          <span className="inline-flex items-center justify-center text-amber-400"><LockSealIcon size={10} color="#e5c07b" /></span>
+                          <span className="inline-flex items-center justify-center text-amber-700 dark:text-amber-300"><LockSealIcon size={10} color="#e5c07b" /></span>
                         )}
                       </div>
                     </button>
@@ -730,41 +823,29 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
                 })}
               </div>
 
-              {/* ═══ INTERACTIVE DECADE CONTAINER (Full-Width ZiWei-Style Vertical Flow) ═══ */}
+              {/* ═══ INTERACTIVE DECADE CONTAINER (Full-Width Vertical Flow) ═══ */}
               {activeDaYun && (
-                <div className="pt-3 border-t border-gold/15 space-y-3">
-                  {/* Decade Header Banner (Strictly Decade-Level Title & Master Inquiry) */}
-                  <div className="flex flex-wrap items-center justify-between gap-2 bg-gold/5 p-2.5 rounded-lg border border-gold/15">
-                    <div className="flex items-center gap-2">
-                      <span className="text-sm sm:text-base font-serif font-bold text-gold">
-                        {T(lang, `第 ${selectedDaYunIndex + 1} 步大運：`, `Decade ${selectedDaYunIndex + 1}: `)}
-                        <span className={elClr[charElement(activeDaYun.stem)] || ''}>{activeDaYun.stem}</span>
-                        <span className={elClr[charElement(activeDaYun.branch)] || ''}>{activeDaYun.branch}</span>
-                      </span>
-                      <span className="text-xs text-[var(--text-muted)]">
-                        {activeDaYun.nayin} · {activeDaYun.startYear}-{activeDaYun.endYear}年 ({activeDaYun.startAge}-{activeDaYun.endAge}{T(lang, '歲', '')})
-                      </span>
-                    </div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        onClick={() => handleAskMasterAboutDaYun(selectedDaYunIndex, activeDaYun)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] bg-gold/15 hover:bg-gold/25 text-gold border border-gold/30 transition-all cursor-pointer font-serif font-medium"
-                        title={T(lang, '向大師追問此大運十年格局', 'Consult Master on this decade')}
-                      >
-                        <MasterSageIcon size={12} color="var(--gold)" />
-                        <span>{T(lang, '追問此大運', 'Ask Master')}</span>
-                      </button>
-                    </div>
+                <div className="pt-1 space-y-5">
+                  {/* Decade Header Banner */}
+                  <div className="flex flex-wrap items-baseline gap-2.5">
+                    <span className="text-base sm:text-lg font-serif font-semibold text-[var(--text-primary)]">
+                      {T(lang, `第 ${selectedDaYunIndex + 1} 步大運：`, `Decade ${selectedDaYunIndex + 1}: `)}
+                      <span className={elClr[charElement(activeDaYun.stem)] || ''}>{activeDaYun.stem}</span>
+                      <span className={elClr[charElement(activeDaYun.branch)] || ''}>{activeDaYun.branch}</span>
+                    </span>
+                    <span className="text-xs sm:text-[13px] text-[var(--text-muted)]">
+                      {activeDaYun.nayin} · {activeDaYun.startYear}–{activeDaYun.endYear}年（{activeDaYun.startAge}–{activeDaYun.endAge}{T(lang, '歲', '')}）
+                    </span>
                   </div>
 
-                  {/* Full-Width Decade Overview */}
-                  <div className="space-y-2 px-0.5">
+                  {/* Full-Width Decade Overview (Upgraded 14–15px typography, airy leading) */}
+                  <div className="space-y-3">
                     {activeDaYunAnalysis?.theme ? (
-                      <p className="text-[var(--text-secondary)] text-sm leading-relaxed font-serif">
+                      <p className="text-[var(--text-primary)] text-[15px] leading-[1.8]">
                         {activeDaYunAnalysis.theme}
                       </p>
                     ) : (
-                      <p className="text-[var(--text-secondary)] text-sm leading-relaxed font-serif">
+                      <p className="text-[var(--text-secondary)] text-[15px] leading-[1.8]">
                         {T(
                           lang,
                           `此步大運逢「${activeDaYun.stem}${activeDaYun.branch}」主事，納音屬${activeDaYun.nayin}，管轄十年人生格局氣數，引動五行生克流通。`,
@@ -773,78 +854,72 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
                       </p>
                     )}
                     {activeDaYunAnalysis?.interactions && (
-                      <p className="text-[var(--text-muted)] text-xs leading-relaxed">
-                        <span className="text-gold">{T(lang, '歲運生克：', 'Interactions: ')}</span>
+                      <p className="text-[var(--text-secondary)] text-[14px] leading-[1.78]">
+                        <span className="text-gold font-medium">{T(lang, '歲運生克：', 'Interactions: ')}</span>
                         {activeDaYunAnalysis.interactions}
                       </p>
                     )}
                     {activeDaYunAnalysis?.keyYears && activeDaYunAnalysis.keyYears.length > 0 && (
-                      <div className="space-y-1">
+                      <div className="space-y-1.5 text-[14px] leading-[1.75]">
                         <div className="text-[var(--text-muted)] text-xs font-medium">
-                          {T(lang, '關鍵注意年份', 'Key Attention Years')}:
+                          {T(lang, '關鍵注意年份：', 'Key Attention Years:')}
                         </div>
                         {activeDaYunAnalysis.keyYears.map((ky, j) => (
-                          <div key={j} className="flex gap-2 items-start">
-                            <span className="text-gold text-xs font-mono flex-shrink-0">{ky.year}</span>
-                            <span className="text-[var(--text-secondary)] text-xs font-serif flex-shrink-0">{ky.ganZhi}</span>
-                            <span className="text-[var(--text-secondary)] text-xs">{ky.event}</span>
+                          <div key={j} className="flex gap-2 items-baseline">
+                            <span className="text-gold text-[13px] font-mono font-medium flex-shrink-0">{ky.year}</span>
+                            <span className="text-[var(--text-primary)] text-[13.5px] font-serif flex-shrink-0">{ky.ganZhi}</span>
+                            <span className="text-[var(--text-secondary)]">{ky.event}</span>
                           </div>
                         ))}
                       </div>
                     )}
                     {activeDaYunAnalysis?.advice && (
-                      <div className="mt-1 px-2.5 py-2 rounded-lg bg-gold/5 border border-gold/20">
-                        <span className="text-[var(--text-secondary)] text-sm leading-relaxed">
-                          {activeDaYunAnalysis.advice}
-                        </span>
+                      <div className="pl-3.5 py-1 border-l-2 border-gold text-[var(--text-primary)] text-[14px] leading-[1.78]">
+                        {activeDaYunAnalysis.advice}
                       </div>
                     )}
                   </div>
 
                   {/* ═══ 10-YEAR ANNUAL FORTUNE FOR THIS DECADE ═══ */}
-                  <div className="mt-3 pt-3 border-t border-gold/15 space-y-2.5">
+                  <div className="pt-3 space-y-3.5">
                     {/* 10-Year Section Subheader Bar: Single Entry Point for Generating 10-Year Fortunes */}
-                    <div className="flex flex-wrap items-center justify-between gap-2 px-1">
-                      <span className="text-xs font-serif text-gold font-medium flex items-center gap-1.5">
-                        <ScrollIcon size={13} className="text-gold flex-shrink-0" />
-                        <span>{T(lang, '本大運十年流年（點選年份查看）', '10-Year Annual Fortunes (Click year to inspect)')}</span>
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="text-sm font-serif text-gold font-medium flex items-center gap-1.5">
+                        <ScrollIcon size={14} className="text-gold flex-shrink-0" />
+                        <span>{T(lang, '流年', 'Annual')}</span>
                       </span>
                       <div className="flex items-center gap-2">
                         {detailedFortunes[`decade_${selectedDaYunIndex}`] ? (
-                          <>
-                            <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 font-serif font-medium">
-                              <SparkleIcon size={11} color="currentColor" className="text-emerald-400 flex-shrink-0" />
-                              <span>{T(lang, '十年流年精批已就緒', '10-Yr Fortunes Ready')}</span>
-                            </span>
-                            <button
-                              onClick={() => handleGenerateAnnualFortune(selectedDaYunIndex, activeDaYun)}
-                              disabled={generatingDecade === selectedDaYunIndex}
-                              className="inline-flex items-center gap-1 px-2 py-0.5 rounded text-[10px] text-[var(--text-muted)] hover:text-gold border border-gold/20 hover:border-gold/40 flex-shrink-0 whitespace-nowrap transition-colors cursor-pointer"
-                              title={T(lang, '重新調用大模型推演本十年流年', 'Re-channel 10-year annual fortunes')}
-                            >
-                              <RefreshIcon size={10} />
-                              <span>{T(lang, '重新推演', 'Re-channel')}</span>
-                            </button>
-                          </>
+                          <button
+                            type="button"
+                            onClick={() => handleGenerateAnnualFortune(selectedDaYunIndex, activeDaYun, true)}
+                            disabled={generatingDecade === selectedDaYunIndex}
+                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs text-[var(--text-muted)] hover:text-gold border border-gold/20 hover:border-gold/40 flex-shrink-0 whitespace-nowrap transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80"
+                            title={T(lang, '重新調用大模型推演本十年流年', 'Re-channel 10-year annual fortunes')}
+                          >
+                            <RefreshIcon size={11} />
+                            <span>{T(lang, '重新推演', 'Re-channel')}</span>
+                          </button>
                         ) : (
                           <button
+                            type="button"
                             onClick={() => handleGenerateAnnualFortune(selectedDaYunIndex, activeDaYun)}
                             disabled={generatingDecade === selectedDaYunIndex}
-                            className="group pl-2.5 pr-1.5 py-1 rounded-lg bg-gradient-to-r from-[#d4a853] via-[#e5be6a] to-[#c99738] text-navy-950 hover:brightness-110 active:scale-[0.99] transition-all text-[11px] font-serif font-semibold inline-flex items-center gap-1.5 shadow-sm shadow-gold/20 border border-[#f3d794]/50 flex-shrink-0 cursor-pointer disabled:opacity-50"
+                            className="group px-3.5 py-1.5 rounded-lg bg-[#2d1f0e] text-[#faf8f0] dark:bg-[#e0b865] dark:text-[#181105] hover:opacity-90 active:scale-[0.99] transition-all text-xs font-serif font-medium inline-flex items-center gap-1.5 flex-shrink-0 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)]"
                           >
                             {generatingDecade === selectedDaYunIndex ? (
-                              <span className="flex items-center gap-1.5 px-1">
-                                <span className="w-2.5 h-2.5 border-2 border-navy-950 border-t-transparent rounded-full animate-spin" />
-                                <span>{T(lang, '天機推演中…', 'Channeling…')}</span>
+                              <span className="flex items-center gap-1.5">
+                                <span className="w-2.5 h-2.5 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                                <span>{T(lang, '推演中…', 'Channeling…')}</span>
                               </span>
                             ) : (
                               <>
-                                <SparkleIcon size={11} color="currentColor" className="transition-transform duration-300 group-hover:rotate-12 flex-shrink-0" />
-                                <span>{T(lang, '生成十年流年精批', 'Generate 10-Yr Fortune')}</span>
-                                <span className="px-1.5 py-0.2 rounded bg-black/15 border border-black/15 text-[10px] font-serif font-bold tracking-tight whitespace-nowrap">
-                                  {isDecadeUnlocked
-                                    ? T(lang, '免費 · 0點', 'Free · 0 pt')
-                                    : T(lang, `✧ ${unlockCost}點機緣`, `✧ ${unlockCost} pt`)}
+                                <SparkleIcon size={12} color="currentColor" className="transition-transform duration-300 group-hover:rotate-12 flex-shrink-0" />
+                                <span>{T(lang, '推演流年', 'Channel')}</span>
+                                <span className="opacity-75 text-[11px] font-sans font-normal whitespace-nowrap">
+                                  · {isDecadeUnlocked
+                                    ? T(lang, '免費', 'Free')
+                                    : T(lang, `${unlockCost} 機緣`, `${unlockCost} pt`)}
                                 </span>
                               </>
                             )}
@@ -854,18 +929,19 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
                     </div>
 
                     {/* 10-Year Buttons Grid (10 columns in one row on sm+, 5x2 on mobile) */}
-                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 pt-2.5 pb-2.5 px-1.5">
+                    <div className="grid grid-cols-5 sm:grid-cols-10 gap-1.5 py-3 px-1.5">
                       {decadeYears.map((ln: LiuNianEntry) => {
                         const isCurrentYear = ln.year === new Date().getFullYear()
                         const isSelectedYear = activeLiuNianYear === ln.year
-                        const luckyBadge = ln.isLucky === true ? 'border-emerald-400 text-emerald-300' : ln.isLucky === false ? 'border-rose-400 text-rose-300' : 'border-gray-500 text-gray-300'
+                        const luckyBadge = ln.isLucky === true ? LUCK_TAG_CLASS.good : ln.isLucky === false ? LUCK_TAG_CLASS.bad : LUCK_TAG_CLASS.neutral
                         const hasAiFortune = Boolean(detailedFortunes[`decade_${selectedDaYunIndex}`]?.some(f => f.year === ln.year))
 
                         return (
                           <button
                             key={ln.year}
+                            type="button"
                             onClick={() => setActiveLiuNianYear(isSelectedYear ? null : ln.year)}
-                            className={`p-1.5 rounded-lg border text-center transition-all relative ${
+                            className={`py-2.5 px-1 rounded-xl border text-center transition-all relative cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)] ${
                               isSelectedYear
                                 ? 'border-gold ring-2 ring-gold bg-gold/25 shadow-md scale-105 z-10'
                                 : isCurrentYear
@@ -874,156 +950,140 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
                             }`}
                           >
                             {hasAiFortune && (
-                              <span className="absolute top-1 right-1 w-1.5 h-1.5 rounded-full bg-gold animate-pulse" title="精批已就绪" />
+                              <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-gold" title="精批已就緒" />
                             )}
-                            <div className="text-[9px] text-[var(--text-muted)]">{ln.year}</div>
-                            <div className="text-xs font-serif font-bold my-0.5">
+                            <div className={`text-[11px] leading-tight ${isSelectedYear ? 'text-gold' : 'text-[var(--text-muted)]'}`}>{ln.year}</div>
+                            <div className="text-[15px] font-serif font-bold my-1 leading-none">
                               <span className={elClr[charElement(ln.stem)] || ''}>{ln.stem}</span>
                               <span className={elClr[charElement(ln.branch)] || ''}>{ln.branch}</span>
                             </div>
-                            <div className="text-[8px] text-gold/90 truncate">{ln.tenGod}</div>
-                            <div className={`text-[8px] px-0.5 rounded border mt-0.5 ${luckyBadge}`}>
-                              {ln.isLucky === true ? '喜' : ln.isLucky === false ? '忌' : '平'}
+                            <div className="text-[11px] text-[var(--text-muted)] truncate leading-tight">{ln.tenGod}</div>
+                            <div className="mt-1.5">
+                              <span className={`inline-block text-[10px] font-medium px-2 py-0.5 rounded-full border leading-none ${luckyBadge}`}>
+                                {ln.isLucky === true ? '喜' : ln.isLucky === false ? '忌' : '平'}
+                              </span>
                             </div>
                           </button>
                         )
                       })}
                     </div>
 
-                    {/* Expanded Annual Prediction Card (Full-Width below the 10-year row) */}
+                    {/* Expanded Annual Prediction Panel — Plan A Unboxed Hairline 2×2 Matrix & 14px Typography */}
                     {activeLiuNianYear && (() => {
                       const ln = decadeYears.find((y: LiuNianEntry) => y.year === activeLiuNianYear)
                       if (!ln) return null
                       const decadeKey = `decade_${selectedDaYunIndex}`
                       const aiFortune = detailedFortunes[decadeKey]?.find(f => f.year === activeLiuNianYear)
                       const forecast = generateLiuNianAnalysis(d.dayMaster?.stem || '', ln, activeDaYun)
+                      const quads = aiFortune
+                        ? [
+                            { key: 'career', icon: <CareerIcon size={14} className="text-gold" />, title: T(lang, '事業考運', 'Career & Study'), text: aiFortune.career },
+                            { key: 'wealth', icon: <WealthIcon size={14} className="text-gold" />, title: T(lang, '財帛營謀', 'Wealth & Finance'), text: aiFortune.wealth },
+                            { key: 'romance', icon: <MarriageIcon size={14} className="text-gold" />, title: T(lang, '姻緣人際', 'Love & Relationships'), text: aiFortune.romance },
+                            { key: 'health', icon: <HealthIcon size={14} className="text-gold" />, title: T(lang, '健康氣血', 'Health & Wellness'), text: aiFortune.health },
+                          ].filter(q => Boolean(q.text))
+                        : []
 
                       return (
-                        <div className="p-3.5 rounded-lg bg-gold/10 border border-gold/30 space-y-3 animate-fadeIn">
-                          <div className="flex flex-wrap items-center justify-between gap-2 border-b border-gold/20 pb-2">
-                            <div className="flex flex-wrap items-center gap-2">
-                              <span className="text-gold font-serif font-bold text-sm">
-                                {ln.year}年 ({ln.age}{T(lang, '歲', '')}) · {ln.stem}{ln.branch}
+                        <div className="p-5 sm:p-6 rounded-2xl bg-[var(--accent-bg)] border border-gold/25 space-y-5 animate-fadeIn">
+                          <div className="flex flex-wrap items-center justify-between gap-2 pb-1">
+                            <div className="flex flex-wrap items-center gap-2.5">
+                              <span className="text-gold font-serif font-semibold text-base sm:text-lg tracking-wide">
+                                {ln.year}年（{ln.age}{T(lang, '歲', '')}）· {ln.stem}{ln.branch}
                               </span>
-                              <span className="text-[10px] px-1.5 py-0.5 rounded bg-gold/20 text-gold font-medium">
+                              <span className="text-xs px-2 py-0.5 rounded-md bg-gold/15 text-gold font-medium">
                                 {ln.tenGod}
                               </span>
-                              <span className="text-[10px] text-[var(--text-muted)]">{ln.nayin}</span>
-                              {aiFortune ? (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-medium">
-                                  ✦ {T(lang, '玄機深度精批', 'Master Channeled')}
-                                </span>
-                              ) : (
-                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-gold/10 border border-gold/20 text-gold/80">
+                              <span className="text-xs text-[var(--text-muted)]">{ln.nayin}</span>
+                              {!aiFortune && (
+                                <span className="text-xs px-2 py-0.5 rounded-full bg-gold/10 border border-gold/20 text-gold">
                                   {T(lang, '基礎運勢', 'Basic')}
                                 </span>
                               )}
                             </div>
-                            <div className="flex items-center gap-2">
-                              <button
-                                onClick={() => handleAskMasterAboutLiuNian(ln, activeDaYun)}
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] bg-gold/15 hover:bg-gold/25 text-gold border border-gold/30 transition-all cursor-pointer font-serif font-medium"
-                                title={T(lang, `向玄機大師追問 ${ln.year} 流年`, `Ask Master about ${ln.year}`)}
-                              >
-                                <MasterSageIcon size={11} color="var(--gold)" />
-                                <span>{T(lang, `追問 ${ln.year} 流年`, `Ask ${ln.year}`)}</span>
-                              </button>
-                              <button
-                                onClick={() => setActiveLiuNianYear(null)}
-                                className="text-xs text-[var(--text-muted)] hover:text-gold px-1 cursor-pointer"
-                              >
-                                <CloseIcon size={12} />
-                              </button>
-                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setActiveLiuNianYear(null)}
+                              className="text-xs text-[var(--text-muted)] hover:text-gold p-1.5 rounded-lg cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80"
+                              aria-label={T(lang, '收起流年詳情', 'Close year detail')}
+                            >
+                              <CloseIcon size={14} />
+                            </button>
                           </div>
 
                           {aiFortune ? (
-                            /* ═══ FULL AI-CHANNELED ANNUAL FORTUNE ═══ */
-                            <div className="space-y-3 text-xs">
+                            /* ═══ FULL AI-CHANNELED ANNUAL FORTUNE (Unboxed Hairline Typography) ═══ */
+                            <div className="space-y-6">
                               {/* Theme & Overall Fortune */}
-                              <div className="space-y-1.5 p-2.5 rounded-lg bg-[var(--accent-bg)] border border-gold/20">
-                                <div className="text-gold font-serif font-bold text-xs flex items-center gap-1.5">
-                                  <SparkleIcon size={12} className="text-gold" />
-                                  <span>{aiFortune.theme}</span>
-                                </div>
-                                <p className="text-[var(--text-secondary)] leading-relaxed text-[12px] font-serif">
+                              <div className="space-y-2">
+                                {aiFortune.theme && (
+                                  <div className="text-[var(--text-primary)] font-serif font-medium text-[15px] flex items-center gap-1.5">
+                                    <SparkleIcon size={14} className="text-gold flex-shrink-0" />
+                                    <span>{aiFortune.theme}</span>
+                                  </div>
+                                )}
+                                <p className="text-[var(--text-secondary)] text-[14.5px] leading-[1.82]">
                                   {aiFortune.fortune}
                                 </p>
                               </div>
 
-                              {/* 4 Pillars of Life: Career, Wealth, Romance, Health */}
-                              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                                {aiFortune.career && (
-                                  <div className="p-2 rounded bg-gold/5 border border-gold/15 space-y-1">
-                                    <div className="text-gold font-serif font-medium flex items-center gap-1 text-[11px]">
-                                      <CareerIcon size={12} className="text-gold" />
-                                      <span>{T(lang, '事業考運', 'Career & Study')}</span>
-                                    </div>
-                                    <p className="text-[var(--text-secondary)] leading-relaxed text-[11px]">{aiFortune.career}</p>
-                                  </div>
-                                )}
-                                {aiFortune.wealth && (
-                                  <div className="p-2 rounded bg-gold/5 border border-gold/15 space-y-1">
-                                    <div className="text-gold font-serif font-medium flex items-center gap-1 text-[11px]">
-                                      <WealthIcon size={12} className="text-gold" />
-                                      <span>{T(lang, '財帛營謀', 'Wealth & Finance')}</span>
-                                    </div>
-                                    <p className="text-[var(--text-secondary)] leading-relaxed text-[11px]">{aiFortune.wealth}</p>
-                                  </div>
-                                )}
-                                {aiFortune.romance && (
-                                  <div className="p-2 rounded bg-gold/5 border border-gold/15 space-y-1">
-                                    <div className="text-gold font-serif font-medium flex items-center gap-1 text-[11px]">
-                                      <MarriageIcon size={12} className="text-gold" />
-                                      <span>{T(lang, '姻緣人際', 'Love & Relationships')}</span>
-                                    </div>
-                                    <p className="text-[var(--text-secondary)] leading-relaxed text-[11px]">{aiFortune.romance}</p>
-                                  </div>
-                                )}
-                                {aiFortune.health && (
-                                  <div className="p-2 rounded bg-gold/5 border border-gold/15 space-y-1">
-                                    <div className="text-gold font-serif font-medium flex items-center gap-1 text-[11px]">
-                                      <HealthIcon size={12} className="text-gold" />
-                                      <span>{T(lang, '健康氣血', 'Health & Wellness')}</span>
-                                    </div>
-                                    <p className="text-[var(--text-secondary)] leading-relaxed text-[11px]">{aiFortune.health}</p>
-                                  </div>
-                                )}
-                              </div>
-
-                              {/* Interactions & Advice */}
-                              {aiFortune.interaction && (
-                                <div className="flex items-start gap-1.5 text-[11px]">
-                                  <span className="text-gold font-medium flex-shrink-0">{T(lang, '【歲運生克】', 'Interactions')}:</span>
-                                  <span className="text-[var(--text-muted)] leading-relaxed">{aiFortune.interaction}</span>
+                              {/* 4 Pillars of Life: Hairline 2×2 Matrix (Zero nested inner boxes!) */}
+                              {quads.length > 0 && (
+                                <div className="grid grid-cols-1 md:grid-cols-2 border-b border-gold/15">
+                                  {quads.map((q, qIdx) => {
+                                    const isFull = quads.length % 2 === 1 && qIdx === quads.length - 1
+                                    const colCls = isFull
+                                      ? 'md:col-span-2'
+                                      : qIdx % 2 === 0
+                                      ? 'md:border-r md:border-gold/15 md:pr-6'
+                                      : 'md:pl-6'
+                                    return (
+                                      <div key={q.key} className={`py-3.5 border-t border-gold/15 space-y-1.5 ${colCls}`}>
+                                        <div className="text-gold font-serif font-medium flex items-center gap-1.5 text-sm">
+                                          {q.icon}
+                                          <span>{q.title}</span>
+                                        </div>
+                                        <p className="text-[var(--text-secondary)] text-[14px] leading-[1.78]">{q.text}</p>
+                                      </div>
+                                    )
+                                  })}
                                 </div>
                               )}
-                              {aiFortune.advice && (
-                                <div className="p-2 rounded bg-gold/10 border border-gold/25 text-[11px] text-gold leading-relaxed flex items-start gap-1.5">
-                                  <ScrollIcon size={13} className="text-gold flex-shrink-0 mt-0.5" />
-                                  <span>{aiFortune.advice}</span>
+
+                              {/* Interactions & Advice */}
+                              {(aiFortune.interaction || aiFortune.advice) && (
+                                <div className="space-y-3 text-[14px] leading-[1.78]">
+                                  {aiFortune.interaction && (
+                                    <p className="text-[var(--text-secondary)]">
+                                      <span className="text-gold font-medium mr-1">{T(lang, '歲運生克：', 'Interactions: ')}</span>
+                                      {aiFortune.interaction}
+                                    </p>
+                                  )}
+                                  {aiFortune.advice && (
+                                    <div className="pl-3.5 py-1 border-l-2 border-gold text-[var(--text-primary)]">
+                                      {aiFortune.advice}
+                                    </div>
+                                  )}
                                 </div>
                               )}
                             </div>
                           ) : (
-                            /* ═══ RULE-BASED FALLBACK (When AI fortune not yet generated) ═══ */
-                            <div className="space-y-2 text-xs">
-                              <div className="p-2.5 rounded bg-[var(--accent-bg)] border border-gold/15 space-y-1.5">
-                                <div className="flex items-start gap-1.5">
-                                  <span className="text-gold font-medium flex-shrink-0">{T(lang, '【年度重點】', 'Focus')}:</span>
-                                  <span className="text-[var(--text-secondary)]">{forecast.focus}</span>
-                                </div>
-                                <div className="flex items-start gap-1.5">
-                                  <span className="text-gold font-medium flex-shrink-0">{T(lang, '【歲運生克】', 'Interaction')}:</span>
-                                  <span className="text-[var(--text-muted)]">{forecast.stemBranchInteraction}</span>
-                                </div>
-                                <div className="text-[var(--text-secondary)] leading-relaxed pt-0.5">
-                                  {forecast.forecast}
-                                </div>
-                                <div className="text-xs text-gold/90">
+                            /* ═══ RULE-BASED FALLBACK (Clean 14px Editorial Layout) ═══ */
+                            <div className="space-y-3 text-[14px] leading-[1.78]">
+                              <p className="text-[var(--text-secondary)]">
+                                <span className="text-gold font-medium mr-1">{T(lang, '年度重點：', 'Focus: ')}</span>
+                                {forecast.focus}
+                              </p>
+                              <p className="text-[var(--text-secondary)]">
+                                <span className="text-gold font-medium mr-1">{T(lang, '歲運生克：', 'Interaction: ')}</span>
+                                {forecast.stemBranchInteraction}
+                              </p>
+                              <p className="text-[var(--text-secondary)]">{forecast.forecast}</p>
+                              {forecast.advice && (
+                                <div className="pl-3.5 py-1 border-l-2 border-gold text-[var(--text-primary)]">
                                   {forecast.advice}
                                 </div>
-                              </div>
+                              )}
                             </div>
                           )}
                         </div>
@@ -1033,21 +1093,12 @@ export default function BaziResultV2({ data, isShared, rawResult, readingId, cha
                 </div>
               )}
             </div>
-          </motion.div>
+          </motion.section>
         )
       })()}
 
-      {/* ═══ KEY PREDICTIONS ═══ */}
-      <StreamingKeyPredictions predictions={d.keyPredictions} streaming={streaming} delay={0.1} />
-
-      {/* ═══ KEY ADVICE ═══ */}
-      <StreamingKeyAdvice items={d.keyAdvice} streaming={streaming} delay={0.1} />
-
       {/* ═══ XUANJI Q&A ═══ (only once streaming done + 3 auto questions ready) */}
       {!isPaipan && qaReady && <XuanjiChatCard readingResult={rawResult || ''} readingType="bazi" readingId={readingId} isShared={isShared} chatMessages={chatMessages} delay={0.12} />}
-
-      {/* ═══ LUCKY INFO ═══ */}
-      <StreamingLuckyInfo luckyInfo={d.luckyInfo} streaming={streaming} delay={0.15} mode="inline" />
     </div>
   )
 }

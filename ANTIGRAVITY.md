@@ -421,15 +421,18 @@ To avoid rigid dogmatism in TDD while maintaining rigor across Xuanji AI's tradi
 #### 1.1 Minimalism & Breathing Space
 - **Negative Space & Restraint**: Expansive negative space allows core divination texts and natal charts to breathe freely. Eliminate redundant nested borders and decorative icon clutter.
 - **Color Ratio Law (85 / 12 / 3) and Dual-Theme Yin & Yang**:
-  The application supports dual themes—Dark (Tai Chi Void / Night) and Light (Dunhuang Warm Parchment)—with dark mode as the default, fully switchable and persistent:
-  - **Dark Mode (Tai Chi Void / Default)**:
-    - **85% Obsidian Void Base**: (`#080C17` deep void, `#0D1526` surface cards, `#111D35` floating layers and modals). Deep and tranquil; never use pure black `#000000` or oversaturated purplish-blue tones.
-    - **12% Dawn Gold & Warm White**: (`#D4A853` refined gold, `rgba(255, 255, 255, 0.88)` warm white high-legibility text, `#9A722E` muted temple gold for secondary labels and subtle borders).
+  The application supports dual themes—Dark (**Obsidian Xuan-Ink / 松煙玄墨近黑**) and Light (**Su-Jian Song-Ink / 素箋松煙**)—with dark mode as the default, fully switchable and persistent:
+  - **Dark Mode (Obsidian Xuan-Ink / 松煙玄墨近黑 / Default)**:
+    - **85% Obsidian Xuan-Ink Base**: (`#0B0C0E` neutral charcoal-lacquer void, `#131418` card surface, `#1B1D22` elevated layers and modals, `rgba(19, 20, 24, 0.78)` translucent sanctuary cards). Deep, tranquil, and ink-warm with zero cold navy-blue cast; never use harsh pure `#000000` or oversaturated purplish-blue tones.
+    - **12% Dawn Gold & Warm Ivory**: (`#E0B865` refined dawn gold, `#EDD08C` highlight gold, `#F5F2EB` warm ivory primary text, `rgba(244, 240, 232, 0.86)` secondary text, `rgba(230, 226, 216, 0.68)` muted labels, `rgba(224, 184, 101, 0.18)` subtle hairline borders).
     - **3% Spirit Accents**: (Vermillion Seal `#C0392B`, Tranquil Jade `#2D8A6E`), applied with utmost restraint for moving lines and auspicious/inauspicious indicators.
-  - **Light Mode (Dunhuang Warm Parchment / Scholar Scroll)**:
-    - **85% Warm Parchment Base**: (`#F6F1E7` warm paper background, `#FBF8F2` desk surface card, `rgba(252, 249, 242, 0.88)` card background). Organic warmth reminiscent of classical manuscripts; never use stark blinding `#FFFFFF` as a full-screen backdrop.
-    - **12% Dense Ink & Deep Gold**: (`#2D1F0E` dense ink primary text, `rgba(45, 31, 14, 0.72)` secondary ink, `#B8860B` antique gold accent, `#E6DAC3` scroll borders; body text contrast must satisfy WCAG AA $\ge 4.5:1$).
-    - **3% Spirit Accents**: (Vermillion Seal `#C0392B` for verification stamps, Tranquil Jade `#2D8A6E` for harmony indicators).
+  - **Light Mode (Su-Jian Song-Ink / 素箋松煙 / Plan A)**:
+    - **85% Su-Jian Xuan-Paper Base**: (`#F3EFE6` tranquil aged Xuan-paper canvas, `#FAF8F3` warm rice-paper surface cards, `#EBE5D8` muted tea-paper elevated layers, `rgba(250, 248, 243, 0.88)` translucent cards). Yin-Yang symmetric counterpart to Obsidian Xuan-Ink; never use stark blinding `#FFFFFF` as a page or card backdrop.
+    - **12% Song-Ink & Quiet Gold**: (`#1C1915` Song-smoke charcoal ink primary text, `rgba(28, 25, 21, 0.84)` secondary ink, `rgba(28, 25, 21, 0.64)` muted ink, `#946A0B` antique quiet gold accent, `#DFD6C5` hairline scroll borders; body text contrast must satisfy WCAG AA $\ge 4.5:1$).
+    - **3% Spirit Accents**: (Vermillion Seal `#A83329` for verification stamps, Tranquil Jade `#1B6B54` for harmony indicators).
+  - **Global Ancient Chinese Celestial Backdrop (`StarField`)**:
+    - Mounted globally at `fixed inset-0 z-0` across all user-facing routes in `src/app/layout.tsx`, inspired by *Suzhou Stone Star Chart (蘇州石刻天文圖)* and *Dunhuang Star Chart (敦煌星圖)*.
+    - Features Polaris (`北極紫微`), revolving Big Dipper (`北斗七星`), $23.44^\circ$ tilted Ecliptic belt (`黃道大圓`) with 24 solar-term ticks and real-time solar longitude marker, Four Symbols / 28-Mansion asterisms (`角宿·心宿·斗宿·危宿·昴宿·參宿·井宿·翼宿`) drifting at a serene meditative pace (`0.08°/s`), and diverse realistic meteors (micro-streak, classic long glide, rare flaring bolide with ember wake, and paired twin meteors). Respects `prefers-reduced-motion`.
 
 #### 1.2 Intuition & Interaction Ergonomics
 - **Three-Tier Progressive Disclosure**:

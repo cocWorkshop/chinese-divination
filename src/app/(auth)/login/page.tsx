@@ -88,7 +88,7 @@ function LoginInner() {
 
   return (
     <div className="flex-1 flex items-center justify-center px-4" style={{ background: 'var(--bg-primary)' }}>
-      <div className="oriental-sanctuary-card rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl">
+      <div className="oriental-sanctuary-card p-6 sm:p-8 w-full max-w-md">
         <div className="text-center mb-8">
           <YinYangIcon size={48} className="mx-auto mb-4 text-gold" />
           <h1 className="text-2xl font-serif text-gold">

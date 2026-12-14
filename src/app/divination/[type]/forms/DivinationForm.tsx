@@ -47,21 +47,34 @@ export default function DivinationForm() {
       initial={{ opacity: 0 }}
       animate={{ opacity: 1 }}
       onSubmit={handleSubmit}
-      className="oriental-sanctuary-card rounded-2xl p-5 sm:p-8 space-y-5 sm:space-y-6 shadow-xl"
+      className="oriental-sanctuary-card p-5 sm:p-7 space-y-5"
     >
-      {/* Mode switch — Full Reading vs Chart Only. Shown to everyone; the
-          auth check happens on submit. */}
+      {/* Mode switch — Full Reading vs Chart Only. Clean segmented control. */}
       {PAIPAN_TYPES.includes(type) && (
-        <div className="flex items-center justify-center gap-2 mx-auto w-fit">
-          <div className="flex rounded-full border overflow-hidden w-fit" style={{ borderColor: 'var(--border-gold)' }}>
-            <button type="button" onClick={() => setPaipanOnly(false)}
-              className={`px-4 sm:px-4 py-2 sm:py-1.5 text-sm sm:text-xs font-medium transition-colors cursor-pointer ${!paipanOnly ? 'bg-gold text-navy-950' : ''}`}
-              style={paipanOnly ? { color: 'var(--text-muted)' } : {}}
-            >{T(lang, PAIPAN_EXPLANATION.fullReadingLabel.zh, PAIPAN_EXPLANATION.fullReadingLabel.en)}</button>
-            <button type="button" onClick={() => setPaipanOnly(true)}
-              className={`px-4 sm:px-4 py-2 sm:py-1.5 text-sm sm:text-xs font-medium transition-colors cursor-pointer ${paipanOnly ? 'bg-gold text-navy-950' : ''}`}
-              style={!paipanOnly ? { color: 'var(--text-muted)' } : {}}
-            >{T(lang, PAIPAN_EXPLANATION.buttonLabel.zh, PAIPAN_EXPLANATION.buttonLabel.en)}</button>
+        <div className="flex items-center justify-between gap-2 pb-4 border-b border-gold/15">
+          <div className="inline-flex p-0.5 rounded-xl bg-elevated/70 border border-gold/20">
+            <button
+              type="button"
+              onClick={() => setPaipanOnly(false)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-serif font-medium transition-all cursor-pointer ${
+                !paipanOnly
+                  ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] shadow-sm'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
+            >
+              {T(lang, PAIPAN_EXPLANATION.fullReadingLabel.zh, PAIPAN_EXPLANATION.fullReadingLabel.en)}
+            </button>
+            <button
+              type="button"
+              onClick={() => setPaipanOnly(true)}
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-serif font-medium transition-all cursor-pointer ${
+                paipanOnly
+                  ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] shadow-sm'
+                  : 'text-foreground/65 hover:text-foreground'
+              }`}
+            >
+              {T(lang, PAIPAN_EXPLANATION.buttonLabel.zh, PAIPAN_EXPLANATION.buttonLabel.en)}
+            </button>
           </div>
           <HelpTooltip
             content={T(lang, PAIPAN_EXPLANATION.tooltip.zh, PAIPAN_EXPLANATION.tooltip.en)}
@@ -76,13 +89,12 @@ export default function DivinationForm() {
       {/* Per-type fields */}
       <PerTypeFields type={type} />
 
-      {/* Karma balance */}
-      <CreditsDisplay />
-
-      {/* Privacy controls */}
-      <PrivacySettings />
-
-      <SubmitButton />
+      {/* Quiet Footer: Karma balance + Privacy disclosure + Primary Submit */}
+      <div className="pt-4 border-t border-gold/15 space-y-3.5">
+        <CreditsDisplay />
+        <PrivacySettings />
+        <SubmitButton />
+      </div>
     </motion.form>
   )
 }

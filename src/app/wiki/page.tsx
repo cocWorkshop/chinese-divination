@@ -45,42 +45,19 @@ export default function WikiPage() {
   }, [filter])
 
   return (
-    <div className="flex-1 min-h-screen py-8 sm:py-12 pb-24 px-4" style={{ background: 'var(--bg-primary)' }}>
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* Top Navigation & Breadcrumbs Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(212,168,83,0.16)]">
-          <div className="flex items-center gap-3">
-            <BackButton fallbackHref="/divination" />
-            <nav className="flex items-center gap-1.5 text-xs text-foreground/50 font-serif" aria-label="Breadcrumb">
-              <Link href="/divination" className="hover:text-gold transition-colors">
-                {T(lang, '占卜大廳', 'Divination')}
-              </Link>
-              <span>/</span>
-              <span className="text-gold">{T(lang, '易學知識庫', 'Wiki')}</span>
-            </nav>
-          </div>
-
+    <div className="flex-1 min-h-screen py-6 sm:py-10 pb-20 px-4">
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Unified Top-Left Minimal Back + Title Header */}
+        <header className="flex flex-wrap items-center gap-3">
+          <BackButton fallbackHref="/divination" />
+          <span className="h-4 w-px bg-gold/25 shrink-0" aria-hidden="true" />
           <div className="flex items-center gap-2">
-            <Link
-              href="/divination"
-              className="px-3.5 py-1.5 rounded-full text-xs font-serif flex items-center gap-1.5 transition-all border border-gold/25 hover:border-gold/50 text-foreground/70 hover:text-gold bg-gold/5 min-h-[36px]"
-            >
-              <DivinationIcon type="bazi" size={14} color="currentColor" />
-              <span>{T(lang, '前往占卜大廳', 'Divination Sanctuary')}</span>
-            </Link>
+            <YinYangIcon size={20} className="text-gold shrink-0" />
+            <h1 className="text-xl sm:text-2xl font-serif tracking-wide text-gold font-medium">
+              {T(lang, '易學知識庫', 'XuanJi Archive')}
+            </h1>
           </div>
-        </div>
-
-        {/* Header */}
-        <div className="text-center">
-          <YinYangIcon size={44} className="mx-auto mb-3 text-gold" />
-          <h1 className="text-2xl sm:text-3xl font-serif tracking-wide text-gold">
-            {T(lang, '玄機易道典籍庫', 'XuanJi Metaphysics Archive')}
-          </h1>
-          <p className="text-xs sm:text-sm mt-1.5 font-serif text-foreground/60">
-            {T(lang, '究天人之際 · 通古今之變 · 探索東方正統命理哲學', 'Explore ancient wisdom and orthodox Chinese divination')}
-          </p>
-        </div>
+        </header>
 
         {/* Category filter */}
         <div className="flex flex-wrap justify-center gap-2">

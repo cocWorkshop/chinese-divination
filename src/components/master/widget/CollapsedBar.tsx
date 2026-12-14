@@ -19,7 +19,7 @@ import { motion } from 'framer-motion'
 import { useMasterChat } from '../MasterChatContext'
 import { useLang } from '@/components/LanguageContext'
 import { withCtaNonce } from '@/lib/master/ctaNav'
-import { MasterSageIcon, CloseIcon } from '@/components/DivinationIcons'
+import { CloseIcon, MasterXuanIcon } from '@/components/DivinationIcons'
 import { T } from '@/lib/i18n'
 import { langKey } from '@/lib/i18n'
 
@@ -123,13 +123,7 @@ export default function CollapsedBar({ needsMemoryGate, onRequestGate, focusOnMo
               className="flex-1 flex items-center gap-3 text-left transition-opacity hover:opacity-80 min-w-0"
               title={T(lang, '點擊返回占卜表單', 'Tap to return to the divination form')}
             >
-              <span
-                className="flex-shrink-0 leading-none"
-                style={{ filter: 'drop-shadow(0 1px 3px rgba(212,175,55,0.35))' }}
-                aria-hidden
-              >
-                <MasterSageIcon size={26} color="var(--gold)" />
-              </span>
+              <MasterXuanIcon size={22} className="flex-shrink-0" />
               <span className="relative flex-shrink-0 w-2 h-2">
                 <span
                   className="absolute inset-0 rounded-full"
@@ -184,13 +178,7 @@ export default function CollapsedBar({ needsMemoryGate, onRequestGate, focusOnMo
           {/* Avatar — bare emoji at 2x size with a soft gold halo. The previous
               circle wrapper added a competing edge against the bar border;
               dropping it lets the icon read as a presence cue, not a UI chip. */}
-          <span
-            className="flex-shrink-0 leading-none transition-transform group-hover:scale-110"
-            style={{ filter: 'drop-shadow(0 1px 3px rgba(212,175,55,0.35))' }}
-            aria-hidden
-          >
-            <MasterSageIcon size={26} color="var(--gold)" />
-          </span>
+          <MasterXuanIcon size={22} className="flex-shrink-0 transition-transform group-hover:scale-105" />
 
           {/* Opener text — inline, no nested bubble. The outer bar carries the
               container affordance; doubling it with a bubble inside was the

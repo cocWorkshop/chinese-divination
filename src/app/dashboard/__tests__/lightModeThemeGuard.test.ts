@@ -21,16 +21,24 @@ describe('Dashboard & Growth System Dual-Theme (Light / Dark Mode) Integrity Gua
     expect(content).not.toContain("backgroundColor: 'var(--gold)'")
   })
 
-  it('uses dual-theme Oriental Sanctuary surface for the Growth Ribbon, luminous gold leaf for New Reading CTA, and translucent gold wash for active filter pills', () => {
+  it('uses frameless header without double divider, underline filter tabs with search, framed DivinationIcon rows, valid Tailwind /15 hairlines, and unified dual-theme CTA', () => {
     const content = fs.readFileSync(dashboardPath, 'utf-8')
 
-    // Growth ribbon uses theme-aware oriental-sanctuary-card
-    expect(content).toContain('oriental-sanctuary-card relative overflow-hidden mb-4 p-3.5 sm:p-4 rounded-xl')
-    // Primary CTA (+ 新占卜) uses luminous gold leaf gradient + crisp dark ink + PlusIcon
+    // Unified sanctuary ledger container (Direction 1) without left accent bar clutter or broken /12 Tailwind opacity
+    expect(content).toContain('<div className="oriental-sanctuary-card overflow-hidden">')
+    expect(content).not.toContain('border-l-2 border-l-gold/40')
+    expect(content).not.toMatch(/\/12\b/)
+    expect(content).toContain('border-t border-gold/15')
+    // Primary CTA (+ 新占卜) uses unified dual-theme solid surface + PlusIcon
     expect(content).toContain('<PlusIcon size={13} />')
-    expect(content).toContain('from-[#e5bf69] via-[#f0d38c] to-[#d4a853]')
-    // Active filter chips ("全部" & type chips) use soft gold tint wash + crisp gold border
-    expect(content).toContain('bg-gold/15 dark:bg-gold/20 border-gold text-gold font-semibold shadow-sm ring-1 ring-gold/25')
+    expect(content).toContain('bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205]')
+    // Minimal underline filter tabs + inline search input
+    expect(content).toContain('border-gold text-gold font-semibold')
+    expect(content).toContain('type="search"')
+    // Framed unified DivinationIcon slot
+    expect(content).toContain('w-9 h-9 rounded-xl bg-gold/5 border border-gold/15')
+    // Content-first row hierarchy: headline prioritizes question / subject over repeated category labels
+    expect(content).toContain('const headline = r.question || subject || fallbackPreview || typeLabel')
   })
 
   it('keeps GrowthTab hero seal and Master Xuanji reflection free of hardcoded dark backgrounds in Light Mode', () => {

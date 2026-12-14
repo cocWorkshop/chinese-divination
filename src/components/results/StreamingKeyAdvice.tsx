@@ -6,10 +6,18 @@ import { SparkleIcon } from '@/components/DivinationIcons'
 import { useLang } from '../LanguageContext'
 import { T } from '@/lib/i18n'
 
+interface LuckyInfoInline {
+  colors?: string[]
+  directions?: string[]
+  timing?: string
+  direction?: string
+}
+
 interface StreamingKeyAdviceProps {
   title?: string
   icon?: React.ReactNode
   items?: string[] | null
+  luckyInfo?: LuckyInfoInline | null
   streaming?: boolean
   delay?: number
   variant?: 'glass' | 'oriental'
@@ -32,35 +40,38 @@ export default function StreamingKeyAdvice({
   title,
   icon,
   items,
+  luckyInfo,
   streaming = false,
   delay = 0.1,
-  variant = 'glass',
 }: StreamingKeyAdviceProps) {
   const { lang } = useLang()
   const hasContent = Array.isArray(items) && items.length > 0
 
-  if (!hasContent && !streaming) {
+  const hasColors = Array.isArray(luckyInfo?.colors) && luckyInfo!.colors!.length > 0
+  const hasDirections = Array.isArray(luckyInfo?.directions) && luckyInfo!.directions!.length > 0
+  const hasTiming = typeof luckyInfo?.timing === 'string' && luckyInfo.timing.trim().length > 0
+  const hasDirection = typeof luckyInfo?.direction === 'string' && luckyInfo.direction.trim().length > 0
+  const hasLucky = hasColors || hasDirections || hasTiming || hasDirection
+
+  if (!hasContent && !hasLucky && !streaming) {
     return null
   }
 
   const effectiveTitle = title || T(lang, '核心建議', 'Key Advice')
   const effectiveIcon = icon || <SparkleIcon size={16} className="text-gold" />
   const adviceList = hasContent ? items : T(lang, SKELETON_ADVICE.zh, SKELETON_ADVICE.en)
-
-  const cardBaseClass =
-    variant === 'oriental'
-      ? 'oriental-sanctuary-card rounded-xl p-3 shadow-sm border border-gold/20 flex gap-2.5 items-start'
-      : 'card-quiet rounded-xl p-3 border border-gold/20 flex gap-2.5 items-start'
+  const cnNumerals = ['一、', '二、', '三、', '四、', '五、', '六、', '七、', '八、']
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.section
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
+      className="border-t border-gold/15 py-4"
     >
-      <h3 className="text-gold font-serif text-base mb-2 flex items-center justify-between">
+      <h3 className="font-serif text-base font-medium text-[var(--text-primary)] mb-2.5 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          {effectiveIcon}
+          <span className="text-gold flex-shrink-0">{effectiveIcon}</span>
           <span>{effectiveTitle}</span>
         </div>
         {streaming && !hasContent && (
@@ -72,20 +83,51 @@ export default function StreamingKeyAdvice({
         )}
       </h3>
 
-      <div
-        className={`grid gap-2 transition-all duration-700 ${
-          streaming && !hasContent ? 'blur-[6px] opacity-60 select-none pointer-events-none' : ''
-        }`}
-      >
-        {adviceList.map((advice, i) => (
-          <div key={i} className={cardBaseClass}>
-            <span className="w-5 h-5 rounded-full bg-gold/20 text-gold text-[10px] flex items-center justify-center flex-shrink-0 font-serif font-bold mt-0.5">
-              {i + 1}
-            </span>
-            <p className="text-[var(--text-secondary)] text-sm leading-relaxed">{advice}</p>
-          </div>
-        ))}
-      </div>
-    </motion.div>
+      {(hasContent || streaming) && (
+        <ol
+          className={`space-y-2 transition-all duration-700 ${
+            streaming && !hasContent ? 'blur-[6px] opacity-60 select-none pointer-events-none' : ''
+          }`}
+        >
+          {adviceList.map((advice, i) => (
+            <li key={i} className="flex items-start gap-2.5 text-sm sm:text-[15px] leading-[1.7]">
+              <span className="font-serif text-xs font-semibold text-gold w-6 flex-shrink-0 mt-1">
+                {T(lang, cnNumerals[i] || `${i + 1}.`, `${i + 1}.`)}
+              </span>
+              <p className="text-[var(--text-secondary)] flex-1">{advice}</p>
+            </li>
+          ))}
+        </ol>
+      )}
+
+      {hasLucky && (
+        <div className="mt-3 pt-2.5 border-t border-gold/10 flex flex-wrap gap-x-8 gap-y-1.5 text-xs">
+          {hasColors && (
+            <div>
+              <span className="text-[var(--text-muted)]">{T(lang, '幸運色', 'Lucky Colors')}</span>
+              <span className="ml-2 text-[var(--text-primary)] font-medium">{luckyInfo!.colors!.join('、')}</span>
+            </div>
+          )}
+          {hasDirections && (
+            <div>
+              <span className="text-[var(--text-muted)]">{T(lang, '吉方位', 'Auspicious Directions')}</span>
+              <span className="ml-2 text-[var(--text-primary)] font-medium">{luckyInfo!.directions!.join('、')}</span>
+            </div>
+          )}
+          {hasTiming && (
+            <div>
+              <span className="text-[var(--text-muted)]">{T(lang, '吉時', 'Auspicious Time')}</span>
+              <span className="ml-2 text-[var(--text-primary)] font-medium">{luckyInfo!.timing}</span>
+            </div>
+          )}
+          {hasDirection && (
+            <div>
+              <span className="text-[var(--text-muted)]">{T(lang, '吉方', 'Auspicious Direction')}</span>
+              <span className="ml-2 text-[var(--text-primary)] font-medium">{luckyInfo!.direction}</span>
+            </div>
+          )}
+        </div>
+      )}
+    </motion.section>
   )
 }

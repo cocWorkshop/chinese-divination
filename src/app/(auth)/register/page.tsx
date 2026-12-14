@@ -118,7 +118,7 @@ function RegisterInner() {
   if (verificationSent) {
     return (
       <div className="flex-1 flex items-center justify-center px-4" style={{ background: 'var(--bg-primary)' }}>
-        <div className="oriental-sanctuary-card rounded-2xl p-6 sm:p-8 w-full max-w-md text-center shadow-2xl">
+        <div className="oriental-sanctuary-card p-6 sm:p-8 w-full max-w-md text-center">
           <div className="w-16 h-16 rounded-2xl bg-gold/10 border border-gold/30 flex items-center justify-center mx-auto mb-4 text-gold shadow-lg shadow-gold/5">
             <SunMoonIcon className="w-8 h-8" />
           </div>
@@ -174,7 +174,7 @@ function RegisterInner() {
 
   return (
     <div className="flex-1 flex items-center justify-center px-4" style={{ background: 'var(--bg-primary)' }}>
-      <div className="oriental-sanctuary-card rounded-2xl p-6 sm:p-8 w-full max-w-md shadow-2xl">
+      <div className="oriental-sanctuary-card p-6 sm:p-8 w-full max-w-md">
         <div className="text-center mb-8">
           <div className="text-4xl font-serif mb-2" style={{ color: 'var(--gold)' }}>玄機</div>
           <h1 className="text-2xl font-serif" style={{ color: 'var(--text-primary)' }}>

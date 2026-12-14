@@ -12,29 +12,20 @@ export default function PrivacyPolicyPage() {
   const { lang } = useLang()
 
   return (
-    <div className="flex-1 px-4 py-8 sm:py-12 pb-24" style={{ background: 'var(--bg-primary)' }}>
-      <div className="max-w-3xl mx-auto space-y-6">
-        {/* Top Navigation Bar */}
-        <div className="flex items-center justify-between gap-3 pb-3 border-b border-[rgba(212,168,83,0.16)]">
-          <div className="flex items-center gap-3">
-            <BackButton fallbackHref="/" />
-            <nav className="flex items-center gap-1.5 text-xs text-foreground/50 font-serif" aria-label="Breadcrumb">
-              <Link href="/" className="hover:text-gold transition-colors">
-                {T(lang, '首頁', 'Home')}
-              </Link>
-              <span>/</span>
-              <span className="text-gold">{T(lang, '隱私政策', 'Privacy Policy')}</span>
-            </nav>
-          </div>
+    <div className="flex-1 px-4 py-6 sm:py-10 pb-20">
+      <div className="max-w-3xl mx-auto space-y-5">
+        {/* Unified Top-Left Minimal Back + Cross-Link */}
+        <div className="flex items-center justify-between gap-3">
+          <BackButton fallbackHref="/" />
           <Link
             href="/terms"
             className="text-xs font-serif text-foreground/60 hover:text-gold transition-colors"
           >
-            {T(lang, '服務條款 →', 'Terms of Service →')}
+            {T(lang, '用戶協議 →', 'Terms of Service →')}
           </Link>
         </div>
 
-        <div className="oriental-sanctuary-card rounded-2xl p-6 sm:p-10 border border-gold/20 shadow-xl">
+        <div className="oriental-sanctuary-card p-6 sm:p-10">
           <h1 className="text-2xl sm:text-3xl font-serif mb-2" style={{ color: 'var(--gold)' }}>
             {T(lang, '隱私政策', 'Privacy Policy')}
           </h1>
@@ -301,14 +292,8 @@ export default function PrivacyPolicyPage() {
                 '如有任何隱私相關問題或數據請求，請通過以下方式聯繫我們：',
                 'For any privacy-related questions or data requests, contact us at:'
               )}</p>
-              <p className="mt-2" style={{ color: 'var(--gold)' }}>📧 admin@chinese-divination.com</p>
+              <p className="mt-2" style={{ color: 'var(--gold)' }}>admin@chinese-divination.com</p>
             </section>
-          </div>
-
-          <div className="mt-10 pt-6 flex justify-center" style={{ borderTop: '1px solid var(--card-border)' }}>
-            <Link href="/" className="px-6 py-2 rounded-xl text-sm transition-colors" style={{ border: '1px solid var(--card-border)', color: 'var(--text-muted)' }}>
-              {T(lang, '返回首頁', 'Back to Home')}
-            </Link>
           </div>
         </div>
       </div>

@@ -161,4 +161,4 @@ The Master is a **strictly read-only** supervisor agent: it never executes calcu
    - **Strict Parameter Order**: 2nd argument is Traditional Chinese (`zhTW`); 3rd argument is English (`en`).
 2. **Design Tokens & Modern Oriental Sanctuary Aesthetic**:
    - Never introduce generic SaaS/AI clichés (purple-blue neon gradients, floating blur orbs, customer-service ping dots, or arbitrary emojis like 🔮✨⭐🤖).
-   - Use semantic CSS variables (`var(--gold)`, `var(--bg-primary)`, `var(--bg-surface)`, `var(--text-primary)`) supporting both Dark Mode (Tai Chi Void) and Light Mode (Dunhuang Warm Parchment).
+   - Use semantic CSS variables (`var(--gold)`, `var(--bg-primary)`, `var(--bg-surface)`, `var(--text-primary)`) supporting both Dark Mode (**Obsidian Xuan-Ink / 松煙玄墨近黑**: `#0B0C0E` / `#131418` / `#1B1D22`, `#F5F2EB` warm ivory, `#E0B865` gold) and Light Mode (**Su-Jian Song-Ink / 素箋松煙**: `#F3EFE6` / `#FAF8F3` / `#EBE5D8`, `#1C1915` Song ink, `#946A0B` quiet gold), paired with the global Ancient Chinese Astronomy celestial sky (`StarField`, serene `0.08°/s` ecliptic drift).

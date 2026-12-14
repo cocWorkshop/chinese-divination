@@ -25,7 +25,7 @@ export async function generateReadingMetadata(token: string): Promise<Metadata> 
     if (!reading) {
       return {
         title: '找不到此預測結果 | 玄機 Xuanji',
-        description: 'Reading not found or has been revoked.',
+        description: '找不到此推演記錄或分享連結已失效。Reading not found or unavailable.',
       }
     }
 

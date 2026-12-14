@@ -112,25 +112,34 @@ export function TarotIcon(props: IconProps & { style?: React.CSSProperties }) {
   return renderDivinationGlyph('tarot', props)
 }
 
-// 东方天机仙师 / 玄真道长图腾 (彻底替换甘道夫巫师 🧙‍♂️)
-export function MasterSageIcon({ size = 24, className = '', color }: IconProps) {
-  const stroke = color || '#d4a853'
+/**
+ * Canonical Xuanji Master emblem — brushed metallic gold modern Songti (font-serif) 「玄」.
+ * Matches the S2 MasterFab glyph WITHOUT the outer glass cabochon dome or rotating eclipse rim,
+ * suitable for labels, headers, modals, and non-FAB tags across the entire app.
+ */
+export function MasterXuanIcon({ size = 22, className = '', color }: IconProps) {
+  const useMetallic = !color || color === 'var(--gold)' || color === '#d4a853' || color === '#e0b865'
+  const hasExplicitDimensions = /\b(?:w-|h-)/.test(className)
   return (
-    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" className={`inline-block ${className}`} style={{ verticalAlign: 'middle' }}>
-      {/* Outer halo */}
-      <circle cx="12" cy="12" r="10.5" stroke={stroke} strokeWidth="0.75" strokeDasharray="1.5 1.5" opacity="0.6"/>
-      {/* Daoist Topknot with hairpin */}
-      <ellipse cx="12" cy="5.2" rx="2" ry="1.4" fill={stroke} opacity="0.85"/>
-      <line x1="8.5" y1="5.2" x2="15.5" y2="5.2" stroke={stroke} strokeWidth="1" strokeLinecap="round"/>
-      {/* Serene face contour */}
-      <path d="M8.8 8.2 C8.8 6.5 15.2 6.5 15.2 8.2 C15.2 11.2 13.5 12.8 12 13 C10.5 12.8 8.8 11.2 8.8 8.2 Z" fill="none" stroke={stroke} strokeWidth="1.1"/>
-      {/* Flowing Daoist Beard */}
-      <path d="M10.5 12.2 C11 14 11.5 15.5 12 16.2 C12.5 15.5 13 14 13.5 12.2" stroke={stroke} strokeWidth="0.9" strokeLinecap="round"/>
-      {/* Celestial robe collar */}
-      <path d="M5 20 C6.5 16 9.5 14.2 12 14.5 C14.5 14.2 17.5 16 19 20" stroke={stroke} strokeWidth="1.2" strokeLinecap="round"/>
-      <line x1="12" y1="14.5" x2="12" y2="20" stroke={stroke} strokeWidth="0.9" strokeDasharray="1 1" opacity="0.7"/>
-    </svg>
+    <span
+      className={`inline-flex items-center justify-center font-serif font-medium leading-none select-none align-middle ${
+        useMetallic ? 'xj-master-emblem' : ''
+      } ${className}`}
+      style={{
+        ...(hasExplicitDimensions ? {} : { width: size, height: size }),
+        fontSize: Math.max(12, Math.round(size * 0.88)),
+        ...(useMetallic ? {} : { color }),
+      }}
+      aria-hidden="true"
+    >
+      玄
+    </span>
   )
+}
+
+// Backwards-compatible export — delegates to the unified Songti 「玄」 emblem (retires legacy bearded Daoist SVG)
+export function MasterSageIcon({ size = 24, className = '', color }: IconProps) {
+  return <MasterXuanIcon size={size} className={className} color={color} />
 }
 
 // 官禄仕途 / 事业 — 印玺文昌

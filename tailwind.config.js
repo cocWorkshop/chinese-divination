@@ -8,10 +8,10 @@ module.exports = {
         /* Legacy structural palette — dark-first surfaces still on the
            migration path (P4 waves). Do NOT use in new code. */
         navy: {
-          950: '#0a0f1e',
-          900: '#0d1526',
-          800: '#111d35',
-          700: '#162444'
+          950: '#0b0c0e',
+          900: '#101115',
+          800: '#15171c',
+          700: '#1d2027'
         },
         /* Brand palette — RGB-channel vars so /opacity modifiers resolve
            per-theme (宣纸 darkened golds vs 玄夜 bright golds). */
@@ -46,7 +46,7 @@ module.exports = {
         sans: ['var(--font-inter)', 'sans-serif'],
       },
       backgroundImage: {
-        'radial-navy': 'radial-gradient(ellipse at center, #162444 0%, #0a0f1e 70%)',
+        'radial-navy': 'radial-gradient(ellipse at center, #181a20 0%, #0b0c0e 70%)',
       },
     },
   },

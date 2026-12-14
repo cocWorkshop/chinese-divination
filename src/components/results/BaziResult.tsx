@@ -147,7 +147,7 @@ export default function BaziResult({ data, isShared, rawResult, readingId, chatM
               })}
             </tr>
             {/* Row: 天干 */}
-            <tr className="border-t border-[var(--text-muted)]/10">
+            <tr className="border-t border-gold/10">
               <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '天干', 'Stem')}</td>
               {pillars.map(({ label, data: p }) => {
                 const stemEl = charElement(p?.stem || '')
@@ -161,7 +161,7 @@ export default function BaziResult({ data, isShared, rawResult, readingId, chatM
               })}
             </tr>
             {/* Row: 地支 */}
-            <tr className="border-t border-[var(--text-muted)]/10">
+            <tr className="border-t border-gold/10">
               <td className="text-[var(--text-muted)] text-[10px] py-1">{T(lang, '地支', 'Branch')}</td>
               {pillars.map(({ label, data: p }) => {
                 const branchEl = charElement(p?.branch || '')

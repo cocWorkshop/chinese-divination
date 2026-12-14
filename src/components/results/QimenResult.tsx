@@ -4,15 +4,15 @@ import { useState } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
-import toast from 'react-hot-toast'
 import { useLang } from '../LanguageContext'
-import { useMasterChatActions } from '@/components/master/MasterChatContext'
 import XuanjiChatCard from './XuanjiChatCard'
-import SectionDrawer from './SectionDrawer'
-import StreamingSection from './StreamingSection'
+import EditorialSectionMatrix from './EditorialSectionMatrix'
 import StreamingKeyAdvice from './StreamingKeyAdvice'
-import StreamingLuckyInfo from './StreamingLuckyInfo'
-import PersonInfoHeader from './PersonInfoHeader'
+import {
+  QIMEN_DOOR_PILL,
+  QIMEN_DOOR_TEXT,
+  QIMEN_DIVINITY_TEXT,
+} from './resultTheme'
 import type { DivinationResultProps, QimenData, QimenPalace } from '@/types/divination'
 import { T } from '@/lib/i18n'
 import {
@@ -20,27 +20,21 @@ import {
   KeyPredictionIcon,
   SparkleIcon,
   SunMoonIcon,
-  MasterSageIcon,
 } from '@/components/DivinationIcons'
 
-const outcomeColor: Record<string, string> = {
-  '大吉': 'text-green-300 border-green-300/40 bg-green-300/10',
-  '吉': 'text-green-400 border-green-400/40 bg-green-400/10',
-  '中': 'text-yellow-400 border-yellow-400/40 bg-yellow-400/10',
-  '凶': 'text-orange-400 border-orange-400/40 bg-orange-400/10',
-  '大凶': 'text-red-400 border-red-400/40 bg-red-400/10',
+const LUOSHU_NUMERAL: Record<number, string> = {
+  1: '一', 2: '二', 3: '三', 4: '四', 5: '五', 6: '六', 7: '七', 8: '八', 9: '九',
+}
+const PALACE_TRIGRAM: Record<number, string> = {
+  1: '☵', 2: '☷', 3: '☳', 4: '☴', 5: '✦', 6: '☰', 7: '☱', 8: '☶', 9: '☲',
 }
 
-const doorColor: Record<string, string> = {
-  '开门': 'text-green-400', '生门': 'text-green-300', '休门': 'text-blue-400',
-  '景门': 'text-yellow-400', '杜门': 'text-orange-400', '伤门': 'text-orange-300',
-  '死门': 'text-red-400', '惊门': 'text-red-300',
-}
-
-const divinityColor: Record<string, string> = {
-  '值符': 'text-yellow-300', '九天': 'text-blue-300', '九地': 'text-green-300',
-  '六合': 'text-cyan-300', '太阴': 'text-purple-300', '螣蛇': 'text-orange-300',
-  '白虎': 'text-[var(--text-primary)]', '玄武': 'text-gray-300',
+function palaceMatchesRef(palace: QimenPalace, ref?: string | null): boolean {
+  if (!ref) return false
+  const clean = ref.trim()
+  if (!clean) return false
+  const shortName = palace.name.replace(/宮|宫/g, '')
+  return clean.includes(palace.name) || (shortName.length > 0 && clean.includes(shortName)) || (palace.direction.length > 0 && clean.includes(palace.direction))
 }
 
 function adaptPaipanData(data: Record<string, unknown>): Record<string, unknown> {
@@ -49,220 +43,319 @@ function adaptPaipanData(data: Record<string, unknown>): Record<string, unknown>
   return { qimenChart: qData, paipanOnly: true, sections: { situation: '（只排盤模式，不含解盤）' } }
 }
 
-export default function QimenResult({ data, isShared, rawResult, readingId, chatMessages, subjectName, birthInfo, createdAt, streaming }: DivinationResultProps) {
+export default function QimenResult({ data, isShared, rawResult, readingId, chatMessages, streaming }: DivinationResultProps) {
   const { lang } = useLang()
   const d = adaptPaipanData(data) as unknown as QimenData
-  const [selectedPalace, setSelectedPalace] = useState<QimenPalace | null>(null)
-  const masterChat = useMasterChatActions()
-
-  const handleAskMasterAboutPalace = (palace: QimenPalace) => {
-    if (!masterChat) return
-    if (!masterChat.enabled) {
-      toast.error(T(lang, '請先登入後向玄機大師深度解盤', 'Please sign in to consult Master Xuanji'))
-      return
-    }
-    masterChat.setShape('expanded')
-    const prompt = T(
-      lang,
-      `請大師為我推究奇門遁甲盤中的【${palace.name}】（方位：${palace.direction}）。此宮神為【${palace.divinity || '無'}】，門為【${palace.door || '無'}】，星為【${palace.star || '無'}】，天盤干【${palace.heavenStem || '無'}】，地盤干【${palace.earthStem || '無'}】。請結合我所問之事，解析此宮蘊含的吉凶象意、天時地利與具體決策建議。`,
-      `Master Xuanji, please delve into the Qi Men Dun Jia Palace 【${palace.name}】 (Direction: ${palace.direction}). Deity: 【${palace.divinity || 'None'}】, Door: 【${palace.door || 'None'}】, Star: 【${palace.star || 'None'}】, Heaven Stem: 【${palace.heavenStem || 'None'}】, Earth Stem: 【${palace.earthStem || 'None'}】. In relation to my query, what are the omen indications, cosmic timing, and actionable counsel?`,
-    )
-    masterChat.sendMessage(prompt)
-  }
-
-  const oc = d.outcome || '中'
-  const ocClass = outcomeColor[oc] || outcomeColor['中']
   const chart = d.qimenChart
   const hasProgrammaticData = !!chart?.palaces?.length
+  const [selectedPalace, setSelectedPalace] = useState<QimenPalace | null>(() => {
+    if (!chart?.palaces?.length) return null
+    const inquiryMatch = chart.palaces.find(p => palaceMatchesRef(p, d.palace?.inquiry) || palaceMatchesRef(p, chart.zhiFuPalace))
+    return inquiryMatch || chart.palaces.find(p => p.number === 4) || null
+  })
 
   return (
-    <div className="space-y-4 sm:space-y-5">
-      <PersonInfoHeader subjectName={subjectName} birthInfo={birthInfo} createdAt={createdAt} />
-
-      {/* ═══ ① CHART — 9-palace grid + chart info + patterns ═══ */}
-      <SectionDrawer icon={<QiMenIcon size={20} />} title={T(lang, '奇門格局', 'Qi Men Formation')} align="center" size="lg">
-        <div className="space-y-4">
-          {/* Chart Info Bar */}
-          {hasProgrammaticData && (
-            <div className="card-mystic-l1 rounded-xl p-3 sm:p-4">
-              <div className="flex items-center justify-between mb-2">
-                <span className="text-gold text-xs sm:text-sm">{T(lang, '奇門遁甲盤', 'Qi Men Dun Jia Chart')}</span>
-                <span className={`px-3 py-1 rounded-full border text-sm font-semibold ${ocClass}`}>{oc}</span>
-              </div>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
-                <div><span className="text-[var(--text-muted)]">{T(lang, '干支：', 'Stems: ')}</span><span className="text-[var(--text-secondary)]">{chart.year} {chart.month} {chart.day} {chart.hour}</span></div>
-                <div><span className="text-[var(--text-muted)]">{T(lang, '節氣：', 'Solar Term: ')}</span><span className="text-[var(--text-secondary)]">{chart.solarTerm}</span></div>
-                <div><span className="text-[var(--text-muted)]">{T(lang, '局數：', 'Formation: ')}</span><span className="text-gold-light font-semibold">{chart.roundLabel}</span></div>
-                <div><span className="text-[var(--text-muted)]">{T(lang, '值符/值使：', 'Duty: ')}</span><span className="text-yellow-300">{chart.zhiFu}</span><span className="text-[var(--text-muted)]"> / </span><span className="text-blue-300">{chart.zhiShi}</span></div>
-              </div>
-            </div>
-          )}
-
-          {/* Key positions — 值符/值使落宫, 旬空, 驿马 (the analysis anchors) */}
-          {hasProgrammaticData && (chart.zhiFuPalace || (chart.voidBranches && chart.voidBranches.length > 0)) && (
-            <div className="card-quiet rounded-xl p-3 sm:p-4 border border-gold/20">
-              <h3 className="text-gold font-serif text-sm mb-2 flex items-center gap-1.5">
-                <KeyPredictionIcon size={16} className="text-gold" />
-                <span>{T(lang, '關鍵落宮', 'Key Positions')}</span>
-              </h3>
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-1.5 sm:gap-2 text-[11px] sm:text-xs">
-                <div><span className="text-[var(--text-muted)]">{T(lang, '值符落宮：', '值符 @ ')}</span><span className="text-yellow-300">{chart.zhiFu}{chart.zhiFuPalace ? ` · ${chart.zhiFuPalace}` : ''}</span></div>
-                <div><span className="text-[var(--text-muted)]">{T(lang, '值使落宮：', '值使 @ ')}</span><span className="text-blue-300">{chart.zhiShi}{chart.zhiShiPalace ? ` · ${chart.zhiShiPalace}` : ''}</span></div>
-                <div><span className="text-[var(--text-muted)]">{T(lang, '旬空：', 'Void: ')}</span><span className="text-[var(--text-secondary)]">{chart.voidBranches && chart.voidBranches.length ? chart.voidBranches.join('') : '—'}{chart.voidPalaces && chart.voidPalaces.length ? `（${chart.voidPalaces.join('、')}）` : ''}</span></div>
-                <div><span className="text-[var(--text-muted)]">{T(lang, '驛馬：', 'Horse: ')}</span><span className="text-[var(--text-secondary)]">{chart.horseBranch || '—'}{chart.horsePalace ? `（${chart.horsePalace}）` : ''}</span></div>
-              </div>
-            </div>
-          )}
-
-          {/* Patterns */}
-          {chart?.patterns && chart.patterns.length > 0 && (
-            <div className="card-quiet rounded-xl p-3 sm:p-4 border border-gold/20">
-              <h3 className="text-gold font-serif text-sm mb-2 flex items-center gap-1.5">
-                <SparkleIcon size={16} className="text-gold" />
-                <span>{T(lang, '奇門格局', 'Patterns')}</span>
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {chart.patterns.map((p, i) => (
-                  <span key={i} className={`group relative px-2 py-1 rounded-lg border text-xs font-medium cursor-default ${p.type === 'auspicious' ? 'border-green-400/30 bg-green-400/10 text-green-300' : p.type === 'inauspicious' ? 'border-red-400/30 bg-red-400/10 text-red-300' : 'border-yellow-400/30 bg-yellow-400/10 text-yellow-300'}`}>
-                    {p.name}{p.palace && <span className="text-[var(--text-muted)] ml-1">@{p.palace}</span>}
-                    <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-1 px-2 py-1 bg-[var(--bg-surface)] border border-gold/30 rounded text-[var(--text-secondary)] text-[10px] whitespace-nowrap opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none z-50 max-w-[200px] text-wrap shadow-lg">{p.description}</span>
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* 9-Palace Grid */}
+    <div className="space-y-2">
+      {/* ═══ ① CHART — Unified Oriental Sanctuary Chart Card: Vivid 3x3 Luoshu Grid First, Inspector & Metadata Footer Below ═══ */}
+      <div className="oriental-sanctuary-card p-5 sm:p-6 mb-5">
+        <div className="space-y-5">
+          {/* Vivid 3×3 Spatial Luoshu Palace Grid */}
           {hasProgrammaticData && chart.grid ? (
-            <div className="card-quiet rounded-xl p-3 sm:p-5 border border-gold/20">
-              <h3 className="text-gold font-serif text-sm mb-3">{T(lang, '九宮盤', 'Nine Palace Chart')}</h3>
-              <div className="grid grid-cols-3 gap-[2px] sm:gap-1 bg-gold/10 rounded-lg overflow-hidden">
-                {chart.grid.map((row, ri) =>
-                  row.map((palace, ci) => {
-                    if (!palace) return <div key={`${ri}-${ci}`} className="bg-[var(--accent-bg)] p-2" />
-                    const isCenter = palace.number === 5
+            <div className="grid grid-cols-3 rounded-xl overflow-hidden border border-[var(--card-border)] bg-gold/15 gap-[1px]">
+              {chart.grid.map((row, ri) =>
+                row.map((palace, ci) => {
+                  if (!palace) return <div key={`${ri}-${ci}`} className="bg-[var(--bg-surface)] p-3 min-h-[118px]" />
+                  const isCenter = palace.number === 5
+                  const isSelected = selectedPalace?.number === palace.number
+                  const isVoid = Boolean(chart.voidPalaces?.some(vp => palaceMatchesRef(palace, vp)))
+                  const isHorse = palaceMatchesRef(palace, chart.horsePalace)
+                  const isInquiry = palaceMatchesRef(palace, d.palace?.inquiry)
+                  const isOutcome = !isInquiry && palaceMatchesRef(palace, d.palace?.outcome)
+
+                  if (isCenter) {
                     return (
-                      <div key={`${ri}-${ci}`} role="button" tabIndex={0} onKeyDown={e => { if (e.key === 'Enter') setSelectedPalace(selectedPalace?.number === palace.number ? null : palace) }} onClick={() => setSelectedPalace(selectedPalace?.number === palace.number ? null : palace)}
-                        className={`bg-[var(--accent-bg)] p-1.5 sm:p-2.5 cursor-pointer transition-all hover:bg-gold/5 min-h-[80px] sm:min-h-[100px] ${selectedPalace?.number === palace.number ? 'ring-1 ring-gold/50' : ''} ${isCenter ? 'bg-gold/10' : ''}`}>
-                        <div className="flex items-center justify-between mb-1">
-                          <span className="text-[var(--text-muted)] text-[9px] sm:text-[10px]">{palace.direction}</span>
-                          <span className="text-[var(--text-muted)] text-[9px]">{palace.name}</span>
+                      <button
+                        key={`${ri}-${ci}`}
+                        type="button"
+                        onClick={() => setSelectedPalace(isSelected ? null : palace)}
+                        className={`relative p-3 sm:p-4 min-h-[118px] flex flex-col items-center justify-center text-center cursor-pointer overflow-hidden transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/80 ${
+                          isSelected ? 'bg-gold/15 ring-1 ring-inset ring-gold' : 'bg-[var(--bg-primary)] hover:bg-gold/5'
+                        }`}
+                      >
+                        <svg className="absolute inset-0 w-full h-full pointer-events-none opacity-60" viewBox="0 0 120 120" aria-hidden="true">
+                          <circle cx="60" cy="60" r="42" fill="none" stroke="var(--card-border)" strokeWidth="0.9" strokeDasharray="2 3" />
+                          <line x1="60" y1="12" x2="60" y2="108" stroke="var(--card-border)" strokeWidth="0.7" opacity="0.55" />
+                          <line x1="12" y1="60" x2="108" y2="60" stroke="var(--card-border)" strokeWidth="0.7" opacity="0.55" />
+                        </svg>
+                        <div className="relative z-10 space-y-1">
+                          <div className="text-[11px] text-[var(--text-muted)]">{palace.name}</div>
+                          {chart.roundLabel && (
+                            <div className="font-serif text-sm sm:text-base font-semibold text-gold">{chart.roundLabel}</div>
+                          )}
+                          {palace.star && (
+                            <div className="text-[11px] text-[var(--text-secondary)]">{palace.star}</div>
+                          )}
                         </div>
-                        {palace.divinity && <div className={`text-[10px] sm:text-xs ${divinityColor[palace.divinity] || 'text-[var(--text-muted)]'}`}>{palace.divinity}</div>}
-                        {palace.door && <div className={`text-[11px] sm:text-sm font-serif font-semibold ${doorColor[palace.door] || 'text-gold'}`}>{palace.door}</div>}
-                        {palace.star && <div className="text-[10px] sm:text-xs text-[var(--text-secondary)]">{palace.star}</div>}
-                        <div className="flex items-center gap-1 mt-0.5">
-                          {palace.heavenStem && <span className="text-[9px] sm:text-[10px] text-gold/70">{T(lang, '天', 'H')}{palace.heavenStem}</span>}
-                          {palace.earthStem && <span className="text-[9px] sm:text-[10px] text-orange-400/60">{T(lang, '地', 'E')}{palace.earthStem}</span>}
+                      </button>
+                    )
+                  }
+
+                  const doorPill = QIMEN_DOOR_PILL[palace.door] || 'border-gold/25 bg-gold/10 text-gold'
+
+                  return (
+                    <button
+                      key={`${ri}-${ci}`}
+                      type="button"
+                      onClick={() => setSelectedPalace(isSelected ? null : palace)}
+                      className={`relative p-2.5 sm:p-3.5 text-left min-h-[118px] flex flex-col justify-between cursor-pointer overflow-hidden transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-gold/80 ${
+                        isSelected ? 'bg-gold/15 ring-1 ring-inset ring-gold' : 'bg-[var(--bg-surface)] hover:bg-gold/5'
+                      }`}
+                    >
+                      {/* Classical Luoshu numeral watermark */}
+                      <span
+                        className="font-serif absolute right-2 bottom-0.5 text-4xl font-bold pointer-events-none select-none opacity-[0.06] text-gold"
+                        aria-hidden="true"
+                      >
+                        {LUOSHU_NUMERAL[palace.number] || palace.number}
+                      </span>
+
+                      {/* Top: Trigram + Direction + Real Role/Void/Horse badges */}
+                      <div className="relative z-10 flex items-center justify-between gap-1 text-[10px] sm:text-[11px]">
+                        <span className="text-[var(--text-muted)] truncate">
+                          <span className="text-gold mr-1">{PALACE_TRIGRAM[palace.number] || ''}</span>
+                          {palace.direction}
+                        </span>
+                        <div className="flex items-center gap-1 flex-shrink-0">
+                          {isInquiry && (
+                            <span className="px-1.5 rounded text-[10px] font-medium bg-[#2d1f0e] text-[#faf8f0] dark:bg-[#d4a853] dark:text-[#181105]">
+                              {T(lang, '問事', 'Q')}
+                            </span>
+                          )}
+                          {isOutcome && (
+                            <span className="px-1.5 rounded text-[10px] font-medium border border-gold/40 bg-gold/15 text-gold">
+                              {T(lang, '結果', 'Out')}
+                            </span>
+                          )}
+                          {isVoid && (
+                            <span className="px-1 rounded text-[10px] border border-rose-700/25 dark:border-rose-400/30 bg-rose-700/10 dark:bg-rose-400/15 text-rose-800 dark:text-rose-300" title={T(lang, '旬空', 'Void')}>
+                              ○{T(lang, '空', 'V')}
+                            </span>
+                          )}
+                          {isHorse && (
+                            <span className="px-1 rounded text-[10px] border border-sky-700/25 dark:border-sky-400/30 bg-sky-700/10 dark:bg-sky-400/15 text-sky-800 dark:text-sky-300" title={T(lang, '驛馬', 'Horse')}>
+                              {T(lang, '馬', 'H')}
+                            </span>
+                          )}
                         </div>
                       </div>
-                    )
-                  })
-                )}
-              </div>
+
+                      {/* Middle: Left = Divinity / Colored Door Plate / Star | Right = Classical Stacked Heaven & Earth Stems */}
+                      <div className="relative z-10 flex items-center justify-between gap-2 my-1.5">
+                        <div className="space-y-0.5 min-w-0">
+                          {palace.divinity && (
+                            <div className={`text-[11px] font-medium ${QIMEN_DIVINITY_TEXT[palace.divinity] || 'text-[var(--text-secondary)]'}`}>
+                              {palace.divinity}
+                            </div>
+                          )}
+                          {palace.door && (
+                            <div>
+                              <span className={`inline-block px-2 py-0.5 rounded-md border font-serif text-xs sm:text-sm font-semibold ${doorPill}`}>
+                                {palace.door}
+                              </span>
+                            </div>
+                          )}
+                          {palace.star && (
+                            <div className="text-[11px] text-[var(--text-muted)]">{palace.star}</div>
+                          )}
+                        </div>
+
+                        {(palace.heavenStem || palace.earthStem) && (
+                          <div className="flex flex-col items-center justify-center pl-2 border-l border-gold/15 text-center flex-shrink-0">
+                            <span className="font-serif text-sm sm:text-base font-bold text-gold leading-tight" title={T(lang, '天盤干', 'Heaven Stem')}>
+                              {palace.heavenStem || '—'}
+                            </span>
+                            <span className="text-[9px] text-[var(--text-muted)] leading-none my-0.5">
+                              {T(lang, '天/地', 'H/E')}
+                            </span>
+                            <span className="font-serif text-xs sm:text-sm font-medium text-[var(--text-secondary)] leading-tight" title={T(lang, '地盤干', 'Earth Stem')}>
+                              {palace.earthStem || '—'}
+                            </span>
+                          </div>
+                        )}
+                      </div>
+
+                      {/* Bottom: Palace Name */}
+                      <div className="relative z-10 text-[10px] sm:text-[11px] text-[var(--text-muted)]">
+                        {palace.name}
+                      </div>
+                    </button>
+                  )
+                })
+              )}
             </div>
           ) : (
-            <div className="card-quiet rounded-xl p-5 border border-gold/20">
-              <div className="flex items-center justify-between mb-4">
-                <h3 className="text-gold font-serif">{T(lang, '奇門格局', 'Qi Men Formation')}</h3>
-                <span className={`px-3 py-1 rounded-full border text-sm font-semibold ${ocClass}`}>{oc}</span>
-              </div>
-              <div className="flex flex-wrap justify-center gap-2">
-                {[
-                  { label: T(lang, '问事宫', 'Inquiry'), value: d.palace?.inquiry },
-                  { label: T(lang, '结果宫', 'Outcome'), value: d.palace?.outcome },
-                  { label: T(lang, '值符神', 'Divinity'), value: d.palace?.god },
-                  { label: T(lang, '值符星', 'Star'), value: d.palace?.star },
-                  { label: T(lang, '当值门', 'Door'), value: d.palace?.door },
-                ].map(({ label, value }) => (
-                  <div key={label} className="rounded-lg border border-gold/20 bg-gold/5 px-3 py-2 text-center min-w-[60px]">
-                    <div className="text-[var(--text-muted)] text-[10px] mb-0.5 whitespace-nowrap">{label}</div>
-                    <div className="text-gold font-serif text-xs sm:text-sm whitespace-nowrap">{value || '—'}</div>
-                  </div>
-                ))}
-              </div>
+            <div className="grid grid-cols-2 sm:grid-cols-5 gap-2.5 text-center text-xs">
+              {[
+                { label: T(lang, '問事宮', 'Inquiry'), value: d.palace?.inquiry },
+                { label: T(lang, '結果宮', 'Outcome'), value: d.palace?.outcome },
+                { label: T(lang, '值符神', 'Divinity'), value: d.palace?.god },
+                { label: T(lang, '值符星', 'Star'), value: d.palace?.star },
+                { label: T(lang, '當值門', 'Door'), value: d.palace?.door },
+              ].map(({ label, value }) => (
+                <div key={label} className="rounded-lg border border-gold/15 bg-[var(--accent-bg)] p-2.5">
+                  <div className="text-[var(--text-muted)] text-[11px] mb-0.5">{label}</div>
+                  <div className="text-[var(--text-primary)] font-serif font-medium">{value || '—'}</div>
+                </div>
+              ))}
             </div>
           )}
 
-          {/* Selected Palace Detail */}
+          {/* Selected Palace Structured 4-Cell Inspector (100% Real Data, Zero In-Chart Master Buttons) */}
           <AnimatePresence>
-            {selectedPalace && (
-              <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} exit={{ opacity: 0, height: 0 }}
-                className="card-mystic-l1 rounded-xl p-4 overflow-hidden">
-                <div className="flex items-center justify-between mb-3">
-                  <h3 className="text-gold-light font-serif">{selectedPalace.name} · {selectedPalace.direction}</h3>
-                  <button onClick={() => setSelectedPalace(null)} className="text-[var(--text-muted)] text-xs hover:text-[var(--text-secondary)]">{T(lang, '收起', 'Close')}</button>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-sm">
-                  {[
-                    { label: T(lang, '八神', 'Divinity'), value: selectedPalace.divinity, color: divinityColor[selectedPalace.divinity] },
-                    { label: T(lang, '八門', 'Door'), value: selectedPalace.door, color: doorColor[selectedPalace.door] },
-                    { label: T(lang, '九星', 'Star'), value: selectedPalace.star },
-                  ].map(item => (
-                    <div key={item.label} className="rounded-lg border border-gold/20 bg-gold/5 p-2 text-center">
-                      <div className="text-[var(--text-muted)] text-[10px] mb-1">{item.label}</div>
-                      <div className={`font-serif ${item.color || 'text-[var(--text-secondary)]'}`}>{item.value || '—'}</div>
-                    </div>
-                  ))}
-                  <div className="rounded-lg border border-gold/20 bg-gold/5 p-2 text-center">
-                    <div className="text-[var(--text-muted)] text-[10px] mb-1">{T(lang, '天干', 'Stems')}</div>
-                    <div className="font-serif"><span className="text-gold">{T(lang, '天', 'H')}{selectedPalace.heavenStem}</span>{' '}<span className="text-orange-400">{T(lang, '地', 'E')}{selectedPalace.earthStem}</span></div>
+            {selectedPalace && (() => {
+              const matchedPatterns = (chart?.patterns || []).filter(p => palaceMatchesRef(selectedPalace, p.palace))
+              return (
+                <motion.div
+                  initial={{ opacity: 0, y: 6 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -6 }}
+                  className="p-4 rounded-xl border border-gold/20 bg-[var(--accent-bg)] space-y-3 text-xs"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <h4 className="font-serif text-sm font-semibold text-[var(--text-primary)]">
+                      {PALACE_TRIGRAM[selectedPalace.number] || ''} {selectedPalace.name} · {selectedPalace.direction}
+                    </h4>
+                    <button
+                      type="button"
+                      onClick={() => setSelectedPalace(null)}
+                      className="text-xs text-[var(--text-muted)] hover:text-[var(--text-primary)] cursor-pointer px-1.5 py-0.5 rounded"
+                    >
+                      {T(lang, '收起', 'Close')}
+                    </button>
                   </div>
-                </div>
-
-                {/* Master Consultation Trigger */}
-                <div className="pt-3 mt-3 border-t border-gold/20 flex items-center justify-between flex-wrap gap-2">
-                  <p className="text-[11px] text-[var(--text-muted)] font-serif">
-                    {T(lang, '欲知此宮落位對所問之事的生剋感應與轉機？', "Seek Master XuanJi's insight on this palace?")}
-                  </p>
-                  <button
-                    onClick={() => handleAskMasterAboutPalace(selectedPalace)}
-                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-serif font-medium shadow-md transition-all hover:scale-[1.02] active:scale-[0.98] cursor-pointer"
-                    style={{ backgroundColor: 'var(--gold)', color: '#0a0f1e' }}
-                  >
-                    <MasterSageIcon size={14} />
-                    <span>{T(lang, `向玄機大師推求【${selectedPalace.name}】`, `Ask Master about ${selectedPalace.name}`)}</span>
-                  </button>
-                </div>
-              </motion.div>
-            )}
+                  <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                    <div className="rounded-lg border border-gold/15 bg-[var(--bg-surface)] p-2">
+                      <div className="text-[var(--text-muted)] text-[11px] mb-0.5">{T(lang, '八神', 'Divinity')}</div>
+                      <div className={`font-serif text-sm font-medium ${QIMEN_DIVINITY_TEXT[selectedPalace.divinity] || 'text-[var(--text-primary)]'}`}>
+                        {selectedPalace.divinity || '—'}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-gold/15 bg-[var(--bg-surface)] p-2">
+                      <div className="text-[var(--text-muted)] text-[11px] mb-0.5">{T(lang, '八門', 'Door')}</div>
+                      <div className={`font-serif text-sm font-semibold ${QIMEN_DOOR_TEXT[selectedPalace.door] || 'text-gold'}`}>
+                        {selectedPalace.door || '—'}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-gold/15 bg-[var(--bg-surface)] p-2">
+                      <div className="text-[var(--text-muted)] text-[11px] mb-0.5">{T(lang, '九星', 'Star')}</div>
+                      <div className="font-serif text-sm font-medium text-[var(--text-primary)]">
+                        {selectedPalace.star || '—'}
+                      </div>
+                    </div>
+                    <div className="rounded-lg border border-gold/15 bg-[var(--bg-surface)] p-2">
+                      <div className="text-[var(--text-muted)] text-[11px] mb-0.5">{T(lang, '天干', 'Stems')}</div>
+                      <div className="font-serif text-sm">
+                        <span className="text-gold font-semibold">{T(lang, '天', 'H')}{selectedPalace.heavenStem || '—'}</span>
+                        {' '}
+                        <span className="text-[var(--text-secondary)]">{T(lang, '地', 'E')}{selectedPalace.earthStem || '—'}</span>
+                      </div>
+                    </div>
+                  </div>
+                  {matchedPatterns.length > 0 && (
+                    <div className="pt-2 border-t border-gold/10 space-y-1">
+                      {matchedPatterns.map((mp, idx) => (
+                        <div key={idx} className="text-[var(--text-secondary)] leading-relaxed">
+                          <span className="font-medium text-gold">{mp.name}：</span>
+                          {mp.description}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </motion.div>
+              )
+            })()}
           </AnimatePresence>
 
-          {/* Formation Elements summary */}
+          {/* Chart Metadata & Formation Footer — anchored cleanly below the 3×3 grid */}
           {hasProgrammaticData && (
-            <div className="card-quiet rounded-xl p-4 border border-gold/20">
-              <h3 className="text-gold font-serif text-sm mb-3">{T(lang, '格局要素', 'Formation Elements')}</h3>
-              <div className="flex flex-wrap justify-center gap-2">
+            <div className="pt-2 space-y-3.5 text-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[var(--text-muted)]">
+                  {(chart.voidBranches?.length || chart.voidPalaces?.length) ? (
+                    <span>
+                      {T(lang, '旬空：', 'Void: ')}
+                      <span className="text-[var(--text-secondary)]">
+                        {chart.voidBranches?.join('') || '—'}
+                        {chart.voidPalaces?.length ? `（${chart.voidPalaces.join('、')}）` : ''}
+                      </span>
+                    </span>
+                  ) : null}
+                  {chart.horseBranch && (
+                    <span>
+                      {T(lang, '驛馬：', 'Horse: ')}
+                      <span className="text-[var(--text-secondary)]">
+                        {chart.horseBranch}{chart.horsePalace ? `（${chart.horsePalace}）` : ''}
+                      </span>
+                    </span>
+                  )}
+                </div>
+
+                {chart.patterns && chart.patterns.length > 0 && (
+                  <div className="flex flex-wrap gap-1.5">
+                    {chart.patterns.map((p, i) => (
+                      <span
+                        key={i}
+                        title={p.description}
+                        className={`px-2 py-0.5 rounded-md border text-[11px] font-medium cursor-default ${
+                          p.type === 'auspicious'
+                            ? 'border-emerald-700/25 dark:border-emerald-400/30 bg-emerald-700/10 dark:bg-emerald-400/10 text-emerald-800 dark:text-emerald-300'
+                            : p.type === 'inauspicious'
+                            ? 'border-rose-700/25 dark:border-rose-400/30 bg-rose-700/10 dark:bg-rose-400/10 text-rose-800 dark:text-rose-300'
+                            : 'border-amber-700/25 dark:border-amber-400/30 bg-amber-700/10 dark:bg-amber-400/10 text-amber-800 dark:text-amber-300'
+                        }`}
+                      >
+                        {p.name}{p.palace ? <span className="opacity-75 ml-1">@{p.palace}</span> : null}
+                      </span>
+                    ))}
+                  </div>
+                )}
+              </div>
+
+              <div className="grid grid-cols-2 sm:grid-cols-5 gap-3 text-center">
                 {[
-                  { label: T(lang, '问事宫', 'Inquiry'), value: d.palace?.inquiry },
-                  { label: T(lang, '结果宫', 'Outcome'), value: d.palace?.outcome },
+                  { label: T(lang, '問事宮', 'Inquiry'), value: d.palace?.inquiry },
+                  { label: T(lang, '結果宮', 'Outcome'), value: d.palace?.outcome },
                   { label: T(lang, '值符', 'Duty Star'), value: chart.zhiFu },
                   { label: T(lang, '值使', 'Duty Door'), value: chart.zhiShi },
-                  { label: T(lang, '当值门', 'Door'), value: d.palace?.door },
+                  { label: T(lang, '當值門', 'Door'), value: d.palace?.door },
                 ].map(({ label, value }) => (
-                  <div key={label} className="rounded-lg border border-gold/20 bg-gold/5 p-2 text-center">
-                    <div className="text-[var(--text-muted)] text-[10px] mb-0.5">{label}</div>
-                    <div className="text-gold font-serif text-xs sm:text-sm">{value || '—'}</div>
+                  <div key={label}>
+                    <div className="text-[var(--text-muted)] text-[11px] mb-0.5">{label}</div>
+                    <div className="text-[var(--text-primary)] font-serif font-medium">{value || '—'}</div>
                   </div>
                 ))}
               </div>
             </div>
           )}
         </div>
-      </SectionDrawer>
+      </div>
 
       {/* ═══ ② OVERVIEW — situation, always visible ═══ */}
       {(() => {
         const content = d.sections?.situation
         const hasContent = typeof content === 'string' && content.trim().length > 0
         return (
-          <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.04 }}
-            className={`px-1 sm:px-2 transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}>
-            <h3 className="text-gold font-serif text-base mb-3 flex items-center gap-2">
-              <QiMenIcon size={18} />
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.04 }}
+            className={`pt-1 pb-4 transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}
+          >
+            <h3 className="font-serif text-base font-medium text-[var(--text-primary)] mb-2 flex items-center gap-2">
+              <span className="text-gold"><QiMenIcon size={17} /></span>
               <span>{T(lang, '當前局勢', 'Current Situation')}</span>
             </h3>
-            <div className="text-[var(--text-secondary)] text-base leading-relaxed ziwei-markdown break-words">
+            <div className="text-[var(--text-secondary)] text-[15px] leading-[1.72] ziwei-markdown break-words">
               {hasContent ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
               ) : streaming ? (
@@ -275,20 +368,17 @@ export default function QimenResult({ data, isShared, rawResult, readingId, chat
         )
       })()}
 
-      {/* ═══ ③ ANALYSIS SECTIONS — drawers ═══ */}
-      <div className="space-y-2">
-        <StreamingSection icon={<KeyPredictionIcon size={16} className="text-gold" />} title={T(lang, '事態走向', 'Trend')} content={d.sections?.trend} streaming={streaming} dotAnimName="dotPulseQM" />
-        <StreamingSection icon={<SunMoonIcon size={16} isDark={true} color="var(--gold)" />} title={T(lang, '最佳時機', 'Best Timing')} content={d.sections?.timing} streaming={streaming} dotAnimName="dotPulseQM" />
-        <StreamingSection icon={<SparkleIcon size={16} className="text-gold" />} title={T(lang, '行動策略', 'Strategy')} content={d.sections?.strategy} streaming={streaming} dotAnimName="dotPulseQM" />
-      </div>
-      <style jsx global>{`
-        @keyframes dotPulseQM {
-          0%, 80%, 100% { opacity: 0.2; transform: scale(0.8); }
-          40% { opacity: 1; transform: scale(1); }
-        }
-      `}</style>
+      {/* ═══ ③ ANALYSIS SECTIONS — Plan A 2-Column Editorial Matrix ═══ */}
+      <EditorialSectionMatrix
+        streaming={streaming}
+        items={[
+          { key: 'trend', icon: <KeyPredictionIcon size={16} className="text-gold" />, title: T(lang, '事態走向', 'Trend'), content: d.sections?.trend },
+          { key: 'timing', icon: <SunMoonIcon size={16} isDark={true} color="var(--gold)" />, title: T(lang, '最佳時機', 'Best Timing'), content: d.sections?.timing },
+          { key: 'strategy', icon: <SparkleIcon size={16} className="text-gold" />, title: T(lang, '行動策略', 'Strategy'), content: d.sections?.strategy },
+        ]}
+      />
 
-      {/* ═══ ④ FOOTER — advice + lucky info + QA ═══ */}
+      {/* ═══ ④ FOOTER — advice (Auspicious Time & Direction moved to title PersonInfoHeader) + QA ═══ */}
       <StreamingKeyAdvice
         title={T(lang, '核心建議', 'Key Advice')}
         icon={<SparkleIcon size={16} className="text-gold" />}
@@ -297,9 +387,6 @@ export default function QimenResult({ data, isShared, rawResult, readingId, chat
         delay={0.08}
       />
 
-      <StreamingLuckyInfo luckyInfo={d.luckyInfo} streaming={streaming} delay={0.1} mode="grid" />
-
-      {/* Reveal Q&A only after streaming completes (consistent with V2 results). */}
       {!streaming && <XuanjiChatCard readingResult={rawResult || ''} readingType="qimen" readingId={readingId} isShared={isShared} chatMessages={chatMessages} delay={0.12} />}
     </div>
   )

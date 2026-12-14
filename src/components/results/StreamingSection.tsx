@@ -54,7 +54,7 @@ export default function StreamingSection({
         </span>
       ) : undefined}
     >
-      <div className={`text-[var(--text-secondary)] text-base leading-relaxed ziwei-markdown overflow-x-auto break-words transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}>
+      <div className={`text-[var(--text-secondary)] text-[15px] leading-[1.72] ziwei-markdown overflow-x-auto break-words transition-all duration-500 ${streaming && !hasContent ? 'blur-[6px] opacity-60 select-none' : ''}`}>
         {hasContent ? (
           <ReactMarkdown remarkPlugins={[remarkGfm, remarkCjkFriendly]}>{content!}</ReactMarkdown>
         ) : streaming ? (

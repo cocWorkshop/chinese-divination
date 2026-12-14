@@ -20,27 +20,26 @@ interface BackButtonProps {
   fallbackHref?: string
   /** Override the default localized "Back" label. */
   label?: string
-  /** Visual appearance style */
-  variant?: 'pill' | 'subtle' | 'default'
+  /** Visual appearance style — defaults to Plan A ('minimal' frameless serif). */
+  variant?: 'minimal' | 'pill' | 'subtle' | 'default'
   /**
    * Pin to the top-left corner of the viewport instead of rendering inline.
-   * Useful on pages that don't already have a top-left slot for it.
    */
   fixed?: boolean
   className?: string
 }
 
 /**
- * Universal oriental back button. Drop it at the top-left of any page that needs a
- * "go back" affordance. By default it navigates through browser history;
- * pass `href` to force a specific destination.
+ * Universal minimalist oriental back button (Plan A).
+ * Always anchored top-left on inner pages: quiet serif text at rest,
+ * revealing a soft gold tint and gentle leftward arrow slide on hover.
  */
 export default function BackButton({
   onClick,
   href,
   fallbackHref = '/',
   label,
-  variant = 'default',
+  variant = 'minimal',
   fixed = false,
   className = '',
 }: BackButtonProps) {
@@ -65,18 +64,21 @@ export default function BackButton({
     }
   }
 
-  const text = label ?? (T(lang, '返回', 'Back'))
+  const text = label ?? T(lang, '返回', 'Back')
 
-  let baseStyle = 'inline-flex items-center gap-1.5 text-xs font-serif transition-all min-h-[36px] select-none cursor-pointer'
+  let baseStyle =
+    'group inline-flex items-center gap-1.5 text-[13px] font-serif transition-all min-h-[34px] select-none cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70'
+
   if (variant === 'pill') {
-    baseStyle += ' px-3.5 py-1.5 rounded-full border border-[rgba(212,168,83,0.25)] bg-[rgba(212,168,83,0.06)] hover:bg-[rgba(212,168,83,0.15)] text-[var(--gold)] hover:shadow-[0_0_12px_rgba(212,168,83,0.15)] active:scale-[0.98]'
-  } else if (variant === 'subtle') {
-    baseStyle += ' py-1 text-[var(--text-muted)] hover:text-[var(--gold)]'
+    baseStyle +=
+      ' px-3 py-1 rounded-full border border-gold/25 bg-surface/80 text-foreground/75 hover:border-gold/50 hover:text-gold hover:bg-gold/10 active:scale-[0.98]'
   } else {
-    baseStyle += ' px-3 py-1.5 rounded-lg border border-[rgba(212,168,83,0.25)] bg-[rgba(212,168,83,0.06)] hover:bg-[rgba(212,168,83,0.12)] text-[var(--gold)] active:scale-[0.98]'
+    // Plan A canonical style ('minimal', 'subtle', 'default'): frameless quiet serif
+    baseStyle +=
+      ' px-2 py-1 -ml-2 rounded-lg text-[var(--text-muted)] hover:text-[var(--gold)] hover:bg-gold/10 active:scale-[0.98]'
   }
 
-  const fixedStyle = fixed ? 'fixed top-20 left-3 sm:left-4 z-40 shadow-lg' : ''
+  const fixedStyle = fixed ? 'fixed top-20 left-3 sm:left-4 z-40' : ''
 
   return (
     <button
@@ -85,7 +87,12 @@ export default function BackButton({
       aria-label={text}
       className={`${baseStyle} ${fixedStyle} ${className}`}
     >
-      <span aria-hidden className="text-sm leading-none font-sans">←</span>
+      <span
+        aria-hidden="true"
+        className="text-sm leading-none font-sans transition-transform duration-150 group-hover:-translate-x-0.5"
+      >
+        ←
+      </span>
       <span>{text}</span>
     </button>
   )

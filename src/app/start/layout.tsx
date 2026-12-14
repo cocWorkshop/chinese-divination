@@ -11,14 +11,12 @@
  * ~180ms. Subtle — not flashy — to keep the ceremonial mood.
  */
 
-import Starfield from '@/components/start/Starfield'
 import StepIndicator from '@/components/start/StepIndicator'
 import FunnelPageFade from '@/components/start/FunnelPageFade'
 
 export default function StartLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="relative min-h-[100dvh] overflow-hidden">
-      <Starfield />
       <div className="relative z-10 flex flex-col min-h-[100dvh]">
         <StepIndicator />
         <FunnelPageFade>{children}</FunnelPageFade>

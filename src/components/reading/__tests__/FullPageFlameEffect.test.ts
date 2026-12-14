@@ -61,40 +61,36 @@ describe('FullPageFlameEffect', () => {
     expect(fired).toBe(true)
   })
 
-  it('scopes flame overlay strictly within the reading result region rather than fixed full-viewport', () => {
+  it('applies flame overlay across the full reading viewport while respecting navbar and docked Master panel', () => {
     const flamePath = path.resolve(__dirname, '../FullPageFlameEffect.tsx')
     const content = fs.readFileSync(flamePath, 'utf-8')
 
-    // Must not render as a full-screen fixed overlay above navbar & Master dock
-    expect(content).not.toContain('fixed inset-0')
-    expect(content).not.toContain('z-[9999]')
-    expect(content).not.toContain("'105vh'")
-    expect(content).not.toContain("'-10vh'")
-
-    // Must lock to parent container bounds using overflow-clip (preserving sticky children)
-    expect(content).toContain('absolute inset-0 rounded-[inherit] pointer-events-none z-30 overflow-clip select-none')
+    // Full-page viewport flame matching frameless Sanctuary canvas, offset below navbar and left of docked Master panel
+    expect(content).toContain('fixed inset-0 top-16')
+    expect(content).toContain('[.workspace-docked_&]:lg:right-[440px]')
+    expect(content).toContain('pointer-events-none z-40 overflow-hidden select-none')
     expect(content).toContain("top: '102%'")
     expect(content).toContain("top: '-8%'")
-    expect(content).toContain('sticky top-[35vh]')
   })
 
-  it('uses dual-theme accessible tokens on the consecration banner', () => {
+  it('keeps the flame effect purely visual without a centered text popup banner', () => {
     const flamePath = path.resolve(__dirname, '../FullPageFlameEffect.tsx')
     const content = fs.readFileSync(flamePath, 'utf-8')
 
-    expect(content).toContain('oriental-sanctuary-card')
-    expect(content).toContain('text-[var(--text-secondary)]')
-    expect(content).not.toContain('text-foreground/75')
+    expect(content).not.toContain('玄機圓滿')
+    expect(content).not.toContain('天機推演圓滿')
+    expect(content).not.toContain('全盤氣數推演已成')
+    expect(content).not.toContain('stamp-vermillion')
   })
 
-  it('keeps ReadingResultCard, ReadingResultView, and PublicReadingClient sticky-compatible and region-anchored', () => {
+  it('keeps ReadingResultCard frameless with full-page streaming ripple and sticky-compatible overflow clipping', () => {
     const cardContent = fs.readFileSync(path.resolve(__dirname, '../../ReadingResultCard.tsx'), 'utf-8')
     const viewContent = fs.readFileSync(path.resolve(__dirname, '../../ReadingResultView.tsx'), 'utf-8')
     const publicContent = fs.readFileSync(path.resolve(__dirname, '../../../app/r/[token]/PublicReadingClient.tsx'), 'utf-8')
 
-    // Card acts as relative positioning anchor with overflow-x-clip (avoiding sticky traps)
-    expect(cardContent).toContain('card-quiet relative rounded-2xl')
-    expect(cardContent).toContain("'overflow-x-clip'")
+    // Frameless reading container + full-page streaming golden perimeter overlay
+    expect(cardContent).toContain('relative w-full max-w-full overflow-x-clip')
+    expect(cardContent).toContain('golden-ripple-fullpage fixed inset-0 top-16')
     expect(cardContent).not.toContain("'overflow-x-auto'")
 
     // Outer view must use overflow-x-clip rather than overflow-x-hidden to preserve position:sticky

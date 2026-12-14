@@ -1,8 +1,6 @@
 'use client'
 
 import { useState, useEffect } from 'react'
-import { useRouter } from 'next/navigation'
-import Link from 'next/link'
 import { motion } from 'framer-motion'
 import YinYangIcon from '@/components/YinYangIcon'
 import BackButton from '@/components/BackButton'
@@ -25,7 +23,6 @@ import CacheDialog from './components/CacheDialog'
  * difference, streaming, is handled inside that view via props).
  */
 export default function DivinationFlow() {
-  const router = useRouter()
   const { lang, info, type, loading, streaming, hasLLMContent, result } = useDivination()
 
   // One-render gate (formerly a role-tier check). Kept so the first paint
@@ -43,42 +40,31 @@ export default function DivinationFlow() {
 
   // Stages 1 & 2 — form / generating share the narrower form layout.
   return (
-    <div className={`flex flex-col py-6 sm:py-10 px-3 sm:px-4 max-w-4xl mx-auto w-full ${loading ? '' : 'min-h-[calc(100vh-4rem)]'}`}>
+    <div className={`flex flex-col py-5 sm:py-7 px-3 sm:px-4 max-w-3xl mx-auto w-full ${loading ? '' : 'min-h-[calc(100vh-4rem)]'}`}>
       <CacheDialog />
 
-      {/* Top Navigation Bar with BackButton & Breadcrumbs */}
-      {!showGenerating && (
-        <div className="flex items-center justify-between gap-3 mb-6">
-          <BackButton fallbackHref="/divination" label={T(lang, '返回大廳', 'Divinations')} variant="pill" />
-          <div className="flex items-center gap-1.5 text-xs text-foreground/50 font-serif">
-            <Link href="/divination" className="hover:text-gold transition-colors">
-              {T(lang, '占卜大廳', 'Divinations')}
-            </Link>
-            <span className="text-foreground/20">/</span>
-            <span className="text-gold/80">{T(lang, info.twName, info.enName)}</span>
-          </div>
-        </div>
-      )}
-
-      {/* Page header (type symbol + name). Hidden during the generating
-          stage so it doesn't sit redundantly above the animated loader. */}
+      {/* Unified Horizontal Header: Top-Left Minimal Back + Inline Icon & Title */}
       {!showGenerating && (
         <motion.div
-          initial={{ opacity: 0, y: -20 }}
+          initial={{ opacity: 0, y: -8 }}
           animate={{ opacity: 1, y: 0 }}
-          className="text-center mb-8 sm:mb-10"
+          transition={{ duration: 0.25 }}
+          className="flex flex-wrap items-center gap-3 mb-5"
         >
-          <div className="flex items-center justify-center mb-4">
-            <div className="w-16 h-16 rounded-2xl bg-surface/80 border border-gold/30 flex items-center justify-center shadow-lg shadow-gold/5 relative group">
-              <div className="absolute inset-0 rounded-2xl bg-gradient-to-b from-gold/10 to-transparent pointer-events-none" />
+          <BackButton fallbackHref="/divination" />
+          <span className="h-4 w-px bg-gold/25 shrink-0" aria-hidden="true" />
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-surface/85 border border-gold/25 flex items-center justify-center shrink-0">
               {type === 'iching' ? (
-                <YinYangIcon size={38} className="text-gold" />
+                <YinYangIcon size={18} className="text-gold" />
               ) : (
-                <DivinationIcon type={type} className="w-9 h-9 text-gold-light drop-shadow-md" />
+                <DivinationIcon type={type} className="w-4 h-4 text-gold" />
               )}
             </div>
+            <h1 className="text-xl sm:text-2xl font-serif text-gold font-medium tracking-wide truncate">
+              {T(lang, info.twName, info.enName)}
+            </h1>
           </div>
-          <h1 className="text-3xl font-serif text-gold tracking-wide">{T(lang, info.twName, info.enName)}</h1>
         </motion.div>
       )}
 

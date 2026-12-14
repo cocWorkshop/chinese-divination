@@ -5,12 +5,12 @@ import { z } from 'zod'
 import { auth } from '@/lib/auth'
 import { prisma } from '@/lib/prisma'
 import { completeLLM } from '@/lib/llm'
-import { jsonrepair } from 'jsonrepair'
 import { rateLimit } from '@/lib/rateLimiter'
 import {
   buildBaziAnnualFortunePrompt,
   buildZiweiAnnualFortunePrompt,
 } from '@/lib/divination/annualFortunePrompts'
+import { extractAnnualFortuneArray } from '@/lib/divination/annualFortuneParser'
 import type { AnnualFortuneYear } from '@/types/divination'
 import { isDaYunUnlocked } from '@/lib/baziCalculator'
 
@@ -30,45 +30,8 @@ const requestSchema = z.object({
     siHuaOverlay: z.string().optional(),
   }),
   lang: z.string().default('zh'),
+  force: z.boolean().optional(),
 })
-
-function extractJsonArray(rawText: string): AnnualFortuneYear[] | null {
-  const cleaned = rawText
-    .trim()
-    .replace(/^```(?:json)?\s*/i, '')
-    .replace(/\s*```$/i, '')
-    .trim()
-
-  // First direct parse
-  try {
-    const parsed = JSON.parse(cleaned)
-    if (Array.isArray(parsed)) return parsed as AnnualFortuneYear[]
-    if (parsed && typeof parsed === 'object') {
-      const arr = Object.values(parsed).find(v => Array.isArray(v))
-      if (arr) return arr as AnnualFortuneYear[]
-    }
-  } catch {
-    // Try jsonrepair
-    try {
-      const repaired = JSON.parse(jsonrepair(cleaned))
-      if (Array.isArray(repaired)) return repaired as AnnualFortuneYear[]
-      if (repaired && typeof repaired === 'object') {
-        const arr = Object.values(repaired).find(v => Array.isArray(v))
-        if (arr) return arr as AnnualFortuneYear[]
-      }
-    } catch {
-      // Regex extraction fallback
-      const match = cleaned.match(/\[\s*\{[\s\S]*\}\s*\]/)
-      if (match) {
-        try {
-          const mParsed = JSON.parse(jsonrepair(match[0]))
-          if (Array.isArray(mParsed)) return mParsed as AnnualFortuneYear[]
-        } catch { /* failed */ }
-      }
-    }
-  }
-  return null
-}
 
 export async function POST(
   req: NextRequest,
@@ -90,7 +53,7 @@ export async function POST(
     return NextResponse.json({ error: 'Invalid parameters', details: parsedBody.error.format() }, { status: 400 })
   }
 
-  const { type, decadeIndex, decadeInfo, lang } = parsedBody.data
+  const { type, decadeIndex, decadeInfo, lang, force } = parsedBody.data
 
   const reading = await prisma.reading.findFirst({
     where: { id, userId: session.user.id, deletedAt: null },
@@ -109,9 +72,9 @@ export async function POST(
 
   const decadeKey = `decade_${decadeIndex}`
 
-  // Check if already cached in reading.result
+  // Check if already cached in reading.result (bypass when caller explicitly requests re-channel via force=true)
   const existingFortunesMap = (readingData.detailedAnnualFortunes || {}) as Record<string, AnnualFortuneYear[]>
-  if (Array.isArray(existingFortunesMap[decadeKey]) && existingFortunesMap[decadeKey].length > 0) {
+  if (!force && Array.isArray(existingFortunesMap[decadeKey]) && existingFortunesMap[decadeKey].length > 0) {
     return NextResponse.json({
       success: true,
       decadeKey,
@@ -136,6 +99,7 @@ export async function POST(
   // Build prompt according to divination type
   let systemPrompt = ''
   let userPrompt = ''
+  let expectedYearCount = 10
 
   if (type === 'bazi') {
     const rawLiuNian = (Array.isArray(readingData.liuNian) ? readingData.liuNian : []) as {
@@ -169,10 +133,11 @@ export async function POST(
     })
     systemPrompt = prompts.systemPrompt
     userPrompt = prompts.userPrompt
+    expectedYearCount = effectiveYears.length
   } else {
     // Ziwei
     const rawLiuNian = (Array.isArray(readingData.liuNian) ? readingData.liuNian : []) as {
-      year: number; age: number; earthlyBranch?: string; huaLuPalace?: string; huaJiPalace?: string; isLucky?: boolean | null
+      year: number; age: number; earthlyBranch?: string; yearlyMutagen?: string[]; huaLuPalace?: string; huaJiPalace?: string; isLucky?: boolean | null
     }[]
 
     const decadeYears = rawLiuNian.filter(ln => ln.year >= decadeInfo.startYear && ln.year <= decadeInfo.endYear)
@@ -184,10 +149,11 @@ export async function POST(
           earthlyBranch: '',
         }))
 
+    const ziweiChart = (readingData.ziweiChart || {}) as Record<string, unknown>
     const prompts = buildZiweiAnnualFortunePrompt({
-      chartInfo: readingData.ziweiChart as any,
+      chartInfo: ziweiChart as any,
       formation: readingData.formation as any,
-      palaces: readingData.palaces as any,
+      palaces: (readingData.palaces || ziweiChart.palaces) as any,
       decadeInfo: {
         decadeIndex,
         ...decadeInfo,
@@ -197,16 +163,43 @@ export async function POST(
     })
     systemPrompt = prompts.systemPrompt
     userPrompt = prompts.userPrompt
+    expectedYearCount = effectiveYears.length
   }
 
   try {
-    const llmRes = await completeLLM({
+    // Annual fortune generation operates on pre-computed deterministic chart & 10-year tables.
+    // Using 'low' reasoning keeps chain-of-thought compact so it never starves the JSON output
+    // token budget (previously 'high' reasoning on DeepSeek could eat all 18,000 tokens -> empty content).
+    const firstRes = await completeLLM({
       endpoint: 'divination',
+      reasoningEffort: 'low',
+      responseFormat: { type: 'json_object' },
       systemPrompt,
       messages: [{ role: 'user', content: userPrompt }],
     })
 
-    const fortunes = extractJsonArray(llmRes.content || '')
+    const minCompleteCount = Math.max(1, Math.min(expectedYearCount, 8))
+    let fortunes = extractAnnualFortuneArray(firstRes.content || '')
+
+    // If the model still exhausted its token budget or emitted incomplete/unparseable JSON, retry ONCE
+    // with reasoning disabled so the full token budget goes directly into all 10 years of JSON output.
+    if (!fortunes || fortunes.length < minCompleteCount) {
+      console.warn(
+        `[annual-fortune] initial parse incomplete (type=${type} readingId=${id} decade=${decadeIndex} parsed=${fortunes?.length || 0}/${expectedYearCount} contentLen=${(firstRes.content || '').length}) — retrying with reasoningEffort=off`,
+      )
+      const retryRes = await completeLLM({
+        endpoint: 'divination',
+        reasoningEffort: 'off',
+        responseFormat: { type: 'json_object' },
+        systemPrompt,
+        messages: [{ role: 'user', content: userPrompt }],
+      })
+      const retryFortunes = extractAnnualFortuneArray(retryRes.content || '')
+      if (retryFortunes && retryFortunes.length > (fortunes?.length || 0)) {
+        fortunes = retryFortunes
+      }
+    }
+
     if (!fortunes || fortunes.length === 0) {
       return NextResponse.json({ error: 'Failed to parse annual fortunes from model output' }, { status: 502 })
     }

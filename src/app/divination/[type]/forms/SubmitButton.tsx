@@ -22,11 +22,11 @@ export default function SubmitButton() {
 
   if (session && credits && !isAdmin && !paipanOnly && !hasEnough) {
     return (
-      <div className="space-y-3">
+      <div className="space-y-2.5">
         <button
           type="button"
           onClick={() => router.push('/subscribe')}
-          className="w-full py-4 min-h-[48px] rounded-xl font-serif font-bold text-base sm:text-lg transition-all bg-gradient-to-r from-amber-600 via-gold to-amber-500 text-navy-950 hover:brightness-110 shadow-lg shadow-amber-600/20 active:scale-[0.99]"
+          className="w-full py-3.5 min-h-[46px] rounded-xl font-serif font-semibold text-sm sm:text-base tracking-wider transition-all bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 active:scale-[0.99] cursor-pointer"
         >
           {T(lang, `機緣不足（需要 ${cost}）· 前往機緣商店 →`, `Not enough Karma (need ${cost}) · Karma Shop →`)}
         </button>
@@ -47,17 +47,17 @@ export default function SubmitButton() {
     <button
       type="submit"
       disabled={(isSouthernHemisphere && ['bazi', 'ziwei'].includes(type)) || (type === 'liuyao' && (!form.liuyaoLines || (JSON.parse(form.liuyaoLines || '[]')).length < 6)) || (type === 'iching' && (!form.ichingLines || (JSON.parse(form.ichingLines || '[]')).length < 6))}
-      className="w-full py-4 min-h-[48px] bg-gradient-to-r from-gold via-gold-light to-gold text-navy-950 rounded-xl font-serif font-bold text-base sm:text-lg hover:brightness-105 active:scale-[0.99] transition-all shadow-lg shadow-gold/15 disabled:opacity-50 disabled:cursor-not-allowed disabled:hover:brightness-100 flex items-center justify-center gap-2"
+      className="w-full py-3.5 min-h-[46px] rounded-xl font-serif font-semibold text-sm sm:text-base tracking-wider bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 active:scale-[0.99] transition-all disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2 cursor-pointer"
     >
       {!session ? (
         <>
-          <LockSealIcon className="w-4 h-4 text-navy-950" />
+          <LockSealIcon className="w-4 h-4 text-current" />
           <span>{T(lang, '登入並解卦 →', 'Sign in & Consult →')}</span>
         </>
       ) : paipanOnly ? (
         <span>{T(lang, '排盤 →', 'Calculate →')}</span>
       ) : !isAdmin ? (
-        <span>{`${T(lang, '解卦', 'Consult Oracle')} (${cost} ${T(lang, '點', 'pts')}) →`}</span>
+        <span>{`${T(lang, '解卦', 'Consult Oracle')} · ${cost} ${T(lang, '機緣', 'Karma')} →`}</span>
       ) : (
         <span>{T(lang, '解卦 →', 'Consult Oracle →')}</span>
       )}

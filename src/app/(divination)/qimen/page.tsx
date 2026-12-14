@@ -90,7 +90,7 @@ export default function QimenPage() {
   }
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen">
       {/* JSON-LD Structured Data */}
       <script
         type="application/ld+json"

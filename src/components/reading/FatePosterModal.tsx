@@ -11,6 +11,8 @@ import {
   type SocialPlatform,
   extractCleanReadingExcerpt,
   buildLineShareUrl,
+  buildWhatsAppShareUrl,
+  buildXShareUrl,
   generateSocialCopy,
   canWebShare,
   triggerNativeShare,
@@ -63,6 +65,7 @@ export default function FatePosterModal({
   defaultOpen = false,
 }: FatePosterSectionProps) {
   const [ratio, setRatio] = useState<PosterRatio>('3:4')
+  const [drawerOpen, setDrawerOpen] = useState(defaultOpen)
   const [downloading, setDownloading] = useState(false)
   const [sharing, setSharing] = useState(false)
   const [qrDataUrl, setQrDataUrl] = useState<string | null>(null)
@@ -71,7 +74,9 @@ export default function FatePosterModal({
   const [activeToken, setActiveToken] = useState<string | null>(initialShareToken || null)
 
   useEffect(() => {
-    if (initialShareToken) setActiveToken(initialShareToken)
+    if (initialShareToken) {
+      setActiveToken(initialShareToken)
+    }
   }, [initialShareToken])
 
   const info = useMemo(() => getPosterConfig(divinationType), [divinationType])
@@ -106,24 +111,30 @@ export default function FatePosterModal({
     return `${origin}/r/${activeToken || readingId}`
   }, [activeToken, readingId])
 
-  // Auto-provision shareToken on mount if missing so the QR code on the poster works immediately
+  // Lazy-provision shareToken ONLY when the user expands the share drawer (never silently while collapsed!)
   useEffect(() => {
-    if (!activeToken && readingId) {
+    if (drawerOpen && !activeToken && readingId) {
       ensurePublicShareUrl().catch(() => {})
     }
-  }, [activeToken, readingId, ensurePublicShareUrl])
+  }, [drawerOpen, activeToken, readingId, ensurePublicShareUrl])
 
-  const shareUrl = typeof window !== 'undefined'
-    ? `${window.location.origin}/r/${activeToken || readingId}`
-    : `https://chinese-divination.com/r/${activeToken || readingId}`
+  const shareUrl = activeToken
+    ? (typeof window !== 'undefined'
+        ? `${window.location.origin}/r/${activeToken}`
+        : `https://chinese-divination.com/r/${activeToken}`)
+    : null
 
   // Check Web Share API capability
   useEffect(() => {
     setHasNativeShare(canWebShare())
   }, [])
 
-  // Generate QR Code data URL
+  // Generate QR Code data URL only when a live shareUrl exists
   useEffect(() => {
+    if (!shareUrl) {
+      setQrDataUrl(null)
+      return
+    }
     QRCode.toDataURL(shareUrl, {
       width: 160,
       margin: 1,
@@ -329,13 +340,13 @@ export default function FatePosterModal({
 
       // 9. QR Code (Right)
       if (qrDataUrl) {
+        const qrSize = 135
         const img = new Image()
         img.src = qrDataUrl
         await new Promise((res) => {
           img.onload = res
           img.onerror = res
         })
-        const qrSize = 135
         ctx.drawImage(img, width - 130 - qrSize, footerY - 55, qrSize, qrSize)
       }
 
@@ -355,9 +366,9 @@ export default function FatePosterModal({
     [renderCanvas]
   )
 
-  // Update preview image when dependencies change
+  // Update preview image when drawer opens or dependencies change
   useEffect(() => {
-    if (!qrDataUrl) return
+    if (!drawerOpen) return
     let active = true
     renderCanvas(ratio)
       .then((canvas) => {
@@ -367,7 +378,7 @@ export default function FatePosterModal({
     return () => {
       active = false
     }
-  }, [qrDataUrl, ratio, renderCanvas])
+  }, [drawerOpen, qrDataUrl, ratio, renderCanvas])
 
   // Download high-resolution PNG
   const handleDownload = async (targetRatio?: PosterRatio) => {
@@ -432,16 +443,20 @@ export default function FatePosterModal({
     }
   }
 
-  // Line direct share (1-click via URL scheme)
-  const handleLineShare = async () => {
+  // Direct URL-scheme share (Line / WhatsApp / X)
+  const handleDirectUrlShare = async (
+    buildUrl: (args: { title: string; motto?: string; url: string }) => string,
+    labelZh: string,
+    labelEn: string,
+  ) => {
     const urlToShare = await ensurePublicShareUrl()
-    const lineUrl = buildLineShareUrl({
+    const targetUrl = buildUrl({
       title: T(lang, `【玄機靈籤 · ${info.zh}】`, `【Xuanji Oracle · ${info.en}】`),
       motto: info.motto,
       url: urlToShare,
     })
-    window.open(lineUrl, '_blank', 'noopener,noreferrer')
-    toast.success(T(lang, '已開啟 Line 分享', 'Opened Line share'))
+    window.open(targetUrl, '_blank', 'noopener,noreferrer')
+    toast.success(T(lang, `已開啟 ${labelZh} 分享`, `Opened ${labelEn} share`))
   }
 
   // Copy platform-tailored copywriting (and optionally download the matching poster ratio)
@@ -486,16 +501,13 @@ export default function FatePosterModal({
   }
 
   return (
-    <div className="mt-4">
+    <div className="mt-1">
       <SectionDrawer
         defaultOpen={defaultOpen}
+        onToggle={setDrawerOpen}
+        bordered={false}
         icon={<ScrollIcon size={16} className="text-gold" />}
-        title={T(lang, '專屬命理靈籤分享卡', 'Personal Fate Card & Social Share')}
-        trailing={
-          <span className="text-[11px] text-[var(--text-muted)] font-normal hidden sm:inline">
-            {T(lang, '點擊展開預覽與社交分享', 'Expand to preview & share')}
-          </span>
-        }
+        title={T(lang, '分享', 'Share')}
       >
         <div className="grid grid-cols-1 sm:grid-cols-12 gap-4 sm:gap-6 items-start pt-1">
           {/* Left Column: Poster Preview + Ratio Switcher (5 cols) */}
@@ -504,24 +516,24 @@ export default function FatePosterModal({
               <button
                 type="button"
                 onClick={() => setRatio('3:4')}
-                className={`px-2.5 py-1 rounded-md transition-all font-serif cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md transition-all font-serif cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
                   ratio === '3:4'
-                    ? 'bg-gold text-navy-950 font-semibold shadow-sm'
+                    ? 'bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] font-semibold shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-gold'
                 }`}
               >
-                {T(lang, '3:4 經典籤卡', '3:4 Card')}
+                {T(lang, '3:4 籤卡', '3:4 Card')}
               </button>
               <button
                 type="button"
                 onClick={() => setRatio('9:16')}
-                className={`px-2.5 py-1 rounded-md transition-all font-serif cursor-pointer ${
+                className={`px-2.5 py-1 rounded-md transition-all font-serif cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70 ${
                   ratio === '9:16'
-                    ? 'bg-gold text-navy-950 font-semibold shadow-sm'
+                    ? 'bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] font-semibold shadow-sm'
                     : 'text-[var(--text-secondary)] hover:text-gold'
                 }`}
               >
-                {T(lang, '9:16 快拍長圖', '9:16 Story')}
+                {T(lang, '9:16 長圖', '9:16 Story')}
               </button>
             </div>
 
@@ -566,23 +578,23 @@ export default function FatePosterModal({
                 type="button"
                 onClick={() => handleDownload()}
                 disabled={downloading}
-                className="flex-1 min-w-[140px] py-2 px-3.5 rounded-lg bg-gradient-to-r from-[#d4a853] via-[#e5be6a] to-[#c99738] text-navy-950 font-serif font-semibold text-xs hover:brightness-110 transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer"
+                className="flex-1 min-w-[140px] py-2 px-3.5 rounded-lg bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] border border-[#c89b3c]/50 dark:border-[#f3d794]/50 font-serif font-semibold text-xs hover:brightness-105 transition-all shadow-sm flex items-center justify-center gap-1.5 disabled:opacity-50 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-1 focus-visible:ring-offset-[var(--bg-surface)]"
               >
                 <ScrollIcon size={13} />
                 <span>
                   {downloading
                     ? T(lang, '繪製中…', 'Rendering…')
-                    : T(lang, `下載籤卡圖片 (${ratio})`, `Download PNG (${ratio})`)}
+                    : T(lang, '下載圖片', 'Download PNG')}
                 </span>
               </button>
 
               <button
                 type="button"
                 onClick={handleCopyLink}
-                className="py-2 px-3.5 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/30 text-gold font-serif text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                className="py-2 px-3.5 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/30 text-gold font-serif text-xs transition-all flex items-center justify-center gap-1.5 cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
               >
                 <LinkIcon size={13} />
-                <span>{T(lang, '複製分享連結', 'Copy Link')}</span>
+                <span>{T(lang, '複製連結', 'Copy Link')}</span>
               </button>
 
               {hasNativeShare && (
@@ -590,7 +602,7 @@ export default function FatePosterModal({
                   type="button"
                   onClick={handleNativeShare}
                   disabled={sharing}
-                  className="py-2 px-3 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/25 text-gold font-serif text-xs transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50"
+                  className="py-2 px-3 rounded-lg bg-gold/10 hover:bg-gold/20 border border-gold/25 text-gold font-serif text-xs transition-all flex items-center justify-center gap-1 cursor-pointer disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
                   title={T(lang, '調用系統分享', 'System Share')}
                 >
                   <SparkleIcon size={12} />
@@ -600,78 +612,101 @@ export default function FatePosterModal({
             </div>
 
             {/* Concise Social Platforms Grid */}
-            <div className="pt-3 border-t border-gold/15 space-y-2">
+            <div className="pt-2 space-y-2">
               <div className="text-[11px] text-[var(--text-muted)] font-serif">
-                {T(lang, '社交平台快捷分享（自動匹配尺寸或複製專屬文案）：', 'Quick share to social platforms:')}
+                {T(lang, '分享至', 'Share to')}
               </div>
               <div className="grid grid-cols-2 gap-2">
-                {/* Line: 1-tap open */}
-                <button
-                  type="button"
-                  onClick={handleLineShare}
-                  className="px-3 py-2 rounded-lg bg-gold/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/40 text-left transition-all flex items-center justify-between gap-2 cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-serif font-medium text-[var(--text-primary)] group-hover:text-gold">
-                      Line
+                {(
+                  [
+                    {
+                      id: 'line',
+                      kind: 'direct',
+                      labelZh: 'Line',
+                      labelEn: 'Line',
+                      subZh: '一鍵開啟 Line 傳送',
+                      subEn: '1-tap send via Line',
+                      buildUrl: buildLineShareUrl,
+                    },
+                    {
+                      id: 'whatsapp',
+                      kind: 'direct',
+                      labelZh: 'WhatsApp',
+                      labelEn: 'WhatsApp',
+                      subZh: '一鍵開啟 WhatsApp 傳送',
+                      subEn: '1-tap send via WhatsApp',
+                      buildUrl: buildWhatsAppShareUrl,
+                    },
+                    {
+                      id: 'x',
+                      kind: 'direct',
+                      labelZh: 'X',
+                      labelEn: 'X',
+                      subZh: '一鍵發佈至 X 動態',
+                      subEn: '1-tap post on X',
+                      buildUrl: (args: { title: string; motto?: string; url: string }) =>
+                        buildXShareUrl({ ...args, hashtags: ['Xuanji', 'ChineseDivination'] }),
+                    },
+                    {
+                      id: 'wechat_moments',
+                      kind: 'copy',
+                      labelZh: '微信 / 朋友圈',
+                      labelEn: 'WeChat',
+                      subZh: '複製文案 (3:4 籤卡)',
+                      subEn: 'Copy caption (3:4)',
+                      toastZh: '微信朋友圈',
+                      toastEn: 'WeChat',
+                      autoRatio: '3:4',
+                    },
+                    {
+                      id: 'instagram',
+                      kind: 'copy',
+                      labelZh: 'Instagram',
+                      labelEn: 'Instagram',
+                      subZh: '複製標籤文案 (9:16)',
+                      subEn: 'Copy tags (9:16)',
+                      toastZh: 'Instagram',
+                      toastEn: 'Instagram',
+                      autoRatio: '9:16',
+                    },
+                    {
+                      id: 'tiktok',
+                      kind: 'copy',
+                      labelZh: 'TikTok / 小紅書',
+                      labelEn: 'TikTok',
+                      subZh: '複製話題文案 (9:16)',
+                      subEn: 'Copy caption (9:16)',
+                      toastZh: 'TikTok / 小紅書',
+                      toastEn: 'TikTok',
+                      autoRatio: '9:16',
+                    },
+                  ] as const
+                ).map((item) => (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() =>
+                      item.kind === 'direct'
+                        ? handleDirectUrlShare(item.buildUrl, item.labelZh, item.labelEn)
+                        : handleCopyPlatformText(item.id, item.toastZh, item.toastEn, item.autoRatio)
+                    }
+                    className="px-3 py-2 rounded-lg bg-gold/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/40 text-left transition-all flex items-center justify-between gap-2 cursor-pointer group focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+                  >
+                    <div className="min-w-0">
+                      <div className="text-xs font-serif font-medium text-[var(--text-primary)] group-hover:text-gold">
+                        {T(lang, item.labelZh, item.labelEn)}
+                      </div>
+                      <div className="text-[10px] text-[var(--text-muted)] truncate">
+                        {T(lang, item.subZh, item.subEn)}
+                      </div>
                     </div>
-                    <div className="text-[10px] text-[var(--text-muted)] truncate">
-                      {T(lang, '一鍵開啟 Line 傳送', '1-tap send via Line')}
-                    </div>
-                  </div>
-                  <span className="text-xs text-gold flex-shrink-0">→</span>
-                </button>
-
-                {/* WeChat: Copy Moments caption + switch to 3:4 */}
-                <button
-                  type="button"
-                  onClick={() => handleCopyPlatformText('wechat_moments', '微信朋友圈', 'WeChat', '3:4')}
-                  className="px-3 py-2 rounded-lg bg-gold/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/40 text-left transition-all flex items-center justify-between gap-2 cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-serif font-medium text-[var(--text-primary)] group-hover:text-gold">
-                      {T(lang, '微信 / 朋友圈', 'WeChat')}
-                    </div>
-                    <div className="text-[10px] text-[var(--text-muted)] truncate">
-                      {T(lang, '複製文案 (3:4 籤卡)', 'Copy caption (3:4)')}
-                    </div>
-                  </div>
-                  <CopyIcon size={12} className="text-gold/70 group-hover:text-gold flex-shrink-0" />
-                </button>
-
-                {/* Instagram: Copy IG caption + switch to 9:16 */}
-                <button
-                  type="button"
-                  onClick={() => handleCopyPlatformText('instagram', 'Instagram', 'Instagram', '9:16')}
-                  className="px-3 py-2 rounded-lg bg-gold/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/40 text-left transition-all flex items-center justify-between gap-2 cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-serif font-medium text-[var(--text-primary)] group-hover:text-gold">
-                      Instagram
-                    </div>
-                    <div className="text-[10px] text-[var(--text-muted)] truncate">
-                      {T(lang, '複製標籤文案 (9:16)', 'Copy tags (9:16)')}
-                    </div>
-                  </div>
-                  <CopyIcon size={12} className="text-gold/70 group-hover:text-gold flex-shrink-0" />
-                </button>
-
-                {/* TikTok / Xiaohongshu: Copy tags + switch to 9:16 */}
-                <button
-                  type="button"
-                  onClick={() => handleCopyPlatformText('tiktok', 'TikTok / 小紅書', 'TikTok', '9:16')}
-                  className="px-3 py-2 rounded-lg bg-gold/5 hover:bg-gold/15 border border-gold/20 hover:border-gold/40 text-left transition-all flex items-center justify-between gap-2 cursor-pointer group"
-                >
-                  <div className="min-w-0">
-                    <div className="text-xs font-serif font-medium text-[var(--text-primary)] group-hover:text-gold">
-                      {T(lang, 'TikTok / 小紅書', 'TikTok')}
-                    </div>
-                    <div className="text-[10px] text-[var(--text-muted)] truncate">
-                      {T(lang, '複製話題文案 (9:16)', 'Copy caption (9:16)')}
-                    </div>
-                  </div>
-                  <CopyIcon size={12} className="text-gold/70 group-hover:text-gold flex-shrink-0" />
-                </button>
+                    {item.kind === 'direct' ? (
+                      <span className="text-xs text-gold flex-shrink-0">→</span>
+                    ) : (
+                      <CopyIcon size={12} className="text-gold/70 group-hover:text-gold flex-shrink-0" />
+                    )}
+                  </button>
+                ))}
               </div>
             </div>
           </div>

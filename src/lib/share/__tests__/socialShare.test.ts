@@ -2,6 +2,8 @@ import { describe, it, expect, vi, beforeEach } from 'vitest'
 import {
   POSTER_RATIOS,
   buildLineShareUrl,
+  buildWhatsAppShareUrl,
+  buildXShareUrl,
   generateSocialCopy,
   canWebShare,
   triggerNativeShare,
@@ -33,12 +35,14 @@ describe('socialShare engine', () => {
     it('associates appropriate target platforms with each ratio', () => {
       expect(POSTER_RATIOS['3:4'].platforms).toContain('wechat_moments')
       expect(POSTER_RATIOS['3:4'].platforms).toContain('line')
+      expect(POSTER_RATIOS['3:4'].platforms).toContain('whatsapp')
+      expect(POSTER_RATIOS['3:4'].platforms).toContain('x')
       expect(POSTER_RATIOS['9:16'].platforms).toContain('instagram')
       expect(POSTER_RATIOS['9:16'].platforms).toContain('tiktok')
     })
   })
 
-  describe('buildLineShareUrl', () => {
+  describe('buildLineShareUrl, buildWhatsAppShareUrl & buildXShareUrl', () => {
     it('creates an encoded URL scheme that opens Line chat with title, motto and url', () => {
       const lineUrl = buildLineShareUrl({
         title: '【玄機靈籤 · 四柱命局】',
@@ -51,6 +55,36 @@ describe('socialShare engine', () => {
       expect(decoded).toContain('【玄機靈籤 · 四柱命局】')
       expect(decoded).toContain('「逢凶化吉 · 貴人照臨」')
       expect(decoded).toContain('https://chinese-divination.com/r/test_token_123')
+    })
+
+    it('creates a WhatsApp wa.me universal Click-to-Chat URL with encoded text and reading url', () => {
+      const waUrl = buildWhatsAppShareUrl({
+        title: '【玄機靈籤 · 四柱命局】',
+        motto: '逢凶化吉 · 貴人照臨',
+        url: 'https://chinese-divination.com/r/test_token_123',
+      })
+
+      expect(waUrl.startsWith('https://wa.me/?text=')).toBe(true)
+      const decoded = decodeURIComponent(waUrl.replace('https://wa.me/?text=', ''))
+      expect(decoded).toContain('【玄機靈籤 · 四柱命局】')
+      expect(decoded).toContain('「逢凶化吉 · 貴人照臨」')
+      expect(decoded).toContain('https://chinese-divination.com/r/test_token_123')
+    })
+
+    it('creates an X (Twitter) intent/post share URL with text, reading url, and optional hashtags', () => {
+      const xUrl = buildXShareUrl({
+        title: '【Xuanji Oracle · Four Pillars Chart】',
+        motto: '逢凶化吉 · 貴人照臨',
+        url: 'https://chinese-divination.com/r/test_token_123',
+        hashtags: ['Xuanji', 'ChineseDivination'],
+      })
+
+      const parsed = new URL(xUrl)
+      expect(parsed.origin + parsed.pathname).toBe('https://x.com/intent/post')
+      expect(parsed.searchParams.get('text')).toContain('【Xuanji Oracle · Four Pillars Chart】')
+      expect(parsed.searchParams.get('text')).toContain('「逢凶化吉 · 貴人照臨」')
+      expect(parsed.searchParams.get('url')).toBe('https://chinese-divination.com/r/test_token_123')
+      expect(parsed.searchParams.get('hashtags')).toBe('Xuanji,ChineseDivination')
     })
   })
 
@@ -93,6 +127,22 @@ describe('socialShare engine', () => {
       expect(copy).toContain('【玄機靈籤 · 四柱命局】')
       expect(copy).toContain('✦ 逢凶化吉 · 貴人照臨')
       expect(copy).toContain('👉 點此查看專屬命理推演：')
+    })
+
+    it('formats WhatsApp and X copy concisely with localized CTAs', () => {
+      const waCopy = generateSocialCopy('whatsapp', mockParams)
+      expect(waCopy).toContain('【玄機靈籤 · 四柱命局】')
+      expect(waCopy).toContain('👉 點此查看完整命理推演：')
+      expect(waCopy).toContain(mockParams.shareUrl)
+
+      const xCopyZh = generateSocialCopy('x', mockParams)
+      expect(xCopyZh).toContain('【玄機靈籤 · 四柱命局】')
+      expect(xCopyZh).toContain('#玄機 #Xuanji #命理')
+      expect(xCopyZh).toContain(mockParams.shareUrl)
+
+      const xCopyEn = generateSocialCopy('x', { ...mockParams, lang: 'en' })
+      expect(xCopyEn).toContain('【Xuanji Oracle · Four Pillars Chart】')
+      expect(xCopyEn).toContain('#Xuanji #ChineseDivination #Astrology')
     })
 
     it('supports English localization', () => {

@@ -61,12 +61,13 @@ export default function StreamingKeyPredictions({
   const items = hasContent ? predictions : T(lang, SKELETON_PREDICTIONS.zh, SKELETON_PREDICTIONS.en)
 
   return (
-    <motion.div
-      initial={{ opacity: 0, y: 20 }}
+    <motion.section
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
+      className="border-t border-gold/15 py-4"
     >
-      <h3 className="text-gold font-serif text-base mb-2 flex items-center justify-between">
+      <h3 className="font-serif text-base font-medium text-[var(--text-primary)] mb-3 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <KeyPredictionIcon size={16} className="text-gold" />
           <span>{T(lang, '關鍵預測', 'Key Predictions')}</span>
@@ -81,7 +82,7 @@ export default function StreamingKeyPredictions({
       </h3>
 
       <div
-        className={`grid gap-2 transition-all duration-700 ${
+        className={`space-y-3 transition-all duration-700 ${
           streaming && !hasContent ? 'blur-[6px] opacity-60 select-none pointer-events-none' : ''
         }`}
       >
@@ -96,25 +97,29 @@ export default function StreamingKeyPredictions({
           return (
             <div
               key={i}
-              className={`card-quiet rounded-xl p-3 border transition-colors ${
-                isCurrent ? 'border-gold/50 ring-1 ring-gold/20' : 'border-gold/20'
+              className={`pl-3.5 py-0.5 border-l-2 transition-colors ${
+                isCurrent ? 'border-gold' : 'border-gold/25'
               }`}
             >
               {ageStr && (
-                <div className="mb-1.5 flex items-center gap-2">
+                <div className="mb-0.5 flex flex-wrap items-center gap-2">
                   <span
-                    className={`px-2 py-0.5 rounded text-[11px] font-bold ${
-                      isCurrent ? 'bg-gold/30 text-gold' : 'bg-gold/20 text-gold'
+                    className={`text-xs font-semibold ${
+                      isCurrent ? 'text-gold' : 'text-[var(--text-primary)]'
                     }`}
                   >
                     {ageStr}
                   </span>
-                  {isCurrent && <span className="stamp-gold text-[9px] px-1 py-0.2">當前</span>}
+                  {isCurrent && (
+                    <span className="px-2 py-0.5 rounded-full text-[11px] bg-gold/15 border border-gold/30 text-gold font-serif">
+                      {T(lang, '當前階段', 'Current')}
+                    </span>
+                  )}
                 </div>
               )}
               <p className="text-[var(--text-secondary)] text-sm leading-relaxed">{pred.event}</p>
               {basis && (
-                <p className="text-[var(--text-muted)] text-xs mt-1 italic leading-relaxed">
+                <p className="text-[var(--text-muted)] text-xs mt-0.5 italic leading-relaxed">
                   {basis}
                 </p>
               )}
@@ -122,6 +127,6 @@ export default function StreamingKeyPredictions({
           )
         })}
       </div>
-    </motion.div>
+    </motion.section>
   )
 }

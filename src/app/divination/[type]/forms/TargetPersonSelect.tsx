@@ -21,47 +21,45 @@ export default function TargetPersonSelect() {
   } = useDivination()
 
   return (
-    <div className="oriental-sanctuary-card rounded-xl p-4 sm:p-5 space-y-3.5 shadow-sm">
-      <div className="text-gold-light/90 text-sm font-serif font-medium tracking-wide flex items-center gap-1.5 border-b border-gold/10 pb-2.5">
-        <FamilyIcon className="w-3.5 h-3.5 text-gold" />
-        <span>{T(lang, '預測對象', 'Reading For')}</span>
-      </div>
-      <div className="grid grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => {
-            setTargetType('self')
-            setSelectedMemberId('')
-            if (selfProfileRef.current) {
-              const { birthLat: sLat, birthLng: sLng, ...rest } = selfProfileRef.current
-              setForm(f => ({ ...f, ...rest }))
-              setBirthLat(sLat)
-              setBirthLng(sLng)
-            }
-          }}
-          className={`p-3 rounded-lg border text-center transition-all ${
-            targetType === 'self'
-              ? 'border-gold bg-gold/10 ring-1 ring-gold/30'
-              : 'border-line/10 hover:border-line/20'
-          }`}
-        >
-          <span className="text-foreground/80 text-sm font-medium">
-            {T(lang, '為自己預測', 'For Myself')}
-          </span>
-        </button>
-        <button
-          type="button"
-          onClick={() => setTargetType('family')}
-          className={`p-3 rounded-lg border text-center transition-all ${
-            targetType === 'family'
-              ? 'border-gold bg-gold/10 ring-1 ring-gold/30'
-              : 'border-line/10 hover:border-line/20'
-          }`}
-        >
-          <span className="text-foreground/80 text-sm font-medium">
-            {T(lang, '為他人預測', 'For Someone Else')}
-          </span>
-        </button>
+    <div className="space-y-3.5 pb-4 border-b border-gold/15">
+      <div className="flex flex-wrap items-center justify-between gap-2.5">
+        <span className="text-gold text-xs sm:text-sm font-serif font-medium tracking-wider flex items-center gap-1.5">
+          <FamilyIcon className="w-3.5 h-3.5 text-gold" />
+          <span>{T(lang, '預測對象', 'Reading For')}</span>
+        </span>
+        <div className="inline-flex p-0.5 rounded-xl bg-elevated/70 border border-gold/20">
+          <button
+            type="button"
+            onClick={() => {
+              setTargetType('self')
+              setSelectedMemberId('')
+              if (selfProfileRef.current) {
+                const { birthLat: sLat, birthLng: sLng, ...rest } = selfProfileRef.current
+                setForm(f => ({ ...f, ...rest }))
+                setBirthLat(sLat)
+                setBirthLng(sLng)
+              }
+            }}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-serif font-medium transition-all cursor-pointer ${
+              targetType === 'self'
+                ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] shadow-sm'
+                : 'text-foreground/65 hover:text-foreground'
+            }`}
+          >
+            {T(lang, '自己', 'Myself')}
+          </button>
+          <button
+            type="button"
+            onClick={() => setTargetType('family')}
+            className={`px-3.5 py-1.5 rounded-lg text-xs font-serif font-medium transition-all cursor-pointer ${
+              targetType === 'family'
+                ? 'bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] shadow-sm'
+                : 'text-foreground/65 hover:text-foreground'
+            }`}
+          >
+            {T(lang, '他人', 'Someone Else')}
+          </button>
+        </div>
       </div>
 
       {targetType === 'family' && (

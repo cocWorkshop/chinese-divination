@@ -83,51 +83,23 @@ export default function NotificationsPage() {
 
   if (status === 'loading' || loading) {
     return (
-      <div className="flex-1 bg-background pt-24 flex items-center justify-center">
+      <div className="flex-1 pt-24 flex items-center justify-center">
         <MysticalLoader lang={lang} />
       </div>
     )
   }
 
   return (
-    <div className="flex-1 bg-background pt-20 sm:pt-24 pb-20 sm:pb-12 px-4">
+    <div className="flex-1 pt-8 sm:pt-12 pb-20 sm:pb-12 px-4">
       <div className="max-w-2xl mx-auto space-y-5">
-        {/* Top Navigation & Breadcrumbs Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[rgba(212,168,83,0.16)]">
-          <div className="flex items-center gap-3">
-            <BackButton fallbackHref="/dashboard" />
-            <nav className="flex items-center gap-1.5 text-xs text-foreground/50 font-serif" aria-label="Breadcrumb">
-              <Link href="/divination" className="hover:text-gold transition-colors">
-                {T(lang, '占卜大廳', 'Divination')}
-              </Link>
-              <span>/</span>
-              <Link href="/dashboard" className="hover:text-gold transition-colors">
-                {T(lang, '履歷', 'History')}
-              </Link>
-              <span>/</span>
-              <span className="text-gold">{T(lang, '通知中心', 'Notifications')}</span>
-            </nav>
-          </div>
-
-          <div className="flex items-center gap-2">
-            <Link
-              href="/divination"
-              className="px-3.5 py-1.5 rounded-full text-xs font-serif flex items-center gap-1.5 transition-all border border-gold/25 hover:border-gold/50 text-foreground/70 hover:text-gold bg-gold/5 min-h-[36px]"
-            >
-              <DivinationIcon type="bazi" size={14} color="currentColor" />
-              <span>{T(lang, '前往占卜', 'Divination')}</span>
-            </Link>
-          </div>
-        </div>
-
-        <div className="space-y-1">
-          <h1 className="text-2xl font-serif text-gold">
-            {T(lang, '通知中心', 'Notification Center')}
+        {/* Unified Top-Left Minimal Back + Title Header */}
+        <header className="flex flex-wrap items-center gap-3">
+          <BackButton fallbackHref="/dashboard" />
+          <span className="h-4 w-px bg-gold/25 shrink-0" aria-hidden="true" />
+          <h1 className="text-xl sm:text-2xl font-serif text-gold font-medium tracking-wide">
+            {T(lang, '通知中心', 'Notifications')}
           </h1>
-          <p className="text-xs text-foreground/50 font-serif">
-            {T(lang, '接收最新天機公告、靈修禮券與系統動態', 'Receive news, promo bonuses, and updates')}
-          </p>
-        </div>
+        </header>
 
         {notifications.length === 0 ? (
           <div className="oriental-sanctuary-card rounded-2xl p-8 text-center shadow-md">

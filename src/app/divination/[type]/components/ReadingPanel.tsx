@@ -44,6 +44,7 @@ export default function ReadingPanel() {
         birthPlace: form.birthPlace,
         exactTime: form.timeMode === 'precise' ? form.exactTime : undefined,
       }}
+      inputData={form as unknown as Record<string, unknown>}
       createdAt={new Date().toISOString()}
       targetType={targetType}
       familyMember={familyMember}

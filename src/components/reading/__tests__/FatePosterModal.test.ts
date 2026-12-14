@@ -47,21 +47,44 @@ describe('FatePosterModal configuration, clean excerpt extraction, and collapsib
     expect(excerpt).not.toContain('pillars')
   })
 
-  it('places FatePosterSection below ReadingFeedback as a collapsed SectionDrawer and removes the top header button', () => {
+  it('consolidates sharing into collapsible FatePosterSection, embeds oracle type inside PersonInfoHeader, removes revoke UI, and guards privacy', () => {
     const cardPath = path.resolve(__dirname, '../../ReadingResultCard.tsx')
+    const personHeaderPath = path.resolve(__dirname, '../../results/PersonInfoHeader.tsx')
     const posterPath = path.resolve(__dirname, '../FatePosterModal.tsx')
+    const publicClientPath = path.resolve(__dirname, '../../../app/r/[token]/PublicReadingClient.tsx')
+
     const cardContent = fs.readFileSync(cardPath, 'utf-8')
+    const personHeaderContent = fs.readFileSync(personHeaderPath, 'utf-8')
     const posterContent = fs.readFileSync(posterPath, 'utf-8')
+    const publicClientContent = fs.readFileSync(publicClientPath, 'utf-8')
 
-    // Top header button "命理籤卡" is removed from ReadingResultCard header
+    // 1. Top header bar (duplicate ShareResultButton + floating oracle type) is removed from ReadingResultCard header;
+    //    oracle type and family badge live cleanly inside PersonInfoHeader.
+    expect(cardContent).not.toContain('<ShareResultButton')
     expect(cardContent).not.toContain("T(lang, '命理籤卡', 'Fate Poster')")
+    expect(cardContent).toContain('<PersonInfoHeader')
+    expect(cardContent).toContain('readingType={type}')
+    expect(personHeaderContent).toContain('effectiveType &&')
+    expect(personHeaderContent).toContain("targetType === 'family' && familyMember")
 
-    // Placed after ReadingFeedback and collapsed by default
+    // 2. Placed after ReadingFeedback and collapsed by default
     const feedbackIdx = cardContent.indexOf('<ReadingFeedback')
     const posterIdx = cardContent.indexOf('<FatePosterSection')
     expect(feedbackIdx).toBeGreaterThan(0)
     expect(posterIdx).toBeGreaterThan(feedbackIdx)
     expect(cardContent).toContain('defaultOpen={false}')
     expect(posterContent).toContain('<SectionDrawer')
+
+    // 3. Privacy guard: NEVER auto-provision shareToken on mount while collapsed; only on expand or explicit share
+    expect(posterContent).toContain('onToggle={setDrawerOpen}')
+    expect(posterContent).toContain('if (drawerOpen && !activeToken && readingId)')
+
+    // 4. Revoke UI removed cleanly; includes X and WhatsApp sharing modes alongside Line/WeChat/IG/TikTok
+    expect(posterContent).not.toContain('handleRevokeShare')
+    expect(posterContent).not.toContain('撤回分享')
+    expect(posterContent).toContain('buildWhatsAppShareUrl')
+    expect(posterContent).toContain('buildXShareUrl')
+    expect(publicClientContent).toContain('找不到此推演分享')
+    expect(publicClientContent).not.toContain('已撤回')
   })
 })

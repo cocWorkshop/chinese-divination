@@ -8,6 +8,7 @@ import ResultRenderer from '@/components/results/ResultRenderer'
 import MysticalLoader from '@/components/MysticalLoader'
 import { catchAndReport } from '@/lib/errorReporter'
 import { useTheme } from '@/components/ThemeProvider'
+import { useLang } from '@/components/LanguageContext'
 import { DivinationIcon, SunMoonIcon } from '@/components/DivinationIcons'
 import FullPageFlameEffect from '@/components/reading/FullPageFlameEffect'
 import { T } from '@/lib/i18n'
@@ -53,6 +54,7 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
   const [notFound, setNotFound] = useState(false)
   const [shareBonus, setShareBonus] = useState<{divination: number, chat: number, shareBonus?: number, registerBonus?: number} | null>(null)
   const { theme, toggleTheme } = useTheme()
+  const { lang: visitorLang } = useLang()
 
   // Hide navbar, chat widget, and remove top padding for public page
   useEffect(() => {
@@ -101,14 +103,71 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
 
   if (notFound || !data) {
     return (
-      <div className="flex-1 flex items-center justify-center">
-        <div className="oriental-sanctuary-card rounded-2xl p-5 sm:p-8 text-center max-w-md">
-          <div className="flex justify-center mb-4"><DivinationIcon type="bazi" size={40} /></div>
-          <h1 className="text-xl font-serif text-gold mb-2">找不到此預測結果</h1>
-          <p className="text-[var(--text-muted)] text-sm mb-6">Reading not found or has been removed</p>
-          <Link href="/" className="px-6 py-2 bg-gold text-navy-950 rounded-lg font-medium hover:bg-gold-light transition-colors">
-            前往玄機 / Visit Xuanji
-          </Link>
+      <div className="flex-1 flex flex-col py-6 sm:py-8 px-3 sm:px-4">
+        <div className="max-w-3xl mx-auto w-full flex-1 flex flex-col">
+          {/* Top Control Bar */}
+          <div className="flex items-center justify-between py-2 px-1 mb-6">
+            <Link href="/" className="flex items-center gap-2 text-gold hover:opacity-80 transition-opacity">
+              <YinYangIcon size={22} />
+              <span className="font-serif font-bold text-base tracking-wider">玄機 · Xuanji</span>
+            </Link>
+            <button
+              onClick={toggleTheme}
+              className="p-1.5 px-2.5 rounded-lg border border-gold/30 bg-gold/10 text-gold hover:bg-gold/20 transition-colors flex items-center gap-1.5 text-xs font-medium"
+              title={theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            >
+              <SunMoonIcon size={14} isDark={theme === 'dark'} />
+              <span>{theme === 'dark' ? T(visitorLang, '明亮', 'Light') : T(visitorLang, '幽暗', 'Dark')}</span>
+            </button>
+          </div>
+
+          {/* Unavailable / Not Found Sanctuary Card */}
+          <div className="flex-1 flex items-center justify-center py-6">
+            <div className="oriental-sanctuary-card rounded-2xl p-6 sm:p-10 text-center max-w-lg w-full border border-gold/25 space-y-5">
+              {/* Double-ring Seal Emblem */}
+              <div className="mx-auto w-16 h-16 rounded-full border border-gold/30 bg-gold/10 flex items-center justify-center shadow-sm">
+                <div className="w-12 h-12 rounded-full border border-gold/40 bg-gold/10 flex items-center justify-center text-gold">
+                  <DivinationIcon type="other" size={24} />
+                </div>
+              </div>
+
+              <div className="space-y-2">
+                <div className="text-[10px] uppercase tracking-[0.2em] text-gold/75 font-serif">
+                  {T(visitorLang, '連結無效 · 內容不存在', 'Link Unavailable')}
+                </div>
+                <h1 className="text-xl sm:text-2xl font-serif text-gold font-semibold">
+                  {T(visitorLang, '找不到此推演分享', 'Shared Reading Not Found')}
+                </h1>
+                <p className="text-[var(--text-secondary)] text-sm leading-relaxed">
+                  {T(
+                    visitorLang,
+                    '此分享連結無效或原推演記錄已被移除，目前無法查閱內容。',
+                    'This shared reading link is invalid or the original reading has been removed.'
+                  )}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-gold/15 space-y-3">
+                <p className="text-xs text-[var(--text-muted)] font-serif">
+                  {T(visitorLang, '想親自推演自己的八字命盤、紫微或易經卦象嗎？', 'Want to cast your own BaZi, Zi Wei, or I Ching reading?')}
+                </p>
+                <div className="flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href="/divination"
+                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif font-semibold bg-gradient-to-r from-[#e5bf69] via-[#f0d38c] to-[#d4a853] dark:from-[#d4a853] dark:via-[#e5be6a] dark:to-[#c99738] text-[#241807] border border-[#c89b3c]/50 dark:border-[#f3d794]/50 shadow-sm hover:brightness-105 transition-all"
+                  >
+                    {T(visitorLang, '前往玄機免費測算 →', 'Try Xuanji Free →')}
+                  </Link>
+                  <Link
+                    href="/"
+                    className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif border border-gold/30 bg-gold/10 hover:bg-gold/20 text-gold transition-colors"
+                  >
+                    {T(visitorLang, '返回首頁', 'Home')}
+                  </Link>
+                </div>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
     )

@@ -99,71 +99,71 @@ export default function ReadingFeedback({ readingId, initialRating }: Props) {
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 10 }}
+      initial={{ opacity: 0, y: 8 }}
       animate={{ opacity: 1, y: 0 }}
-      transition={{ delay: 0.5 }}
-      className="card-quiet rounded-xl p-4 sm:p-5 border"
-      style={{ borderColor: 'var(--card-border)' }}
+      transition={{ delay: 0.25 }}
+      className="py-2"
     >
-      {/* Header */}
-      <div className="flex items-center justify-between mb-3">
+      {/* Inline Header + 5-Star Rating */}
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2">
-          <span className="text-sm">💬</span>
-          <h3 className="font-serif text-sm" style={{ color: 'var(--gold)' }}>
+          <svg
+            width="15"
+            height="15"
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="1.7"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="text-gold flex-shrink-0"
+            aria-hidden="true"
+          >
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
+          </svg>
+          <h3 className="font-serif text-sm text-[var(--text-secondary)]">
             {T(lang, '您的評價', 'Your Feedback')}
           </h3>
+          <AnimatePresence mode="wait">
+            {activeLabel && (
+              <motion.span
+                key={displayStar}
+                initial={{ opacity: 0, y: -3 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: 3 }}
+                transition={{ duration: 0.14 }}
+                className="text-xs font-medium text-gold ml-1"
+              >
+                {T(lang, activeLabel.zh, activeLabel.en)}
+              </motion.span>
+            )}
+          </AnimatePresence>
         </div>
-
-      </div>
-
-      {/* Rating Stars */}
-      <div className="flex flex-col items-center gap-2 mb-2">
-        <p className="text-xs" style={{ color: 'var(--text-muted)' }}>
-          {T(lang, '這次解卦對您的幫助如何？', 'How helpful was this reading?')}
-        </p>
 
         <div className="flex items-center gap-1">
           {[1, 2, 3, 4, 5].map(star => (
             <button
               key={star}
+              type="button"
               onClick={() => handleRate(star)}
               onMouseEnter={() => setHoveredStar(star)}
               onMouseLeave={() => setHoveredStar(null)}
               disabled={saving}
-              className="p-1 transition-transform hover:scale-110 active:scale-95 disabled:opacity-50"
+              className="p-1 rounded-md cursor-pointer transition-transform hover:scale-110 active:scale-95 disabled:opacity-50 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
               aria-label={`${star} ${T(lang, '星', 'stars')}`}
             >
               <svg
-                className="w-7 h-7 sm:w-8 sm:h-8 transition-colors duration-150"
+                className="w-6 h-6 transition-colors duration-150"
                 viewBox="0 0 24 24"
                 fill={star <= displayStar ? 'var(--gold)' : 'none'}
                 stroke={star <= displayStar ? 'var(--gold)' : 'var(--text-muted)'}
-                strokeWidth={1.5}
+                strokeWidth={1.6}
               >
                 <path strokeLinecap="round" strokeLinejoin="round" d="M11.049 2.927c.3-.921 1.603-.921 1.902 0l1.519 4.674a1 1 0 00.95.69h4.915c.969 0 1.371 1.24.588 1.81l-3.976 2.888a1 1 0 00-.363 1.118l1.518 4.674c.3.922-.755 1.688-1.538 1.118l-3.976-2.888a1 1 0 00-1.176 0l-3.976 2.888c-.783.57-1.838-.197-1.538-1.118l1.518-4.674a1 1 0 00-.363-1.118l-3.976-2.888c-.784-.57-.38-1.81.588-1.81h4.914a1 1 0 00.951-.69l1.519-4.674z" />
               </svg>
             </button>
           ))}
         </div>
-
-        {/* Rating label with smooth transition */}
-        <AnimatePresence mode="wait">
-          {activeLabel && (
-            <motion.div
-              key={displayStar}
-              initial={{ opacity: 0, y: -4 }}
-              animate={{ opacity: 1, y: 0 }}
-              exit={{ opacity: 0, y: 4 }}
-              transition={{ duration: 0.15 }}
-              className="flex items-center gap-1.5"
-            >
-              <span className="text-base">{activeLabel.emoji}</span>
-              <span className="text-xs font-medium" style={{ color: 'var(--gold)' }}>
-                {T(lang, activeLabel.zh, activeLabel.en)}
-              </span>
-            </motion.div>
-          )}
-        </AnimatePresence>
       </div>
 
       {/* Feedback text - progressive disclosure */}
@@ -173,13 +173,13 @@ export default function ReadingFeedback({ readingId, initialRating }: Props) {
             initial={{ height: 0, opacity: 0 }}
             animate={{ height: 'auto', opacity: 1 }}
             exit={{ height: 0, opacity: 0 }}
-            transition={{ duration: 0.25 }}
+            transition={{ duration: 0.22 }}
             className="overflow-hidden"
           >
-            <div className="pt-3 border-t" style={{ borderColor: 'var(--card-border)' }}>
-              <label className="block text-xs mb-1.5" style={{ color: 'var(--text-muted)' }}>
+            <div className="mt-3">
+              <label className="block text-xs mb-1.5 text-[var(--text-muted)]">
                 {T(lang, feedbackPrompts[rating].zh, feedbackPrompts[rating].en)}
-                <span className="ml-1" style={{ color: 'var(--text-muted)' }}>
+                <span className="ml-1">
                   ({T(lang, '選填', 'optional')})
                 </span>
               </label>
@@ -190,27 +190,26 @@ export default function ReadingFeedback({ readingId, initialRating }: Props) {
                   onChange={e => handleFeedbackChange(e.target.value)}
                   rows={2}
                   maxLength={500}
-                  className="w-full rounded-lg px-3 py-2 text-sm resize-none focus:outline-none transition-colors"
+                  className="w-full rounded-lg px-3 py-2 text-sm resize-none border border-gold/25 focus:outline-none focus:border-gold/60 focus-visible:ring-2 focus-visible:ring-gold/30 transition-colors"
                   style={{
                     backgroundColor: 'var(--input-bg)',
-                    border: '1px solid var(--border-gold)',
                     color: 'var(--text-primary)',
                   }}
                   placeholder={T(lang, '分享您的感受...', 'Share your thoughts...')}
                 />
                 <div className="flex justify-between items-center mt-2">
-                  <span className="text-[10px]" style={{ color: 'var(--text-muted)' }}>
+                  <span className="text-[11px] text-[var(--text-muted)]">
                     {feedback.length}/500
                   </span>
                   <button
+                    type="button"
                     onClick={handleSubmit}
                     disabled={saving || saved}
-                    className="px-4 py-1.5 rounded-lg text-xs font-semibold transition-all disabled:opacity-50"
-                    style={{
-                      backgroundColor: saved ? 'rgba(45, 212, 137, 0.15)' : 'var(--gold)',
-                      color: saved ? '#2dd489' : 'var(--bg-primary)',
-                      border: saved ? '1px solid rgba(45, 212, 137, 0.3)' : 'none',
-                    }}
+                    className={`px-4 py-1.5 rounded-lg text-xs font-medium transition-all disabled:opacity-60 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 ${
+                      saved
+                        ? 'bg-emerald-700/10 dark:bg-emerald-500/15 text-emerald-800 dark:text-emerald-400 border border-emerald-700/30 dark:border-emerald-500/35'
+                        : 'bg-[#2d1f0e] text-[#faf8f0] dark:bg-[#d4a853] dark:text-[#181105] hover:opacity-90 cursor-pointer'
+                    }`}
                   >
                     {saving ? T(lang, '提交中...', 'Submitting...') : saved ? `✓ ${T(lang, '已提交', 'Submitted')}` : T(lang, '提交反饋', 'Submit')}
                   </button>
@@ -220,13 +219,6 @@ export default function ReadingFeedback({ readingId, initialRating }: Props) {
           </motion.div>
         )}
       </AnimatePresence>
-
-      {/* Collapsed hint when no rating yet */}
-      {!rating && (
-        <p className="text-center text-[10px] sm:text-xs mt-1" style={{ color: 'var(--text-muted)' }}>
-          {T(lang, '點擊星星評分，幫助我們提升準確度', 'Rate to help us improve accuracy')}
-        </p>
-      )}
     </motion.div>
   )
 }

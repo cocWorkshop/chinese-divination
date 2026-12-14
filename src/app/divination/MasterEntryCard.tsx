@@ -5,7 +5,7 @@ import { useRouter } from 'next/navigation'
 import { motion, AnimatePresence } from 'framer-motion'
 import { useLang } from '@/components/LanguageContext'
 import { useMasterChatActions } from '@/components/master/MasterChatContext'
-import { ChevronDownIcon } from '@/components/DivinationIcons'
+import { ChevronDownIcon, MasterXuanIcon } from '@/components/DivinationIcons'
 import { T } from '@/lib/i18n'
 import {
   getMasterQuickPrompts,
@@ -122,61 +122,45 @@ export default function MasterEntryCard({
       initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.4 }}
-      className="mb-1 sm:mb-2 max-w-4xl mx-auto w-full"
+      className="max-w-4xl mx-auto w-full"
     >
-      <div className="card-mystic-featured p-3 sm:p-4.5 relative overflow-hidden group">
-        {/* Subtle warm glow behind */}
-        <div
-          className="absolute -top-20 -left-20 w-48 h-48 rounded-full blur-3xl opacity-10 pointer-events-none transition-opacity group-hover:opacity-15"
-          style={{ background: 'var(--gold)' }}
-          aria-hidden="true"
-        />
-
-        {/* Command bar input + submit button + dropdown toggle */}
+      <div className="oriental-sanctuary-card px-3.5 py-2.5 sm:px-4 sm:py-3 relative overflow-hidden">
+        {/* Quiet single-layer command bar */}
         <form onSubmit={handleSubmit} className="relative z-10">
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-start gap-2 sm:gap-2.5">
-            <div className="relative flex-1 flex items-center bg-surface/90 dark:bg-[#070b14]/90 border border-gold/30 hover:border-gold/50 focus-within:border-gold rounded-xl px-3.5 py-2.5 shadow-inner transition-colors">
-              <span className="stamp-gold text-[10px] py-0.5 px-1.5 select-none mr-2 flex-shrink-0">
-                {T(lang, '玄機', 'XuanJi')}
-              </span>
-              <span className="text-gold/25 mr-2.5 font-light select-none">|</span>
-              <input
-                type="text"
-                value={query}
-                onChange={(e) => setQuery(e.target.value)}
-                placeholder={T(
-                  lang,
-                  '輸入你想問的事，向玄機大師提問（如：近期適合換工作嗎？）...',
-                  'Ask Master Xuanji anything (e.g. Is now a good time for a job change?)...',
-                )}
-                className="w-full bg-transparent text-xs sm:text-sm text-foreground/90 placeholder:text-foreground/40 focus:outline-none font-serif"
+          <div className="flex items-center gap-2 sm:gap-3">
+            <MasterXuanIcon size={20} className="shrink-0 ml-1" />
+            <input
+              type="text"
+              value={query}
+              onChange={(e) => setQuery(e.target.value)}
+              placeholder={T(
+                lang,
+                '心有疑問，直接問玄機大師…',
+                'Ask Master Xuanji what is on your mind...',
+              )}
+              className="flex-1 min-w-0 bg-transparent px-2 py-1.5 text-xs sm:text-sm text-foreground/90 placeholder:text-foreground/40 focus:outline-none font-serif"
+            />
+
+            <button
+              type="button"
+              onClick={togglePresets}
+              className="w-9 h-9 rounded-xl flex items-center justify-center text-foreground/45 hover:text-gold hover:bg-gold/10 transition-colors cursor-pointer shrink-0 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/70"
+              title={isPresetsOpen ? T(lang, '收起預設方向', 'Collapse presets') : T(lang, '展開預設方向', 'Expand presets')}
+              aria-label={isPresetsOpen ? T(lang, '收起預設方向', 'Collapse presets') : T(lang, '展開預設方向', 'Expand presets')}
+              aria-expanded={isPresetsOpen}
+            >
+              <ChevronDownIcon
+                size={15}
+                className={`transition-transform duration-200 ${isPresetsOpen ? 'rotate-180' : ''}`}
               />
-            </div>
+            </button>
 
-            {/* Button + Dropdown Arrow Container */}
-            <div className="flex flex-col items-center flex-shrink-0">
-              <button
-                type="submit"
-                className="w-full sm:w-auto px-5 py-2.5 rounded-xl font-serif text-xs sm:text-sm font-medium transition-all duration-200 flex items-center justify-center cursor-pointer border border-gold/40 hover:border-gold bg-gold/15 hover:bg-gold/25 text-gold-dark dark:text-gold-light hover:text-foreground shadow-sm shadow-gold/5 active:scale-98"
-              >
-                <span>{T(lang, '請教大師', 'Ask Master')}</span>
-              </button>
-
-              {/* Little dropdown arrow placed under the button */}
-              <button
-                type="button"
-                onClick={togglePresets}
-                className="mt-1 flex items-center justify-center w-8 h-4 rounded text-gold/60 hover:text-gold-light hover:bg-gold/10 transition-all cursor-pointer"
-                title={isPresetsOpen ? T(lang, '收起預設方向', 'Collapse presets') : T(lang, '展開預設方向', 'Expand presets')}
-                aria-label={isPresetsOpen ? T(lang, '收起預設方向', 'Collapse presets') : T(lang, '展開預設方向', 'Expand presets')}
-                aria-expanded={isPresetsOpen}
-              >
-                <ChevronDownIcon
-                  size={14}
-                  className={`transition-transform duration-200 ${isPresetsOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-            </div>
+            <button
+              type="submit"
+              className="px-4 sm:px-5 py-2 rounded-xl font-serif text-xs sm:text-sm tracking-wider font-medium transition-all duration-200 flex items-center justify-center cursor-pointer shrink-0 bg-[#2d1f0e] text-[#faf8f0] hover:bg-[#3f2c15] dark:bg-[#d4a853] dark:text-[#181105] dark:hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80"
+            >
+              <span>{T(lang, '請教大師', 'Ask Master')}</span>
+            </button>
           </div>
 
           {/* Expandable 8 presets container */}
@@ -198,7 +182,7 @@ export default function MasterEntryCard({
                         key={item.id}
                         type="button"
                         onClick={() => handleAction(item.prompt)}
-                        className={`w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs px-2 py-1.5 rounded-lg transition-all duration-200 cursor-pointer font-serif border shadow-sm truncate ${style.bg} ${style.border} ${style.text} ${style.hover}`}
+                        className={`w-full inline-flex items-center justify-center gap-1 sm:gap-1.5 text-[11px] sm:text-xs px-2 py-1.5 rounded-lg transition-all duration-200 cursor-pointer font-serif border truncate ${style.bg} ${style.border} ${style.text} ${style.hover}`}
                       >
                         <span className={`${style.dot} text-[10px] shrink-0`}>✦</span>
                         <span className="truncate">{item.label}</span>

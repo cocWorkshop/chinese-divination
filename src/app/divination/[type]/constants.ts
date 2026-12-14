@@ -71,9 +71,9 @@ export const typeInfo: Record<string, { zhName: string; twName: string; enName: 
 // Helper for bilingual text
 export { T } from '@/lib/i18n'
 
-// Shared form control styles
-export const inputCls = "w-full px-4 py-3 bg-input border border-gold/25 rounded-lg text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-gold/60 transition-colors"
-export const labelCls = "block text-foreground/85 text-sm mb-1 font-serif font-medium"
+// Shared form control styles — dual-theme high-contrast sanctuary inputs
+export const inputCls = "w-full px-3.5 py-2.5 bg-surface/90 dark:bg-input border border-gold/20 rounded-xl text-sm text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-gold/60 focus:ring-2 focus:ring-gold/15 transition-all"
+export const labelCls = "block text-foreground/80 text-xs sm:text-[13px] mb-1.5 font-serif font-medium tracking-wide"
 
 // Shape of the form state object shared across the flow.
 export type DivinationFormState = Record<string, string>

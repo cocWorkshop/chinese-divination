@@ -45,20 +45,20 @@ export default function StreamingLuckyInfo({
 
     return (
       <motion.div
-        initial={{ opacity: 0, y: 20 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ delay }}
-        className={`grid grid-cols-2 gap-3 transition-all duration-700 ${
+        className={`pt-3.5 border-t border-gold/15 flex flex-wrap gap-x-8 gap-y-2 text-xs transition-all duration-700 ${
           streaming && !hasContent ? 'blur-[6px] opacity-60 select-none pointer-events-none' : ''
         }`}
       >
-        <div className="card-quiet rounded-xl p-3.5 border border-gold/20 text-center">
-          <div className="text-[var(--text-muted)] text-xs mb-1">{T(lang, '吉時', 'Auspicious Time')}</div>
-          <div className="text-gold text-sm font-medium">{timingText}</div>
+        <div>
+          <span className="text-[var(--text-muted)]">{T(lang, '吉時', 'Auspicious Time')}</span>
+          <span className="ml-2 text-[var(--text-primary)] font-medium">{timingText}</span>
         </div>
-        <div className="card-quiet rounded-xl p-3.5 border border-gold/20 text-center">
-          <div className="text-[var(--text-muted)] text-xs mb-1">{T(lang, '吉方', 'Auspicious Direction')}</div>
-          <div className="text-gold text-sm font-medium">{directionText}</div>
+        <div>
+          <span className="text-[var(--text-muted)]">{T(lang, '吉方', 'Auspicious Direction')}</span>
+          <span className="ml-2 text-[var(--text-primary)] font-medium">{directionText}</span>
         </div>
       </motion.div>
     )
@@ -66,30 +66,28 @@ export default function StreamingLuckyInfo({
 
   // mode === 'inline' (BaZi, ZiWei)
   const colorsText = hasColors
-    ? luckyInfo!.colors!.join(', ')
+    ? luckyInfo!.colors!.join('、')
     : (T(lang, '赤金、翡翠青、月白', 'Gold, Jade Green, Ivory'))
   const directionsText = hasDirections
-    ? luckyInfo!.directions!.join(', ')
+    ? luckyInfo!.directions!.join('、')
     : (T(lang, '正東、東南、正北', 'Due East, Southeast, North'))
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 20 }}
+      initial={{ opacity: 0, y: 10 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ delay }}
-      className={`card-quiet rounded-xl p-3 border border-gold/20 transition-all duration-700 ${
+      className={`pt-3.5 border-t border-gold/15 flex flex-wrap gap-x-8 gap-y-2 text-xs transition-all duration-700 ${
         streaming && !hasContent ? 'blur-[6px] opacity-60 select-none pointer-events-none' : ''
       }`}
     >
-      <div className="flex flex-wrap gap-4 text-xs">
-        <div>
-          <span className="text-[var(--text-muted)]">{T(lang, '幸運色:', 'Lucky Colors:')}</span>{' '}
-          <span className="text-gold font-medium">{colorsText}</span>
-        </div>
-        <div>
-          <span className="text-[var(--text-muted)]">{T(lang, '吉方位:', 'Auspicious Directions:')}</span>{' '}
-          <span className="text-gold font-medium">{directionsText}</span>
-        </div>
+      <div>
+        <span className="text-[var(--text-muted)]">{T(lang, '幸運色', 'Lucky Colors')}</span>
+        <span className="ml-2 text-[var(--text-primary)] font-medium">{colorsText}</span>
+      </div>
+      <div>
+        <span className="text-[var(--text-muted)]">{T(lang, '吉方位', 'Auspicious Directions')}</span>
+        <span className="ml-2 text-[var(--text-primary)] font-medium">{directionsText}</span>
       </div>
     </motion.div>
   )

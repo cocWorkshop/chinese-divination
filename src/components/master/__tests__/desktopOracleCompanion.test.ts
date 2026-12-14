@@ -67,13 +67,13 @@ describe('Desktop Oracle Companion Mode & Controlled Master Interaction', () => 
     expect(content).toContain('w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse')
   })
 
-  it('MasterChatWidget falls back to MasterFab rather than CollapsedBar on workspace routes', () => {
+  it('MasterChatWidget suppresses CollapsedBar on workspace routes and removes floating MasterFab', () => {
     const widgetPath = path.resolve(__dirname, '../MasterChatWidget.tsx')
     const content = fs.readFileSync(widgetPath, 'utf-8')
 
     expect(content).toContain("const isWorkspace = pathname?.startsWith('/divination') || pathname?.startsWith('/reading')")
-    expect(content).toContain('isDivinationHub ? null : isWorkspace ? (')
-    expect(content).toContain('<MasterFab needsMemoryGate={needsMemoryGate}')
+    expect(content).toContain('isDivinationHub ? null : !isWorkspace && pendingReading ? (')
+    expect(content).not.toContain('<MasterFab')
   })
 
   it('TEN helper resolves bilingual label correctly for active CTA state', () => {

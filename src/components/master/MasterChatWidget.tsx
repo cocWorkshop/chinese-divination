@@ -27,7 +27,6 @@ import { useMasterChat } from './MasterChatContext'
 import { useLang } from '@/components/LanguageContext'
 import { registerOverlay } from '@/lib/overlayStack'
 import CollapsedBar, { type GateIntent } from './widget/CollapsedBar'
-import MasterFab from './widget/MasterFab'
 import ExpandedView from './widget/ExpandedView'
 import MemoryGateModal from './widget/MemoryGateModal'
 
@@ -64,18 +63,21 @@ export default function MasterChatWidget() {
     prevShapeRef.current = shape
   }, [shape])
 
+  const pathname = usePathname()
+  const isHomePage = pathname === '/'
+
   // Android hardware-back / browser back: dismiss the expanded overlay
   // before anything else consumes the gesture (AUD-12 / UX-13).
   useEffect(() => {
-    if (shape !== 'expanded') return
+    if (shape !== 'expanded' || isHomePage) return
     return registerOverlay('master-expanded', () => setShape('collapsed'))
-  }, [shape, setShape])
+  }, [shape, setShape, isHomePage])
 
-  // Hide the widget entirely on auth pages — the collapsed bar's input field
-  // creates false affordance on pages whose single job is "log in".
-  const pathname = usePathname()
+  // Hide the widget entirely on auth pages and on the home page ('/').
+  // On '/', the full authenticated Master chat window is embedded directly as
+  // Page 3 (#section-master) instead of floating as a bottom-right FAB/overlay.
   const isAuthPage = pathname === '/login' || pathname === '/register' || pathname === '/forgot-password'
-  if (!enabled || isAuthPage) return null
+  if (!enabled || isAuthPage || isHomePage) return null
 
   // Hide the collapsed entrance (bottom-right FAB or bar) on /divination because
   // the page already features the docked MasterEntryCard as its primary entrance.
@@ -107,19 +109,13 @@ export default function MasterChatWidget() {
   return (
     <>
       {shape === 'collapsed' ? (
-        // Default collapsed entry is a compact bottom-right FAB. The
-        // informative full-width bar is reserved for the active-reading
-        // handoff (pendingReading), where its return-to-form text matters.
-        // On /divination, hide the collapsed FAB since the docked card serves as the entry.
-        // On workspace routes (/divination/[type], /reading/[id]), keep it as MasterFab
-        // so that a full-width bottom bar never obscures active forms/readings.
-        isDivinationHub ? null : isWorkspace ? (
-          <MasterFab needsMemoryGate={needsMemoryGate} onRequestGate={setGateIntent} focusOnMount={returnedFromExpanded} />
-        ) : pendingReading ? (
+        // Global Master entry now lives cleanly in the top Navbar (A3 hairline gold pill)
+        // alongside page-native entrances (/, /divination, /reading/[id]) — no floating
+        // bottom-right MasterFab clutter. Retain CollapsedBar solely when a pendingReading
+        // handoff is active outside workspace/hub pages so the user can return to the form.
+        isDivinationHub ? null : !isWorkspace && pendingReading ? (
           <CollapsedBar needsMemoryGate={needsMemoryGate} onRequestGate={setGateIntent} focusOnMount={returnedFromExpanded} />
-        ) : (
-          <MasterFab needsMemoryGate={needsMemoryGate} onRequestGate={setGateIntent} focusOnMount={returnedFromExpanded} />
-        )
+        ) : null
       ) : (
         <ExpandedView needsMemoryGate={needsMemoryGate} gateVisible={gateVisible} onRequestGate={setGateIntent} />
       )}
