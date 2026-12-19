@@ -389,3 +389,130 @@ export async function deleteSession(userId: string, sessionId: string): Promise<
     return 0
   }
 }
+
+// ─── Continuous Agent Thread helpers (L1 Append-Only Episodic Store) ────────
+
+/** Canonical thread sessionId for continuous XuanJi Agent conversations. */
+export const AGENT_THREAD_SESSION_ID = 'agent_main'
+
+/**
+ * Resolves the user's single continuous Agent thread sessionId.
+ * Reuses any existing non-archived sessionId so active users transition
+ * seamlessly without losing messages, falling back to AGENT_THREAD_SESSION_ID.
+ */
+export async function getOrCreateContinuousSessionId(userId: string): Promise<string> {
+  const existing = await getActiveSessionId(userId)
+  return existing ?? AGENT_THREAD_SESSION_ID
+}
+
+export interface ContinuousMessagesPage {
+  rows: MasterChatMessageRow[]
+  hasMore: boolean
+  nextBeforeId: string | null
+}
+
+/**
+ * Loads non-archived episodic messages across the user's continuous Agent thread
+ * in chronological order (`createdAt asc, turnIndex asc`), supporting optional
+ * cursor pagination (`beforeId` + `limit`) for smooth frontend scroll-up history.
+ */
+export async function loadContinuousMessages(
+  userId: string,
+  options: { limit?: number; beforeId?: string | null; includeArchived?: boolean } = {},
+): Promise<ContinuousMessagesPage> {
+  try {
+    let beforeBoundary: { createdAt: Date; turnIndex: number } | null = null
+    if (options.beforeId) {
+      const anchor = await prisma.masterChatMessage.findFirst({
+        where: { id: options.beforeId, userId },
+        select: { createdAt: true, turnIndex: true },
+      })
+      if (anchor) beforeBoundary = anchor
+    }
+
+    const where = {
+      userId,
+      ...(options.includeArchived ? {} : { archivedAt: null }),
+      ...(beforeBoundary
+        ? {
+            OR: [
+              { createdAt: { lt: beforeBoundary.createdAt } },
+              {
+                createdAt: beforeBoundary.createdAt,
+                turnIndex: { lt: beforeBoundary.turnIndex },
+              },
+            ],
+          }
+        : {}),
+    }
+
+    if (options.limit && options.limit > 0) {
+      const descRows = await prisma.masterChatMessage.findMany({
+        where,
+        orderBy: [{ createdAt: 'desc' }, { turnIndex: 'desc' }],
+        take: options.limit + 1,
+      })
+      const hasMore = descRows.length > options.limit
+      const sliced = hasMore ? descRows.slice(0, options.limit) : descRows
+      const ascRows = sliced.reverse() as MasterChatMessageRow[]
+      return {
+        rows: ascRows,
+        hasMore,
+        nextBeforeId: hasMore && ascRows.length > 0 ? ascRows[0].id : null,
+      }
+    }
+
+    const rows = (await prisma.masterChatMessage.findMany({
+      where,
+      orderBy: [{ createdAt: 'asc' }, { turnIndex: 'asc' }],
+    })) as MasterChatMessageRow[]
+    return { rows, hasMore: false, nextBeforeId: null }
+  } catch (err) {
+    console.error('[chatMessageStore] loadContinuousMessages failed:', err)
+    return { rows: [], hasMore: false, nextBeforeId: null }
+  }
+}
+
+/**
+ * Loads exact verbatim turns immediately before and after `messageId` (inclusive),
+ * powering the `recall_past_context` Agent tool when exact historical phrasing matters.
+ */
+export async function loadContextAroundMessage(
+  userId: string,
+  messageId: string,
+  radius = 3,
+): Promise<MasterChatMessageRow[]> {
+  try {
+    const target = await prisma.masterChatMessage.findFirst({
+      where: { id: messageId, userId },
+    })
+    if (!target) return []
+
+    const safeRadius = Math.max(1, Math.min(8, radius))
+    const [before, after] = await Promise.all([
+      prisma.masterChatMessage.findMany({
+        where: {
+          userId,
+          sessionId: target.sessionId,
+          turnIndex: { lt: target.turnIndex },
+        },
+        orderBy: { turnIndex: 'desc' },
+        take: safeRadius,
+      }),
+      prisma.masterChatMessage.findMany({
+        where: {
+          userId,
+          sessionId: target.sessionId,
+          turnIndex: { gt: target.turnIndex },
+        },
+        orderBy: { turnIndex: 'asc' },
+        take: safeRadius,
+      }),
+    ])
+
+    return [...before.reverse(), target, ...after] as MasterChatMessageRow[]
+  } catch (err) {
+    console.error('[chatMessageStore] loadContextAroundMessage failed:', err)
+    return []
+  }
+}

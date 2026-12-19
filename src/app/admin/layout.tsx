@@ -48,7 +48,7 @@ export default function AdminLayout({ children }: { children: React.ReactNode })
       {/* Sidebar */}
       <aside className="w-56 bg-surface border-r border-gold/20 flex flex-col">
         <div className="p-6 border-b border-gold/20">
-          <div className="text-gold font-serif text-xl">玄機</div>
+          <div className="text-gold font-serif text-xl">中華占卜</div>
           <div className="text-foreground/40 text-xs mt-1">Admin Console</div>
         </div>
         <nav className="flex-1 p-4 space-y-1">

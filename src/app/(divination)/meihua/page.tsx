@@ -1,39 +1,25 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Mei Hua Yi Shu (梅花易數) - Plum Blossom Numerology',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/meihua',
+  title: '梅花易數起卦 · Mei Hua Yi Shu (Plum Blossom Numerology)',
   description:
-    'Discover Mei Hua Yi Shu, the ancient Chinese plum blossom numerology system. Derive hexagrams from numbers and time for quick, precise divination answers.',
+    '中華占卜線上梅花易數起卦解卦：承邵雍心易古法，支援報數、時間與物象起卦，速斷體用五行生克、互卦與變卦吉凶走勢。',
   keywords: [
-    'Mei Hua Yi Shu',
     '梅花易數',
-    'Plum Blossom Numerology',
-    'Plum Blossom Divination',
-    'Chinese numerology',
-    'hexagram divination',
-    'Shao Yong',
+    '梅花起卦',
     '邵雍',
-    'Ti Yong',
-    'number divination',
-    'I Ching numerology',
-    'spontaneous divination',
+    '體用生克',
+    'Mei Hua Yi Shu',
+    'Plum Blossom Numerology',
+    'Chinese numerology',
+    '中華占卜',
   ],
-  openGraph: {
-    title: 'Mei Hua Yi Shu (梅花易數) - Plum Blossom Numerology',
-    description:
-      'Discover Mei Hua Yi Shu, the ancient Chinese plum blossom numerology system. Derive hexagrams from numbers and time for quick, precise divination answers.',
-    type: 'website',
-    url: 'https://chinese-divination.com/meihua',
-    siteName: '玄機 Xuanji',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Mei Hua Yi Shu (梅花易數) - Plum Blossom Numerology',
-    description:
-      'Discover Mei Hua Yi Shu, the ancient Chinese plum blossom numerology system. Derive hexagrams from numbers and time for quick, precise divination answers.',
-  },
-}
+  ogImage: '/og-meihua.png',
+  ogImageAlt: '梅花易數起卦 | 中華占卜 Chinese Divination',
+})
 
 const faqs = [
   {
@@ -71,21 +57,18 @@ const faqJsonLd = {
   })),
 }
 
-const webAppJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Mei Hua Yi Shu - Plum Blossom Numerology',
+const webAppJsonLd = buildDivinationWebAppJsonLd({
+  name: '中華占卜 · 梅花易數 (Mei Hua Yi Shu)',
+  path: '/meihua',
   description:
     'AI-powered Mei Hua Yi Shu divination. Get instant plum blossom numerology readings with expert interpretation.',
-  url: 'https://chinese-divination.com/divination/meihua',
-  applicationCategory: 'LifestyleApplication',
-  operatingSystem: 'Web',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-}
+})
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: '中華占卜', path: '/' },
+  { name: '占卜大廳', path: '/divination' },
+  { name: '梅花易數', path: '/meihua' },
+])
 
 export default function MeiHuaPage() {
   return (
@@ -98,6 +81,10 @@ export default function MeiHuaPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-16">

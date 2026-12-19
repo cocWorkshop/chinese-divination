@@ -347,14 +347,14 @@ export default function StartReadingPage() {
         >
           <div className="max-w-2xl mx-auto text-center">
             <p className="text-xs mb-2" style={{ color: 'var(--text-muted)' }}>
-              這只是命盤的開端 — 玄機大師還能逐段細看
+              這只是命盤的開端 — 玄機還能逐段細看
             </p>
             <button
               onClick={() => router.push(`/start/master/${readingId}`)}
               className="w-full sm:w-auto px-6 py-3 rounded-xl font-medium text-sm transition-all hover:shadow-[0_0_18px_rgba(212,175,55,0.4)]"
               style={{ backgroundColor: 'var(--gold)', color: '#0a0f1e' }}
             >
-              繼續：與玄機大師對話 →
+              繼續：與玄機對話 →
             </button>
           </div>
         </motion.div>

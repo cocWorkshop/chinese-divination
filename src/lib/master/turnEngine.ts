@@ -442,7 +442,7 @@ export async function* runMasterTurn(
     const errorText = isTimeout
       ? (input.lang === 'en'
           ? 'Master consultation timed out. Please try asking again.'
-          : '玄機大師推演超時，請重新向大師提問。')
+          : '玄機推演超時，請重新提問。')
       : (err instanceof Error ? err.message : 'Unknown error')
 
     yield {

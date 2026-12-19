@@ -21,12 +21,18 @@ describe('Sitewide Navigation & Plan A BackButton Unification Guard', () => {
     expect(src).toContain("T(lang, 'EN', '繁')")
     expect(src).not.toContain('bg-gold text-navy-950')
     expect(src).toContain('bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205]')
-    // Plan A3: restrained hairline gold Master pill in Navbar
+    // Plan B3-A: Dual-line brand lockup (中華占卜 / chinese-divination.com) + hairline divider + sculpted 玄機 pill
+    expect(src).toContain("T(lang, '中華占卜', 'Chinese Divination')")
+    expect(src).toContain('chinese-divination.com')
     expect(src).toContain('useOptionalMasterChatActions')
-    expect(src).toContain('<MasterXuanIcon')
-    expect(src).toContain("T(lang, '玄機大師', 'Master')")
+    expect(src).toContain('xj-master-emblem')
+    expect(src).not.toContain('<MasterXuanIcon')
+    expect(src).toContain("T(lang, '玄機', 'XuanJi')")
     expect(src).toContain("document.getElementById('section-master')?.scrollIntoView")
     expect(src).toContain('masterActions?.toggleShape()')
+    // Brand lockup places 玄機 directly after 中華占卜 (before the right-side nav links)
+    expect(src.indexOf('chinese-divination.com')).toBeLessThan(src.indexOf("T(lang, '玄機', 'XuanJi')"))
+    expect(src.indexOf("T(lang, '玄機', 'XuanJi')")).toBeLessThan(src.indexOf('{/* Desktop nav */}'))
   })
 
   it('removes bottom-right floating MasterFab and drops ScrollToTop cleanly to natural bottom offset', () => {

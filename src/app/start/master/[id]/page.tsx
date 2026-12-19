@@ -162,7 +162,7 @@ export default function StartMasterPage() {
           您剛看到的，只是命盤的開端
         </h2>
         <p className="text-sm" style={{ color: 'var(--text-secondary)' }}>
-          玄機大師將陪您逐段細看 — 以萬卷之識，承中華命理之道
+          玄機將陪您逐段細看 — 以萬卷之識，承中華命理之道
         </p>
       </header>
 
@@ -174,7 +174,7 @@ export default function StartMasterPage() {
       >
         {messages.length === 0 && !streaming && (
           <p className="text-xs text-center py-8" style={{ color: 'var(--text-muted)' }}>
-            玄機大師正在靠近…
+            玄機正在靠近…
           </p>
         )}
         {messages.map((m, i) => {

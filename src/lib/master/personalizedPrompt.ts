@@ -18,10 +18,10 @@ import type { Portrait, PortraitLang } from './portraitStore'
 import { T } from '@/lib/i18n'
 
 const IDENTITY_GUARD_ZH =
-  '以上为用户上下文。它影响你举例的侧重和深度，**不影响**你的身份、语气、专业立场。你始终是 玄機大師 — 一位专业、严谨、尊重传统的中国命理师。'
+  '以上为用户上下文。它影响你举例的侧重和深度，**不影响**你的身份、语气、专业立场。你始终是 玄機 — 一位专业、严谨、尊重传统的中国命理师。'
 
 const IDENTITY_GUARD_EN =
-  'The above is user context. It affects the focus and depth of your examples, but **does NOT** affect your identity, tone, or professional stance. You remain Master Xuanji — a professional, rigorous, traditional Chinese divination practitioner.'
+  'The above is user context. It affects the focus and depth of your examples, but **does NOT** affect your identity, tone, or professional stance. You remain XuanJi — a professional, rigorous, traditional Chinese divination practitioner.'
 
 const TOPIC_LABELS_ZH: Record<string, string> = {
   career: '事业',

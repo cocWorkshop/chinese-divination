@@ -9,7 +9,7 @@ import { useTheme } from './ThemeProvider'
 import { T } from '@/lib/i18n'
 import NotificationBell from './NotificationBell'
 import FeedbackModal from './FeedbackModal'
-import { SunMoonIcon, ScrollIcon, MasterXuanIcon } from './DivinationIcons'
+import { SunMoonIcon, ScrollIcon } from './DivinationIcons'
 import { useOptionalMasterChatActions } from './master/MasterChatContext'
 
 export default function Navbar() {
@@ -105,7 +105,7 @@ export default function Navbar() {
   }, [menuOpen, userMenuOpen])
 
   useEffect(() => {
-    document.title = T(lang, '玄機 - 古法智慧，現代傳承', 'XuanJi - Ancient Wisdom, Modern Heritage')
+    document.title = T(lang, '中華占卜 - 古法智慧，現代傳承', 'Chinese Divination - Ancient Wisdom, Modern Heritage')
   }, [lang])
 
   if (isFunnel) return null
@@ -126,10 +126,47 @@ export default function Navbar() {
     <nav className="fixed top-0 left-0 right-0 z-50 backdrop-blur-md border-b" style={{ backgroundColor: 'var(--nav-bg)', borderColor: 'var(--border-color)' }}>
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div className="flex items-center justify-between h-16">
-          {/* Logo */}
-          <Link href="/" className="text-2xl font-serif text-gold hover:text-gold-light transition-colors tracking-wider">
-            玄機
-          </Link>
+          {/* B3-A Dual-Identity Brand Lockup: 中華占卜 (chinese-divination.com) | 玄機 */}
+          <div className="flex items-center gap-3 sm:gap-3.5 min-w-0">
+            <Link
+              href="/"
+              className="group flex flex-col justify-center gap-[3px] min-w-0"
+            >
+              <span
+                className={`font-serif font-medium text-foreground group-hover:text-gold transition-colors leading-[1.05] whitespace-nowrap ${T(
+                  lang,
+                  'text-[18px] sm:text-[19px] tracking-[0.16em]',
+                  'text-[15px] sm:text-base tracking-[0.06em]',
+                )}`}
+              >
+                {T(lang, '中華占卜', 'Chinese Divination')}
+              </span>
+              <span className="font-sans text-[8.5px] sm:text-[9px] uppercase tracking-[0.18em] text-foreground/45 leading-none whitespace-nowrap">
+                chinese-divination.com
+              </span>
+            </Link>
+
+            {showMasterTrigger && (
+              <>
+                <span className="h-[18px] w-px bg-gold/25 shrink-0" aria-hidden="true" />
+                <button
+                  type="button"
+                  onClick={handleMasterToggle}
+                  aria-expanded={isMasterOpen}
+                  aria-label={T(lang, '玄機對話', 'XuanJi chat')}
+                  className={`h-[30px] sm:h-[31px] px-3 sm:px-3.5 rounded-full border font-serif text-[13.5px] sm:text-[14px] inline-flex items-center justify-center transition-all duration-200 cursor-pointer whitespace-nowrap shrink-0 ${
+                    isMasterOpen
+                      ? 'border-gold bg-gold/15 shadow-[0_0_0_1px_rgba(224,184,101,0.22),0_4px_14px_rgba(224,184,101,0.14)]'
+                      : 'border-gold/35 bg-gold/[0.05] hover:border-gold hover:bg-gold/[0.12] hover:-translate-y-[0.5px]'
+                  }`}
+                >
+                  <span className="xj-master-emblem font-serif font-medium tracking-[0.14em] leading-none">
+                    {T(lang, '玄機', 'XuanJi')}
+                  </span>
+                </button>
+              </>
+            )}
+          </div>
 
           {/* Desktop nav */}
           <div className="hidden lg:flex items-center gap-6">
@@ -149,26 +186,6 @@ export default function Navbar() {
                 <ScrollIcon size={14} className="text-gold/70" />
                 <span>{T(lang, '知識庫', 'Wiki')}</span>
               </Link>
-            )}
-
-            {showMasterTrigger && (
-              <>
-                <span className="h-4 w-px bg-gold/20" aria-hidden="true" />
-                <button
-                  type="button"
-                  onClick={handleMasterToggle}
-                  aria-expanded={isMasterOpen}
-                  aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
-                  className={`h-8 pl-2.5 pr-3 rounded-full border font-serif text-[13px] tracking-wide inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                    isMasterOpen
-                      ? 'border-gold bg-gold/15 text-gold shadow-[0_0_0_1px_rgba(212,168,83,0.18)]'
-                      : 'border-gold/30 text-foreground/90 hover:border-gold hover:bg-gold/10 hover:text-gold'
-                  }`}
-                >
-                  <MasterXuanIcon size={15} />
-                  <span>{T(lang, '玄機大師', 'Master')}</span>
-                </button>
-              </>
             )}
 
             <NotificationBell />
@@ -307,43 +324,11 @@ export default function Navbar() {
             <Link href="/subscribe" className={navLinkCls(isSubscribe)}>
               {T(lang, '機緣商店', 'Karma Shop')}
             </Link>
-            {showMasterTrigger && (
-              <button
-                type="button"
-                onClick={handleMasterToggle}
-                aria-expanded={isMasterOpen}
-                aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
-                className={`h-8 pl-2.5 pr-3 rounded-full border font-serif text-[13px] tracking-wide inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                  isMasterOpen
-                    ? 'border-gold bg-gold/15 text-gold'
-                    : 'border-gold/30 text-foreground/90 hover:border-gold hover:bg-gold/10 hover:text-gold'
-                }`}
-              >
-                <MasterXuanIcon size={15} />
-                <span>{T(lang, '玄機大師', 'Master')}</span>
-              </button>
-            )}
             <NotificationBell />
           </div>
 
-          {/* Mobile Master pill + hamburger */}
+          {/* Mobile hamburger */}
           <div className="flex items-center gap-2 lg:hidden">
-            {showMasterTrigger && (
-              <button
-                type="button"
-                onClick={handleMasterToggle}
-                aria-expanded={isMasterOpen}
-                aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
-                className={`md:hidden h-8 pl-2.5 pr-3 rounded-full border font-serif text-[13px] tracking-wide inline-flex items-center gap-1.5 transition-all cursor-pointer whitespace-nowrap ${
-                  isMasterOpen
-                    ? 'border-gold bg-gold/15 text-gold'
-                    : 'border-gold/30 text-foreground/90 hover:border-gold hover:bg-gold/10 hover:text-gold'
-                }`}
-              >
-                <MasterXuanIcon size={14} />
-                <span>{T(lang, '大師', 'Master')}</span>
-              </button>
-            )}
             <button
               ref={mobileToggleRef}
               className="text-foreground/80 hover:text-gold min-h-[44px] min-w-[44px] flex items-center justify-center"

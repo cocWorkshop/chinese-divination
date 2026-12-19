@@ -94,7 +94,7 @@ describe('guestChat — stateless homepage Master consultation logic', () => {
       currentDateTime: '2026-12-12 22:00 (丙午年)',
       turn: 1,
     })
-    expect(turn1).toContain('玄機大師')
+    expect(turn1).toContain('玄機')
     expect(turn1).toContain('朋友')
     expect(turn1).toContain('NEVER call them 「道友」')
     expect(turn1).toContain('NO tools are available')

@@ -6,7 +6,7 @@ import Link from 'next/link'
 import { motion, useReducedMotion } from 'framer-motion'
 import { useLang } from '@/components/LanguageContext'
 import { DivinationIcon } from '@/components/DivinationIcons'
-import DailyAlmanacCard from '@/components/almanac/DailyAlmanacCard'
+import PerpetualAlmanacSection from '@/components/almanac/PerpetualAlmanacSection'
 import HomeMasterChatCard from '@/components/home/HomeMasterChatCard'
 import Footer from '@/components/Footer'
 import {
@@ -18,6 +18,7 @@ import {
   type NavPartition,
 } from '@/components/home/ScrollSection'
 import { T } from '@/lib/i18n'
+import { DIVINATION_SERVICE_CATALOG, type DivinationServiceId } from '@/lib/divination/serviceCatalog'
 
 const PAGE_SECTION_IDS = ['section-hero', 'section-arts', 'section-master'] as const
 
@@ -56,129 +57,111 @@ export default function HomePage() {
   // Desktop dot-only partition navigation rail (3 pages)
   const partitions: NavPartition[] = useMemo(
     () => [
-      { id: 'section-hero', ariaLabel: T(lang, '首頁與今日黃曆', 'Home & Almanac') },
+      { id: 'section-hero', ariaLabel: T(lang, '萬年曆與今日天機卦', 'Perpetual Almanac & Hexagram') },
       { id: 'section-arts', ariaLabel: T(lang, '占卜術數', 'Divination Systems') },
-      { id: 'section-master', ariaLabel: T(lang, '玄機大師', 'Master Xuanji') },
+      { id: 'section-master', ariaLabel: T(lang, '玄機', 'XuanJi') },
     ],
     [lang],
   )
 
-  // Core 6 divination portals
-  const divinationPortals = [
+  // Core 6 divination portals — titles & descriptions strictly mirror `/divination`
+  // via DIVINATION_SERVICE_CATALOG; homepage-only tags, highlights & button labels preserved.
+  const portalMeta: ReadonlyArray<{
+    id: DivinationServiceId
+    tag: string
+    highlights: string[]
+    href: string
+    btnText: string
+  }> = [
     {
       id: 'bazi',
-      name: T(lang, '四柱八字', 'BaZi Destiny'),
       tag: T(lang, '本命格局 · 十年大運', 'Natal Chart & Decades'),
-      desc: T(
-        lang,
-        '依年月日時排定四柱干支，洞悉先天格局、喜用五行、十年大運流轉與流年吉凶。',
-        'Four Pillars of Destiny charting your five elements, decade fate cycles, and annual fortunes.',
-      ),
       highlights: T(
         lang,
         ['四柱排盤', '胎命身三垣', '十年大運', '流年精批'],
-        ['Four Pillars', 'Three Palaces', '10-Yr Da Yun', 'Annual Fortunes'],
+        ['4 Pillars', '3 Palaces', 'Da Yun', 'Annual'],
       ),
       href: '/divination/bazi',
       btnText: T(lang, '起盤推演', 'Chart Destiny'),
     },
     {
       id: 'ziwei',
-      name: T(lang, '紫微斗數', 'Zi Wei Dou Shu'),
       tag: T(lang, '帝王之術 · 十二宮盤', 'Imperial Astrology'),
-      desc: T(
-        lang,
-        '以紫微星群佈列命身十二宮，詳參十四主星、四化飛星與大限流年氣運吉凶。',
-        'Map your 12 life palaces, 14 major celestial stars, and four transformations with pinpoint precision.',
-      ),
       highlights: T(
         lang,
         ['命身十二宮', '十四主星', '四化飛星', '大限流年'],
-        ['12 Palaces', 'Major Stars', 'Four Transformations', 'Life Periods'],
+        ['12 Palaces', '14 Stars', 'Si Hua', 'Cycles'],
       ),
       href: '/divination/ziwei',
       btnText: T(lang, '探索命盤', 'Explore Stars'),
     },
     {
       id: 'liuyao',
-      name: T(lang, '六爻神課', 'Liu Yao Oracle'),
       tag: T(lang, '一事一占 · 當下決疑', 'Immediate Resolution'),
-      desc: T(
-        lang,
-        '漢代京房易納甲之法，銅錢六搖成卦。針對事業晉升、求財投資、婚戀取捨等具體疑難。',
-        'Classical King Fang coin casting oracle. Instant, precise situational guidance for critical dilemmas.',
-      ),
       highlights: T(
         lang,
         ['銅錢搖卦', '世應生克', '六親六神', '精準應期'],
-        ['Coin Oracle', 'Host & Guest', 'Six Relatives', 'Exact Timing'],
+        ['3 Coins', 'Host/Guest', '6 Relatives', 'Timing'],
       ),
       href: '/divination/liuyao',
       btnText: T(lang, '即刻起卦', 'Cast Oracle'),
     },
     {
       id: 'qimen',
-      name: T(lang, '奇門遁甲', 'Qi Men Dun Jia'),
       tag: T(lang, '時空運籌 · 出行擇吉', 'Spatial Strategy'),
-      desc: T(
-        lang,
-        '三奇六儀、八門九星排盤演局。用於商務談判、出行出差、方位擇吉與空間制勝。',
-        'Ancient spatial strategy system mapping celestial gates and stars to choose optimal timing and direction.',
-      ),
       highlights: T(
         lang,
         ['九星八門', '三奇六儀', '方位吉凶', '出行擇吉'],
-        ['Nine Stars', 'Eight Gates', 'Directions', 'Timing Selection'],
+        ['9 Stars', '8 Gates', 'Directions', 'Timing'],
       ),
       href: '/divination/qimen',
       btnText: T(lang, '演局擇吉', 'Plan Strategy'),
     },
     {
       id: 'meihua',
-      name: T(lang, '梅花易數', 'Mei Hua Yi Shu'),
       tag: T(lang, '觸機起卦 · 心易自通', 'Synchronicity Oracle'),
-      desc: T(
-        lang,
-        '宋代邵康節先生所創，觀物聽聲、靈機觸動即成一卦，體用生克直斷事態成敗。',
-        'Shao Yong’s intuitive synchronicity divination. Transform any real-world sign into instant clarity.',
-      ),
       highlights: T(
         lang,
         ['物象起卦', '體用生克', '事應吉凶', '靈動敏捷'],
-        ['Sign Triggered', 'Body & Use', 'Outcome Insight', 'Nimble Oracle'],
+        ['Omens', 'Body/Use', 'Outcomes', 'Swift'],
       ),
       href: '/divination/meihua',
       btnText: T(lang, '感應起卦', 'Trigger Oracle'),
     },
     {
       id: 'fengshui',
-      name: T(lang, '環境風水', 'Feng Shui Harmony'),
       tag: T(lang, '藏風聚氣 · 宅運調和', 'Environmental Flow'),
-      desc: T(
-        lang,
-        '巒頭形勢與九宮飛星理氣合參，診斷住宅辦公氣場吉凶，佈局旺財旺運安康格局。',
-        'Analyze environmental Qi, Nine Flying Stars, and spatial layouts to harmonize wealth and well-being.',
-      ),
       highlights: T(
         lang,
         ['巒頭形勢', '九宮飛星', '煞氣化解', '財位佈局'],
-        ['Landform Qi', 'Flying Stars', 'Remedies', 'Wealth Positions'],
+        ['Landform', '9 Stars', 'Remedies', 'Wealth'],
       ),
       href: '/divination/fengshui',
       btnText: T(lang, '佈局宅運', 'Harmonize Space'),
     },
   ]
 
+  const divinationPortals = portalMeta.map((p) => {
+    const canonical = DIVINATION_SERVICE_CATALOG[p.id]
+    return {
+      ...p,
+      name: T(lang, canonical.twName, canonical.enName),
+      desc: T(lang, canonical.twDesc, canonical.enDesc),
+    }
+  })
+
   return (
     <div className="flex-1 text-foreground selection:bg-gold/20 selection:text-gold-light relative overflow-x-clip">
       {/* Desktop right-edge dot-only partition indicator rail */}
       <SectionNavRail partitions={partitions} />
 
-      {/* ─── Page 1: Brand Hero + Daily Almanac ─── */}
+      {/* ─── Page 1: Unified Perpetual Almanac × Daily Oracle Hexagram Sanctuary ─── */}
       <section
         id="section-hero"
-        className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center overflow-hidden px-4 pt-8 pb-14 sm:pt-12 sm:pb-16"
+        className="relative min-h-[calc(100vh-4rem)] flex flex-col items-center justify-center overflow-hidden px-4 py-6 sm:py-8 pb-14 sm:pb-16"
       >
+        <h1 className="sr-only">{T(lang, '中華占卜', 'Chinese Divination')}</h1>
+
         {/* Dynamic Concentric Armillary Sphere Orbits */}
         <div
           className="celestial-orbit w-[340px] h-[340px] sm:w-[540px] sm:h-[540px]"
@@ -191,64 +174,44 @@ export default function HomePage() {
         />
 
         <HeroParallax>
-          <div className="w-full max-w-5xl mx-auto flex flex-col items-center">
-            <div className="text-center max-w-4xl mx-auto w-full mb-7 sm:mb-9">
-              {session?.user && (
-                <motion.div
-                  initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  className="inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full text-xs text-gold/80 border border-gold/25 bg-gold/5 backdrop-blur-md"
-                >
-                  <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
-                  <span>
-                    {T(
-                      lang,
-                      `歡迎，${session.user.name || '朋友'}`,
-                      `Welcome, ${session.user.name || 'Friend'}`,
-                    )}
-                  </span>
-                  {userRealm && (
-                    <>
-                      <span className="text-gold/50">·</span>
-                      <span className="text-gold font-serif">{userRealm}</span>
-                    </>
-                  )}
-                  <Link
-                    href="/divination"
-                    className="text-gold underline ml-1 hover:text-gold-light font-serif"
-                  >
-                    {T(lang, '開始占卜 →', 'Start Divination →')}
-                  </Link>
-                </motion.div>
-              )}
-
+          <div className="w-full max-w-[1120px] mx-auto flex flex-col items-center">
+            {session?.user && (
               <motion.div
-                initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
+                initial={prefersReducedMotion ? false : { opacity: 0, y: -10 }}
                 animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.85, ease: [0.16, 1, 0.3, 1] }}
+                className="inline-flex items-center gap-2 px-3 py-1 mb-4 rounded-full text-xs text-gold/80 border border-gold/25 bg-gold/5 backdrop-blur-md"
               >
-                <h1
-                  className="text-5xl sm:text-6xl md:text-7xl font-serif text-gold tracking-wider mb-2 select-none"
-                  style={{
-                    textShadow: '0 0 45px rgba(212,168,83,0.3)',
-                  }}
+                <span className="w-1.5 h-1.5 rounded-full bg-gold animate-pulse" />
+                <span>
+                  {T(
+                    lang,
+                    `歡迎，${session.user.name || '朋友'}`,
+                    `Welcome, ${session.user.name || 'Friend'}`,
+                  )}
+                </span>
+                {userRealm && (
+                  <>
+                    <span className="text-gold/50">·</span>
+                    <span className="text-gold font-serif">{userRealm}</span>
+                  </>
+                )}
+                <Link
+                  href="/divination"
+                  className="text-gold underline ml-1 hover:text-gold-light font-serif"
                 >
-                  玄機
-                </h1>
-                <p className="text-xs sm:text-sm uppercase tracking-[0.35em] text-gold/70 font-sans font-light">
-                  XuanJi
-                </p>
+                  {T(lang, '開始占卜 →', 'Start Divination →')}
+                </Link>
               </motion.div>
-            </div>
+            )}
 
-            {/* Daily Almanac Card inside Page 1 (shared with /divination) */}
+            {/* Plan A Dual-Chamber Perpetual Almanac × Daily Hexagram (fixed 1120×620 on desktop) */}
             <motion.div
-              initial={prefersReducedMotion ? false : { opacity: 0, y: 20 }}
+              initial={prefersReducedMotion ? false : { opacity: 0, y: 18 }}
               animate={{ opacity: 1, y: 0 }}
-              transition={{ duration: 0.85, delay: 0.12, ease: [0.16, 1, 0.3, 1] }}
+              transition={{ duration: 0.85, delay: 0.08, ease: [0.16, 1, 0.3, 1] }}
               className="w-full"
             >
-              <DailyAlmanacCard lang={lang} />
+              <PerpetualAlmanacSection lang={lang} />
             </motion.div>
           </div>
         </HeroParallax>
@@ -281,11 +244,11 @@ export default function HomePage() {
               className="oriental-sanctuary-card oriental-sanctuary-card-interactive p-6 flex flex-col justify-between group"
             >
               <div>
-                <div className="flex items-center justify-between mb-3.5">
-                  <span className="transition-transform group-hover:scale-110">
+                <div className="flex items-center justify-between gap-2 mb-3.5">
+                  <span className="transition-transform group-hover:scale-110 shrink-0">
                     <DivinationIcon type={p.id} size={36} className="text-gold" />
                   </span>
-                  <span className="stamp-gold text-[10px] py-0.5 px-2.5 font-serif select-none">
+                  <span className="stamp-gold text-[10px] py-0.5 px-2.5 font-serif select-none whitespace-nowrap shrink-0">
                     {p.tag}
                   </span>
                 </div>
@@ -298,11 +261,11 @@ export default function HomePage() {
                   {p.desc}
                 </p>
 
-                <div className="flex flex-wrap gap-1.5 mb-6">
+                <div className="flex flex-nowrap items-center gap-1 mb-6">
                   {p.highlights.map((h, i) => (
                     <span
                       key={i}
-                      className="px-2.5 py-0.5 rounded-full text-[10px] bg-foreground/[0.04] border border-gold/15 text-foreground/70 font-serif"
+                      className="flex-1 min-w-0 truncate text-center px-1 py-0.5 rounded-full text-[10px] leading-tight bg-foreground/[0.04] border border-gold/15 text-foreground/70 font-serif whitespace-nowrap"
                     >
                       {h}
                     </span>

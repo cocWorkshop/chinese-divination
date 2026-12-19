@@ -31,9 +31,9 @@ describe('chatCopy helpers', () => {
         },
       ]
       const text = formatMessagesForCopy(messages, false)
-      expect(text).toContain('【玄機大師對話記錄】')
+      expect(text).toContain('【玄機對話記錄】')
       expect(text).toContain('問：\n大師，我想問今年的事業走向如何？')
-      expect(text).toContain('玄機大師：\n命主今年逢官印相生之局，事業有提拔之象，但須防口舌。')
+      expect(text).toContain('玄機：\n命主今年逢官印相生之局，事業有提拔之象，但須防口舌。')
       expect(text).toContain('---')
     })
 
@@ -51,9 +51,9 @@ describe('chatCopy helpers', () => {
         },
       ]
       const text = formatMessagesForCopy(messages, true)
-      expect(text).toContain('【Master Xuanji Chat Records】')
+      expect(text).toContain('【XuanJi Chat Records】')
       expect(text).toContain('User：\nHow will my career look this year?')
-      expect(text).toContain('Master Xuanji：\nYour annual chart suggests recognition and authority.')
+      expect(text).toContain('XuanJi：\nYour annual chart suggests recognition and authority.')
     })
 
     it('formats reading cards and CTA cards cleanly', () => {

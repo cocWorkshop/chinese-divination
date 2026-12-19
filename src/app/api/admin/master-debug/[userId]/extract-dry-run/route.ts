@@ -30,7 +30,7 @@ interface RouteParams {
   params: Promise<{ userId: string }>
 }
 
-const DRY_RUN_SYSTEM_PROMPT = `你正在更新一个用户的"玄机大师记忆"画像（管理员 dry-run 模式）。
+const DRY_RUN_SYSTEM_PROMPT = `你正在更新一个用户的"玄机记忆"画像（管理员 dry-run 模式）。
 
 **重要：这是一次增量更新。** 你会收到：
 1. 用户当前的画像（可能为空，表示首次提取）

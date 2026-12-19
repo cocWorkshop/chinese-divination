@@ -24,8 +24,8 @@ const baseInput = {
 describe('buildMasterSystemPrompt — persona integrity', () => {
   it('always contains the master persona signature', () => {
     const prompt = buildMasterSystemPrompt(baseInput)
-    expect(prompt).toContain('玄機大師')
-    expect(prompt).toContain('Xuanji Master')
+    expect(prompt).toContain('玄機')
+    expect(prompt).toContain('XuanJi')
   })
 
   it('always names the seven divination systems in the persona', () => {
@@ -212,7 +212,7 @@ describe('buildMasterSystemPrompt — personalized prompt block (Phase 4)', () =
     expect(prompt).toContain('[GUARD]')
     // Block ordering: personalized must come AFTER the persona signature
     // and BEFORE the dynamic session context
-    const personaIdx = prompt.indexOf('玄機大師')
+    const personaIdx = prompt.indexOf('玄機')
     const personalizedIdx = prompt.indexOf('## User context')
     const sessionIdx = prompt.indexOf('Current moment — authoritative')
     expect(personaIdx).toBeGreaterThanOrEqual(0)
@@ -228,7 +228,7 @@ describe('buildMasterSystemPrompt — personalized prompt block (Phase 4)', () =
       ...baseInput,
       personalizedPrompt: personalized,
     })
-    expect(prompt).toContain('玄機大師')
+    expect(prompt).toContain('玄機')
     expect(prompt).toContain('八字')
     expect(prompt).toContain('紫微')
     expect(prompt).toContain('Your personality emerges from following them')

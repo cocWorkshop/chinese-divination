@@ -107,7 +107,7 @@ describe('MasterWelcomeBoard design & rendering logic', () => {
       expect(greeting.text).toContain('一念既起，玄機已現')
       expect(greeting.text).toContain('吾名玄機')
       expect(greeting.suggestions).toEqual([
-        '玄機大師能為我做什麼？',
+        '玄機能為我做什麼？',
         '請為我起八字命盤',
         '我有疑問，請為我起一卦',
       ])

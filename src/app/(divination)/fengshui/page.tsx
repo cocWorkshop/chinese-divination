@@ -1,56 +1,27 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Feng Shui Analysis (風水) - Home & Office Energy Optimization',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/fengshui',
+  title: '風水佈局堪輿 · Feng Shui Analysis (陽宅九宮飛星)',
   description:
-    'Discover AI-powered Feng Shui analysis for your home and office. Optimize Qi flow, apply Bagua mapping, Five Elements, and Yin-Yang balance for harmony and prosperity.',
+    '中華占卜線上居家與辦公風水堪輿：結合巒頭形勢、八卦方位、九宮飛星與五行調和，精準定位財位文昌與化煞佈局建議。',
   keywords: [
-    'Feng Shui',
-    'Feng Shui analysis',
-    'wind and water',
-    'Qi energy',
-    'Bagua map',
-    'Five Elements',
-    'Yin Yang balance',
-    'home Feng Shui',
-    'office Feng Shui',
-    'AI Feng Shui',
     '風水',
     '風水佈局',
-    '氣場',
-    '八卦',
-    '五行',
-    '陰陽',
+    '陽宅風水',
+    '九宮飛星',
+    '財位',
+    'Feng Shui',
+    'Feng Shui analysis',
+    'Bagua map',
+    'Five Elements',
+    '中華占卜',
   ],
-  openGraph: {
-    type: 'website',
-    locale: 'en_US',
-    url: 'https://chinese-divination.com/fengshui',
-    siteName: '玄機 Xuanji',
-    title: 'Feng Shui Analysis (風水) - AI-Powered Home & Office Optimization',
-    description:
-      'Get personalized AI Feng Shui readings. Harmonize your living and working spaces with Bagua mapping, Qi flow analysis, and Five Elements balancing.',
-    images: [
-      {
-        url: '/og-image.png',
-        width: 1200,
-        height: 630,
-        alt: 'Feng Shui Analysis - 玄機 Xuanji AI Divination',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Feng Shui Analysis (風水) - AI Home & Office Optimization',
-    description:
-      'Harmonize your living space with AI-powered Feng Shui. Bagua mapping, Qi flow, Five Elements, and personalized recommendations.',
-    images: ['/og-image.png'],
-  },
-  alternates: {
-    canonical: 'https://chinese-divination.com/fengshui',
-  },
-}
+  ogImage: '/og-fengshui.png',
+  ogImageAlt: '風水佈局堪輿 | 中華占卜 Chinese Divination',
+})
 
 const faqs = [
   {
@@ -88,21 +59,18 @@ const faqJsonLd = {
   })),
 }
 
-const webAppJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Feng Shui Analysis - 玄機 Xuanji',
-  url: 'https://chinese-divination.com/fengshui',
+const webAppJsonLd = buildDivinationWebAppJsonLd({
+  name: '中華占卜 · 風水佈局堪輿 (Feng Shui Analysis)',
+  path: '/fengshui',
   description:
     'AI-powered Feng Shui analysis for homes and offices. Optimize Qi flow, apply Bagua mapping, and balance the Five Elements for harmony and prosperity.',
-  applicationCategory: 'LifestyleApplication',
-  operatingSystem: 'Web',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-}
+})
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: '中華占卜', path: '/' },
+  { name: '占卜大廳', path: '/divination' },
+  { name: '風水佈局', path: '/fengshui' },
+])
 
 export default function FengshuiPage() {
   return (
@@ -114,6 +82,10 @@ export default function FengshuiPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="flex-1">
@@ -248,10 +220,10 @@ export default function FengshuiPage() {
             </p>
 
             <h2 className="text-2xl font-bold text-gold mb-6 font-serif">
-              玄機堪輿智慧解析
+              中華占卜堪輿智慧解析
             </h2>
             <p className="text-foreground/80 leading-relaxed">
-              玄機堪輿體系融合傳統風水智慧與縝密的現代推演。您只需提供空間的基本信息——佈局、朝向和用途——便能生成一份詳盡的風水報告。報告涵蓋八卦方位分析、五行平衡評估，以及具體可行的改善建議。無論您是希望提升財運、改善健康、增進感情，還是單純想營造一個更和諧的居住環境，玄機大師都能為您提供量身定制的風水指導，助您打造理想的生活空間。
+              中華占卜堪輿體系融合傳統風水智慧與縝密的現代推演。您只需提供空間的基本信息——佈局、朝向和用途——便能生成一份詳盡的風水報告。報告涵蓋八卦方位分析、五行平衡評估，以及具體可行的改善建議。無論您是希望提升財運、改善健康、增進感情，還是單純想營造一個更和諧的居住環境，「玄機」都能為您提供量身定制的風水指導，助您打造理想的生活空間。
             </p>
           </section>
 

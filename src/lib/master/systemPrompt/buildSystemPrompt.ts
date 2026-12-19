@@ -1,21 +1,23 @@
 /**
- * Master system prompt composer — progressive disclosure.
+ * XuanJi Agent system prompt composer — strict KV-Cache Zone A / B / C ordering.
  *
- * Assembles:
- *   1. Core persona (from divination-refs/master.md) — STABLE, cacheable
- *   2. Capability catalog (from tool registry) — STABLE
- *   3. Skills catalog (from skills registry) — STABLE
- *   ─── cache prefix boundary (provider caches this block for 5 min) ───
- *   4. Personalized prompt block (per-user, from UserPortrait)
- *   5. Turn-type appendices (only injected when relevant):
- *      - reflection.md  → only on reflection turns
- *      - activation.md  → only on checkin turns
- *      - templates.md   → only on first user message in a topic
- *   6. Dynamic per-request context (language, current time)
+ * Strictly ordered from MOST STATIC (top) to MOST VOLATILE (bottom) to maximize
+ * provider KV-cache prefix hits (>70%) across multi-turn lifelong Agent threads:
  *
- * By keeping conditional content AFTER the stable prefix, we maximize
- * cache hit rate. Normal message turns (90%+ of traffic) carry zero
- * appendix overhead.
+ *   ─── Zone A: Frozen Prefix (KV-Cached across all users & turns) ───
+ *     1. Core persona (divination-refs/master.md)
+ *     2. Capability catalog (from tool registry)
+ *     3. Skills catalog (from L3 procedural skills registry)
+ *
+ *   ─── Zone B: Semi-Static Per-User Thread State (Session-Cached) ───
+ *     4. Personalized user style/realm block (UserPortrait + Growth)
+ *     5. Persisted Compaction Checkpoint & Lossless Anchor Ledger
+ *
+ *   ─── Zone C: Dynamic Per-Turn Tail (Rebuilt Per Turn) ───
+ *     6. Selectively Retrieved L2 Semantic Memories (Hybrid RAG, trust-tagged XML)
+ *     7. Turn-type appendices (reflection / activation / templates — conditional)
+ *     8. Authoritative Current Moment + 14-day pre-computed Calendar Table
+ *     9. Optional on-screen reading snapshot or legacy session budget note
  */
 
 import fs from 'fs'
@@ -30,12 +32,17 @@ export type TurnType = 'message' | 'reflection' | 'checkin'
 export interface BuildMasterSystemPromptInput {
   lang: 'zh-TW' | 'en'
   currentDateTime: string
+  /** Zone B: Compact style & realm personalization (from UserPortrait + Growth). */
   personalizedPrompt?: string | null
-  /** Turn type determines which appendices are injected. Defaults to 'message'. */
+  /** Zone B: Persisted rolling compaction summary + lossless anchor ledger. */
+  compactedAnchorBlock?: string | null
+  /** Zone C: Selectively retrieved L2 bi-temporal memories formatted with trust XML tags. */
+  retrievedMemoriesBlock?: string | null
+  /** Turn type determines which conditional appendices are injected in Zone C. */
   turnType?: TurnType
-  /** Whether this is the first user message in a new topic (injects answer templates). */
+  /** Whether this is the first substantive message (injects answer templates). */
   isFirstMessage?: boolean
-  /** Per-session turn budget; drives the "approaching the limit → wrap up naturally" note. */
+  /** Legacy per-session turn budget (omitted in continuous Agent mode). */
   sessionBudget?: { turn: number; maxTurns: number }
 }
 
@@ -50,7 +57,7 @@ export function buildSessionBudgetNote(budget: { turn: number; maxTurns: number 
   if (remaining <= 0) {
     return [
       '## Session budget — this is the LAST turn of this conversation',
-      'Answer the user fully, then close naturally in the same reply: tie off the current topic in one line (reference what was just discussed), and mention they can continue in a 「新對話」/"New Chat" any time. Do not ask a follow-up question.',
+      'Answer the user fully, then close naturally in the same reply: tie off the current topic in one line (reference what was just discussed). Do not ask a follow-up question.',
     ].join('\n')
   }
   return [
@@ -67,7 +74,7 @@ function loadAppendix(name: string): string {
   try {
     const content = fs.readFileSync(
       path.join(process.cwd(), 'divination-refs', 'master-appendices', `${name}.md`),
-      'utf-8'
+      'utf-8',
     )
     appendixCache.set(name, content)
     return content
@@ -76,46 +83,64 @@ function loadAppendix(name: string): string {
   }
 }
 
-export function buildMasterSystemPrompt(input: BuildMasterSystemPromptInput): string {
+/**
+ * Returns ONLY Zone A (frozen KV-cached prefix). Exported so tests and telemetry
+ * can verify byte-for-byte prefix immutability across turns and users.
+ */
+export function buildFrozenZoneAPrefix(lang: 'zh-TW' | 'en'): string {
   const persona = loadMasterPersona()
   if (!persona || persona.trim().length === 0) {
     throw new Error('Master persona is empty — refusing to build system prompt without identity')
   }
   const catalog = buildCapabilityCatalog()
-  const skills = buildSkillsCatalog(input.lang)
+  const skills = buildSkillsCatalog(lang)
+  return [persona, catalog, skills].join('\n\n---\n\n')
+}
 
-  // ─── Stable prefix (cacheable) ───
-  const stablePrefix = [persona, catalog, skills].join('\n\n---\n\n')
+export function buildMasterSystemPrompt(input: BuildMasterSystemPromptInput): string {
+  // ─── Zone A: Frozen Prefix (KV-Cached) ───
+  const zoneA = buildFrozenZoneAPrefix(input.lang)
 
-  // ─── Per-user layer ───
-  const personalized = input.personalizedPrompt && input.personalizedPrompt.trim().length > 0
-    ? input.personalizedPrompt
-    : null
+  // ─── Zone B: Semi-Static Per-User & Thread Anchor State ───
+  const zoneBParts: string[] = []
+  if (input.personalizedPrompt && input.personalizedPrompt.trim().length > 0) {
+    zoneBParts.push(input.personalizedPrompt.trim())
+  }
+  if (input.compactedAnchorBlock && input.compactedAnchorBlock.trim().length > 0) {
+    zoneBParts.push(input.compactedAnchorBlock.trim())
+  }
+  const zoneB = zoneBParts.length > 0 ? zoneBParts.join('\n\n---\n\n') : null
 
-  // ─── Turn-type appendices (conditional) ───
-  const appendices: string[] = []
+  // ─── Zone C: Dynamic Per-Turn Tail ───
+  const zoneCParts: string[] = []
+
+  if (input.retrievedMemoriesBlock && input.retrievedMemoriesBlock.trim().length > 0) {
+    zoneCParts.push(input.retrievedMemoriesBlock.trim())
+  }
+
   const turnType = input.turnType ?? 'message'
-
   if (turnType === 'reflection') {
-    appendices.push(loadAppendix('reflection'))
+    const a = loadAppendix('reflection')
+    if (a) zoneCParts.push(a)
   } else if (turnType === 'checkin') {
-    appendices.push(loadAppendix('activation'))
+    const a = loadAppendix('activation')
+    if (a) zoneCParts.push(a)
   }
-
-  // Inject answer templates on first substantive user message
   if (input.isFirstMessage && turnType === 'message') {
-    appendices.push(loadAppendix('templates'))
+    const a = loadAppendix('templates')
+    if (a) zoneCParts.push(a)
   }
 
-  const appendixBlock = appendices.filter(Boolean).join('\n\n---\n\n') || null
+  zoneCParts.push(buildContextBlock(input))
 
-  // ─── Dynamic context ───
-  const contextBlock = buildContextBlock(input)
-  const budgetNote = input.sessionBudget ? buildSessionBudgetNote(input.sessionBudget) : null
+  if (input.sessionBudget) {
+    const budgetNote = buildSessionBudgetNote(input.sessionBudget)
+    if (budgetNote) zoneCParts.push(budgetNote)
+  }
 
-  return [stablePrefix, personalized, appendixBlock, contextBlock, budgetNote]
-    .filter(Boolean)
-    .join('\n\n---\n\n')
+  const zoneC = zoneCParts.filter(Boolean).join('\n\n---\n\n')
+
+  return [zoneA, zoneB, zoneC].filter(Boolean).join('\n\n---\n\n')
 }
 
 function buildContextBlock(input: BuildMasterSystemPromptInput): string {

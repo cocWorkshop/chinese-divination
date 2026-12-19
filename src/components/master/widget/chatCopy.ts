@@ -46,7 +46,7 @@ export function formatMessagesForCopy(
   messages: MasterMsg[],
   isEn: boolean,
 ): string {
-  const title = TEN(isEn, '【玄機大師對話記錄】', '【Master Xuanji Chat Records】')
+  const title = TEN(isEn, '【玄機對話記錄】', '【XuanJi Chat Records】')
   const blocks: string[] = []
 
   for (const msg of messages) {
@@ -77,7 +77,7 @@ export function formatMessagesForCopy(
 
     const speaker = msg.role === 'user'
       ? TEN(isEn, '問', 'User')
-      : TEN(isEn, '玄機大師', 'Master Xuanji')
+      : TEN(isEn, '玄機', 'XuanJi')
     blocks.push(`${speaker}：\n${msg.content.trim()}`)
   }
 

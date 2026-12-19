@@ -6,7 +6,6 @@ import { motion, useReducedMotion } from 'framer-motion'
 import ReactMarkdown from 'react-markdown'
 import remarkGfm from 'remark-gfm'
 import remarkCjkFriendly from '@/lib/remarkCjkFriendly'
-import { MasterXuanIcon } from '@/components/DivinationIcons'
 import { T, langKey } from '@/lib/i18n'
 import { useMasterChat } from '@/components/master/MasterChatContext'
 import ExpandedView from '@/components/master/widget/ExpandedView'
@@ -161,7 +160,7 @@ export default function HomeMasterChatCard({
             )
           }
           throw new Error(
-            T(lang, '玄機大師暫時未能回應，請稍後再試。', 'Master Xuanji is momentarily unavailable. Please try again.'),
+            T(lang, '玄機暫時未能回應，請稍後再試。', 'XuanJi is momentarily unavailable. Please try again.'),
           )
         }
 
@@ -218,7 +217,7 @@ export default function HomeMasterChatCard({
             } else if (evt.type === 'error') {
               setErrorMsg(
                 evt.message ||
-                  T(lang, '玄機大師暫時未能回應，請稍後再試。', 'Master Xuanji is momentarily unavailable.'),
+                  T(lang, '玄機暫時未能回應，請稍後再試。', 'XuanJi is momentarily unavailable.'),
               )
             }
           }
@@ -233,7 +232,7 @@ export default function HomeMasterChatCard({
         setErrorMsg(
           err instanceof Error
             ? err.message
-            : T(lang, '玄機大師暫時未能回應，請稍後再試。', 'Master Xuanji is momentarily unavailable.'),
+            : T(lang, '玄機暫時未能回應，請稍後再試。', 'XuanJi is momentarily unavailable.'),
         )
       } finally {
         setStreaming(false)
@@ -275,15 +274,11 @@ export default function HomeMasterChatCard({
 
   return (
     <div className="oriental-sanctuary-card relative overflow-hidden flex flex-col">
-      {/* Header — mirrors the authenticated Master dialog header */}
+      {/* Header — mirrors the authenticated inline Master dialog header */}
       <div className="flex items-center justify-between px-5 sm:px-6 py-4 gap-2 border-b border-gold/15">
         <div className="flex items-center gap-2.5 min-w-0">
-          <MasterXuanIcon size={22} className="shrink-0" />
-          <h2
-            className="font-serif text-base sm:text-lg tracking-wide whitespace-nowrap"
-            style={{ color: 'var(--gold)' }}
-          >
-            {T(lang, '玄機大師', 'Master Xuanji')}
+          <h2 className="xj-master-emblem font-serif font-medium text-lg tracking-[0.14em] leading-none select-none whitespace-nowrap">
+            {T(lang, '玄機', 'XuanJi')}
           </h2>
           {streaming && (
             <span className="w-1.5 h-1.5 rounded-full bg-[var(--gold)] animate-pulse shrink-0" />
@@ -415,7 +410,7 @@ export default function HomeMasterChatCard({
             <p className="text-sm font-serif text-[var(--text-primary)]">
               {isAuthenticated
                 ? T(lang, '前往占卜室繼續與大師對話', 'Continue chatting in the Workspace')
-                : T(lang, '註冊或登入帳號，即可繼續與玄機大師對話', 'Sign up or log in to continue chatting with Master Xuanji')}
+                : T(lang, '註冊或登入帳號，即可繼續與玄機對話', 'Sign up or log in to continue chatting with XuanJi')}
             </p>
             <div className="flex flex-wrap items-center gap-2 shrink-0">
               {isAuthenticated ? (

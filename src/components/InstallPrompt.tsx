@@ -92,7 +92,7 @@ export default function InstallPrompt() {
 
             <div className="flex-1 min-w-0">
               <p className="text-sm font-semibold mb-1" style={{ color: 'var(--gold)' }}>
-                {T(lang, '添加玄機到主畫面', 'Add Xuanji to Home Screen')}
+                {T(lang, '添加中華占卜到主畫面', 'Add Chinese Divination to Home Screen')}
               </p>
               {mode === 'android' ? (
                 <>

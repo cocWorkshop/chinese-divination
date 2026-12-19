@@ -67,7 +67,7 @@ export async function checkMasterDailyLimit(
     const message = T(
       lang,
       '道友今日探討天機已深，神思宜斂。大化周流，過猶不及。今日且安歇凝神，明日若有疑，老夫再與道友論道。',
-      'You have explored the workings of fate deeply today. In the art of divination, wisdom lies in knowing when to pause. Rest your mind tonight, and Master Xuanji welcomes you tomorrow.',
+      'You have explored the workings of fate deeply today. In the art of divination, wisdom lies in knowing when to pause. Rest your mind tonight, and XuanJi welcomes you tomorrow.',
     )
 
     return {

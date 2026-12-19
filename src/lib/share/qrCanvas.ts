@@ -235,7 +235,7 @@ export async function renderInviteCardBlob(params: {
 
   ctx.fillStyle = gold
   ctx.font = '500 30px "Noto Serif TC", "Songti TC", serif'
-  ctx.fillText('玄機 · XuanJi', W / 2, 1300)
+  ctx.fillText('中華占卜 · chinese-divination.com', W / 2, 1300)
   ctx.fillStyle = textMuted
   ctx.font = '22px sans-serif'
   ctx.fillText(T(lang, '掃描上方二維碼開啟您的專屬命盤推演', 'Scan the QR code above to cast your chart'), W / 2, 1344)

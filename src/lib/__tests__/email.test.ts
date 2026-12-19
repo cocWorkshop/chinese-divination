@@ -77,7 +77,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'test@example.com',
-          subject: '玄機 - 驗證您的電子郵件',
+          subject: '中華占卜 - 驗證您的電子郵件',
           html: expect.stringContaining('token=token-abc'),
         })
       )
@@ -89,7 +89,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'test@example.com',
-          subject: 'Xuanji - Verify Your Email',
+          subject: 'Chinese Divination - Verify Your Email',
           html: expect.stringContaining('Verify Your Email'),
         })
       )
@@ -111,7 +111,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'reset@example.com',
-          subject: '玄機 - 重置您的密碼',
+          subject: '中華占卜 - 重置您的密碼',
           html: expect.stringContaining('/reset-password?token=reset-tok-999'),
         })
       )
@@ -123,7 +123,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'reset@example.com',
-          subject: 'Xuanji - Reset Your Password',
+          subject: 'Chinese Divination - Reset Your Password',
           html: expect.stringContaining('Reset Your Password'),
         })
       )
@@ -147,7 +147,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'vip@example.com',
-          subject: '玄機 - 您有一份補償待領取',
+          subject: '中華占卜 - 您有一份補償待領取',
           html: expect.stringContaining('/claim/claim-token-123'),
         })
       )
@@ -184,7 +184,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'delete@example.com',
-          subject: '玄機 - 確認刪除帳號',
+          subject: '中華占卜 - 確認刪除帳號',
           html: expect.stringContaining('/delete-account/del-tok-456'),
         })
       )
@@ -198,7 +198,7 @@ describe('email service', () => {
       expect(sendMock).toHaveBeenCalledWith(
         expect.objectContaining({
           to: 'delete@example.com',
-          subject: 'Xuanji - Confirm Account Deletion',
+          subject: 'Chinese Divination - Confirm Account Deletion',
           html: expect.stringContaining('/delete-account/del-tok-456'),
         })
       )

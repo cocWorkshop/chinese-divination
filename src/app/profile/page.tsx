@@ -617,7 +617,7 @@ export default function ProfilePage() {
                     const info = actionLabels[log.action] || { zh: log.action, en: log.action }
                     const sourceLabels: Record<string, { zh: string; en: string }> = {
                       chat: { zh: '玄機問答', en: 'Chat' },
-                      master: { zh: '玄機大師', en: 'Master' },
+                      master: { zh: '玄機', en: 'XuanJi' },
                       daily_bonus: { zh: '每日登入', en: 'Daily Login' },
                     }
                     const divTypeLabels: Record<string, { zh: string; en: string }> = {
@@ -871,13 +871,13 @@ export default function ProfilePage() {
                   {portraitEnabled
                     ? T(
                         lang,
-                        '玄機大師會記住您的命盤特質、關注主題與對話偏好，僅用於個人化推演，隨時可暫停或清除。',
-                        'Master Xuanji remembers your chart traits, focus topics, and preferences for personalized counsel. Pause or clear anytime.'
+                        '玄機會記住您的命盤特質、關注主題與對話偏好，僅用於個人化推演，隨時可暫停或清除。',
+                        'XuanJi remembers your chart traits, focus topics, and preferences for personalized counsel. Pause or clear anytime.'
                       )
                     : T(
                         lang,
-                        '記憶已暫停，玄機大師將以單次獨立對話方式回應，不再讀取或寫入歷史特徵。',
-                        'Memory is paused. Master Xuanji operates statelessly per session without reading or storing preferences.'
+                        '記憶已暫停，玄機將以單次獨立對話方式回應，不再讀取或寫入歷史特徵。',
+                        'Memory is paused. XuanJi operates statelessly per session without reading or storing preferences.'
                       )}
                 </p>
               </div>

@@ -152,7 +152,7 @@ export default function CollapsedBar({ needsMemoryGate, onRequestGate, focusOnMo
                 const ok = window.confirm(
                   T(
                     lang,
-                    `要放棄這次 ${typeName} 占卜嗎？玄機大師會接著聊別的。`,
+                    `要放棄這次 ${typeName} 占卜嗎？玄機會接著聊別的。`,
                     `Cancel the pending ${typeName} reading? The Master will move on.`
                   ),
                 )
@@ -173,7 +173,7 @@ export default function CollapsedBar({ needsMemoryGate, onRequestGate, focusOnMo
           onClick={handleExpand}
           className="w-full px-4 sm:px-5 lg:px-5 h-14 flex items-center gap-3 text-left group"
           title={widgetOpener}
-          aria-label={T(lang, '展開玄機大師對話', 'Open Master Xuanji chat')}
+          aria-label={T(lang, '展開玄機對話', 'Open XuanJi chat')}
         >
           {/* Avatar — bare emoji at 2x size with a soft gold halo. The previous
               circle wrapper added a competing edge against the bar border;

@@ -15,6 +15,9 @@ import { getReadingTool } from './getReading'
 import { getReadingDetailTool } from './getReadingDetail'
 import { prefillDivinationFormTool } from './prefillDivinationForm'
 import { showReadingCardTool } from './showReadingCard'
+import { searchMemoryTool } from './searchMemory'
+import { recallPastContextTool } from './recallPastContext'
+import { analyzeReadingsIsolatedTool } from './analyzeReadingsIsolated'
 import type { ToolDef } from './_types'
 
 // Cast to common ToolDef<unknown, unknown> so the registry can hold them uniformly.
@@ -26,6 +29,9 @@ const tools: readonly ToolDef<unknown, unknown>[] = [
   getReadingDetailTool,
   prefillDivinationFormTool,
   showReadingCardTool,
+  searchMemoryTool,
+  recallPastContextTool,
+  analyzeReadingsIsolatedTool,
 ] as unknown as readonly ToolDef<unknown, unknown>[]
 
 export const masterToolRegistry = createToolRegistry(tools)

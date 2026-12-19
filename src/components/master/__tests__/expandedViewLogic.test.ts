@@ -48,8 +48,10 @@ describe('ExpandedView copy button & suggestions logic', () => {
     // Uses intuitive PlusIcon for new chat instead of ambiguous SunMoonIcon
     expect(fileContent).toContain('<PlusIcon')
     expect(fileContent).not.toContain('<SunMoonIcon')
-    // Header keeps minimalist 「玄」 icon + single unified dot button (pulsing gold while loading, emerald/rose for memory state)
-    expect(fileContent).toContain('<MasterXuanIcon size={22}')
+    // Header keeps brushed-metallic 「玄機」 title across all dialog modes + single unified dot button
+    expect(fileContent).toContain('xj-master-emblem')
+    expect(fileContent).toContain("T(lang, '玄機', 'XuanJi')")
+    expect(fileContent).not.toContain('<MasterXuanIcon')
     expect(fileContent).not.toContain("T(lang, '玄機大師', 'Master Xuanji')")
     expect(fileContent).not.toContain("T(lang, '記憶', 'Memory')")
     expect(fileContent).not.toContain('{loading && <span className="w-1.5 h-1.5')

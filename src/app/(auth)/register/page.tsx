@@ -181,7 +181,7 @@ function RegisterInner() {
     <div className="flex-1 flex items-center justify-center px-4" style={{ background: 'var(--bg-primary)' }}>
       <div className="oriental-sanctuary-card p-6 sm:p-8 w-full max-w-md">
         <div className="text-center mb-8">
-          <div className="text-4xl font-serif mb-2" style={{ color: 'var(--gold)' }}>玄機</div>
+          <div className="text-4xl font-serif mb-2" style={{ color: 'var(--gold)' }}>中華占卜</div>
           <h1 className="text-2xl font-serif" style={{ color: 'var(--text-primary)' }}>
             {T(lang, '建立帳號', 'Create Account')}
           </h1>

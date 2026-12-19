@@ -50,7 +50,7 @@ export const EXTRACTION_TIME_THRESHOLD_MS = 24 * 60 * 60 * 1000 // 24 hours
 export const MIN_TURNS_FOR_TIME_TRIGGER = 3
 // Output length governed by the `masterBackground` max-tokens admin setting.
 
-const EXTRACTION_SYSTEM_PROMPT = `你正在更新一个用户的"玄机大师记忆"画像。
+const EXTRACTION_SYSTEM_PROMPT = `你正在更新一个用户的"玄机记忆"画像。
 
 **重要：这是一次增量更新。** 你会收到：
 1. 用户当前的画像（可能为空，表示首次提取）

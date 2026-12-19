@@ -82,7 +82,7 @@ export default function SharePage() {
               </div>
               <div className="space-y-1.5">
                 <h1 className="text-2xl font-serif font-medium text-gold tracking-wider">
-                  {T(lang, '玄機 · 好友邀約', 'Xuanji · Invitation')}
+                  {T(lang, '中華占卜 · 好友邀約', 'Chinese Divination · Invitation')}
                 </h1>
                 <p className="text-xs sm:text-sm text-[var(--text-secondary)] leading-relaxed font-serif max-w-xs mx-auto">
                   {T(

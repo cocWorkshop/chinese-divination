@@ -40,8 +40,8 @@ export default function PrivacyPolicyPage() {
                 {T(lang, '1. 簡介', '1. Introduction')}
               </h2>
               <p>{T(lang,
-                '玄機（以下簡稱「本平台」）致力於保護您的個人隱私。本隱私政策說明我們如何收集、使用、存儲和保護您的個人資料。本平台遵守《歐盟通用數據保護條例》（GDPR）以及《加拿大個人信息保護和電子文件法》（PIPEDA）。',
-                'XuanJi (the "Platform") is committed to protecting your personal privacy. This Privacy Policy explains how we collect, use, store, and protect your personal data. We comply with the EU General Data Protection Regulation (GDPR) and the Canadian Personal Information Protection and Electronic Documents Act (PIPEDA).'
+                '中華占卜（以下簡稱「本平台」）致力於保護您的個人隱私。本隱私政策說明我們如何收集、使用、存儲和保護您的個人資料。本平台遵守《歐盟通用數據保護條例》（GDPR）以及《加拿大個人信息保護和電子文件法》（PIPEDA）。',
+                'Chinese Divination (the "Platform") is committed to protecting your personal privacy. This Privacy Policy explains how we collect, use, store, and protect your personal data. We comply with the EU General Data Protection Regulation (GDPR) and the Canadian Personal Information Protection and Electronic Documents Act (PIPEDA).'
               )}</p>
             </section>
 
@@ -54,7 +54,7 @@ export default function PrivacyPolicyPage() {
                 <li>{T(lang, '帳號信息：電子郵箱、姓名（可選）、密碼（加密存儲）', 'Account info: email, name (optional), password (encrypted)')}</li>
                 <li>{T(lang, '出生信息：出生日期、時辰、出生地、性別 — 用於占卜計算', 'Birth info: date, time, place, gender — for divination calculations')}</li>
                 <li>{T(lang, '占卜記錄：您的問題和生成的解讀結果', 'Divination records: your questions and generated readings')}</li>
-                <li>{T(lang, '玄機大師對話歷史：你的訊息、AI 回覆、相關工具呼叫記錄', 'Master Xuanji chat history: your messages, AI responses, and related tool call records')}</li>
+                <li>{T(lang, '玄機對話歷史：你的訊息、AI 回覆、相關工具呼叫記錄', 'XuanJi chat history: your messages, AI responses, and related tool call records')}</li>
                 <li>{T(lang, '用戶記憶：從對話中自動提取的穩定偏好和興趣（可隨時關閉、刪除、匯出）', 'User memory: stable preferences and interests automatically extracted from conversations (can be paused, deleted, or exported anytime)')}</li>
                 <li>{T(lang, '使用日誌：IP 地址、用戶代理（User Agent）、登入/登出時間 — 用於安全審計', 'Usage logs: IP address, user agent, login/logout times — for security audit')}</li>
                 <li>{T(lang, '回饋信息：您提交的評分和意見回饋', 'Feedback: ratings and comments you submit')}</li>
@@ -64,11 +64,11 @@ export default function PrivacyPolicyPage() {
             {/* 2a. Master Xuanji Memory — new in v1.1 */}
             <section>
               <h2 className="text-lg font-serif mb-3" style={{ color: 'var(--gold)' }}>
-                {T(lang, '2a. 玄機大師對話與記憶', '2a. Master Xuanji Conversations and Memory')}
+                {T(lang, '2a. 玄機對話與記憶', '2a. XuanJi Conversations and Memory')}
               </h2>
               <p className="mb-3">{T(lang,
-                '為了提供個人化的占卜諮詢體驗，玄機大師 AI 助手會：',
-                'To provide a personalized divination consultation experience, the Master Xuanji AI assistant will:'
+                '為了提供個人化的占卜諮詢體驗，玄機 AI 助手會：',
+                'To provide a personalized divination consultation experience, the XuanJi AI assistant will:'
               )}</p>
               <ul className="list-disc list-inside space-y-1.5 ml-2 mb-3">
                 <li>{T(lang,
@@ -103,7 +103,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <ul className="list-disc list-inside space-y-1.5 ml-2 mb-3">
                 <li>{T(lang,
-                  '在「個人資料 → 玄機大師記憶」頁面查看、編輯、刪除你的用戶記憶',
+                  '在「個人資料 → 玄機記憶」頁面查看、編輯、刪除你的用戶記憶',
                   "View, edit, or delete your user memory on the 'Profile → Master Memory' page"
                 )}</li>
                 <li>{T(lang,
@@ -128,7 +128,7 @@ export default function PrivacyPolicyPage() {
               </p>
               <p>
                 {T(lang,
-                  '此功能預設開啟。如果你不希望使用，請在「個人資料 → 玄機大師記憶」頁面關閉。',
+                  '此功能預設開啟。如果你不希望使用，請在「個人資料 → 玄機記憶」頁面關閉。',
                   'This feature is enabled by default. If you do not want to use it, please disable it on the "Profile → Master Memory" page.'
                 )}
               </p>
@@ -210,7 +210,7 @@ export default function PrivacyPolicyPage() {
               <ul className="list-disc list-inside space-y-1.5 ml-2">
                 <li>{T(lang, '存儲位置：加拿大', 'Storage location: Canada')}</li>
                 <li>{T(lang, '帳號數據：在帳號存續期間保留', 'Account data: retained while account is active')}</li>
-                <li>{T(lang, '玄機大師對話與記憶：在帳號存續期間保留，可隨時手動清除', 'Master Xuanji conversations and memory: retained while account is active, can be manually cleared anytime')}</li>
+                <li>{T(lang, '玄機對話與記憶：在帳號存續期間保留，可隨時手動清除', 'XuanJi conversations and memory: retained while account is active, can be manually cleared anytime')}</li>
                 <li>{T(lang, '安全日誌（IP、登入記錄）：保留 90 天後自動清除', 'Security logs (IP, login records): retained 90 days then auto-deleted')}</li>
                 <li>{T(lang, 'LLM 調用日誌：保留 180 天後自動清除', 'LLM call logs: retained 180 days then auto-deleted')}</li>
                 <li>{T(lang, '帳號刪除後：所有數據將在 30 天內徹底清除', 'After account deletion: all data permanently removed within 30 days')}</li>
@@ -231,7 +231,7 @@ export default function PrivacyPolicyPage() {
                 <li>{T(lang, '更正權：修改不準確的個人信息', 'Right to rectification: correct inaccurate personal info')}</li>
                 <li>{T(lang, '刪除權：刪除您的帳號和所有相關數據', 'Right to erasure: delete your account and all associated data')}</li>
                 <li>{T(lang, '數據可攜權：以機器可讀格式導出您的數據', 'Right to data portability: export your data in machine-readable format')}</li>
-                <li>{T(lang, '記憶查看與控制：查看、編輯、暫停或刪除玄機大師的用戶記憶（在「個人資料 → 玄機大師記憶」頁面）', "Memory view & control: view, edit, pause, or delete Master Xuanji's user memory (on the 'Profile → Master Memory' page)")}</li>
+                <li>{T(lang, '記憶查看與控制：查看、編輯、暫停或刪除玄機的用戶記憶（在「個人資料 → 玄機記憶」頁面）', "Memory view & control: view, edit, pause, or delete XuanJi's user memory (on the 'Profile → XuanJi Memory' page)")}</li>
               </ul>
               <p className="mt-3">{T(lang,
                 '您可以在「個人資料」頁面中行使以上權利（導出數據、刪除帳號）。',

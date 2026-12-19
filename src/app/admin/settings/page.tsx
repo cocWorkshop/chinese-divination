@@ -197,12 +197,19 @@ export default function AdminSettings() {
             {fnBlock('聊天 / Chat',
               textField('chatModelName', '模型 / Model Name', '留空則使用占卜模型'),
               { reasoning: 'chatReasoningEffort', maxTokens: 'chatMaxTokens', timeout: 'chatTimeoutSeconds' })}
-            {fnBlock('玄機大師 · 主對話 / Master',
+            {fnBlock('玄機 · 主對話 / XuanJi',
               textField('masterModelName', '模型 / Model Name', '留空用 MASTER_MODEL 或占卜模型，預設 openai/gpt-4o'),
               { reasoning: 'masterReasoningEffort', maxTokens: 'masterMaxTokens', timeout: 'masterTimeoutSeconds' })}
-            {fnBlock('玄機大師 · 後台任務 / Master Background',
-              textField('masterBackgroundModelName', '模型 / Model Name', '對話摘要、用戶畫像提取等，留空預設 openai/gpt-4o-mini'),
+            {fnBlock('玄機 · 後台任務 / XuanJi Background',
+              textField('masterBackgroundModelName', '模型 / Model Name', '對話摘要、記憶抽取等，留空預設 openai/gpt-4o-mini'),
               { reasoning: 'masterBackgroundReasoningEffort', maxTokens: 'masterBackgroundMaxTokens', timeout: 'masterBackgroundTimeoutSeconds' })}
+            <div className="p-4 rounded-xl border border-line/10 bg-background/40 space-y-3">
+              <div className="text-sm font-semibold text-gold/90">玄機 · 記憶索引與上下文預算 / XuanJi Memory Embedding & Context Budget</div>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                {textField('masterEmbeddingModelName', 'Embedding 模型 / Embedding Model', '使用當前訂閱的 Embedding 模型，例如 openai/text-embedding-3-small 或 google/gemini-embedding-001')}
+                {numberField('masterContextBudgetTokens', '活躍視窗壓縮預算 (Tokens)', '預設 36000（超過 75% 時背景自動壓縮舊對話並鎖定錨點，長上下文模型亦建議保持精煉）')}
+              </div>
+            </div>
           </div>
         </div>
 
@@ -245,9 +252,8 @@ export default function AdminSettings() {
               {numberField('cost_liuyao', '六爻納甲立卦 / Liu Yao', '預設 3 點機緣')}
               {numberField('cost_fengshui', '堪輿風水定穴 / Feng Shui', '預設 3 點機緣')}
               {numberField('cost_chat', '卦盤深入解惑 / In-depth Chat', '預設 2 點機緣 / 次')}
-              {numberField('cost_master', '請益玄機大師 / Ask Master', '預設 1 點機緣 / 問')}
-              {numberField('masterMaxTurns', '大師單次對話輪數上限 / Master turns per conversation', '預設 50。接近上限時大師會自然收尾；到達上限後顯示上限提示，用戶可開新對話')}
-              {numberField('masterDailyTurnLimit', '大師每日輪數上限 / Master turns per day', '每位用戶每日可向大師提問的總輪數')}
+              {numberField('cost_master', '請教玄機 / Ask XuanJi', '預設 1 點機緣 / 問')}
+              {numberField('masterDailyTurnLimit', '玄機每日輪數上限 / XuanJi turns per day', '每位用戶每日可向玄機提問的總輪數（持續 Agent 模式不設單次會話上限）')}
             </div>
           </div>
 

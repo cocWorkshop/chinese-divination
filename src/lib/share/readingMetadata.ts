@@ -24,7 +24,7 @@ export async function generateReadingMetadata(token: string): Promise<Metadata> 
 
     if (!reading) {
       return {
-        title: '找不到此預測結果 | 玄機 Xuanji',
+        title: '找不到此預測結果 | 中華占卜',
         description: '找不到此推演記錄或分享連結已失效。Reading not found or unavailable.',
       }
     }
@@ -37,8 +37,8 @@ export async function generateReadingMetadata(token: string): Promise<Metadata> 
 
     const title = T(
       lang,
-      `【玄機靈籤】${config.zh}推演 · ${config.motto}`,
-      `【Xuanji Oracle】${config.en} · ${config.motto}`
+      `【中華占卜】${config.zh}推演 · ${config.motto}`,
+      `【Chinese Divination】${config.en} · ${config.motto}`
     )
 
     const description = summary
@@ -58,7 +58,7 @@ export async function generateReadingMetadata(token: string): Promise<Metadata> 
         title,
         description,
         url: canonicalUrl,
-        siteName: '玄機 · Xuanji',
+        siteName: '中華占卜 · Chinese Divination',
         locale: T(lang, 'zh_TW', 'en_US'),
         type: 'article',
         images: [
@@ -79,7 +79,7 @@ export async function generateReadingMetadata(token: string): Promise<Metadata> 
     }
   } catch {
     return {
-      title: '專屬命理靈籤 | 玄機 Xuanji',
+      title: '專屬命理靈籤 | 中華占卜',
       description: '古法智慧推演，洞析天時地利，指引前程明路。',
     }
   }

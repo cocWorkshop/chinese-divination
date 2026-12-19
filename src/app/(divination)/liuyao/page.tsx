@@ -1,39 +1,26 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Liu Yao Divination (六爻) - Six Lines Coin Casting Oracle',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/liuyao',
+  title: '六爻占卜 · Liu Yao Coin Casting (文王八卦納甲)',
   description:
-    'Discover Liu Yao (六爻), the ancient Chinese coin-casting divination method. Build hexagrams line by line with three coins, analyze six relatives, and get precise answers.',
+    '中華占卜線上六爻銅錢搖卦：依古法三枚銅錢六擲成卦，詳批世應生克、六親六神、動爻變卦與應期，專斷一事吉凶成敗。',
   keywords: [
-    'Liu Yao',
     '六爻',
+    '六爻占卜',
+    '銅錢搖卦',
+    '六親六神',
+    'Liu Yao',
     'six lines divination',
     'coin casting',
-    'I Ching hexagram',
     'Chinese divination',
-    'six relatives',
-    '六親',
-    'moving lines',
-    'oracle coins',
-    'hexagram reading',
-    'fortune telling',
+    '中華占卜',
   ],
-  openGraph: {
-    title: 'Liu Yao Divination (六爻) - Six Lines Coin Casting Oracle',
-    description:
-      'Discover Liu Yao (六爻), the ancient Chinese coin-casting divination method. Build hexagrams line by line with three coins for precise, situation-specific answers.',
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'Xuanji - Ancient Wisdom, Modern Clarity',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Liu Yao Divination (六爻) - Six Lines Coin Casting Oracle',
-    description:
-      'Discover Liu Yao (六爻), the ancient Chinese coin-casting divination method. Build hexagrams line by line with three coins for precise answers.',
-  },
-}
+  ogImage: '/og-liuyao.png',
+  ogImageAlt: '六爻占卜 | 中華占卜 Chinese Divination',
+})
 
 const faqItems = [
   {
@@ -72,20 +59,18 @@ export default function LiuYaoPage() {
     })),
   }
 
-  const webAppJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Xuanji Liu Yao Divination',
+  const webAppJsonLd = buildDivinationWebAppJsonLd({
+    name: '中華占卜 · 六爻占卜 (Liu Yao Divination)',
+    path: '/liuyao',
     description:
       'AI-powered Liu Yao (六爻) coin-casting divination with Six Relatives analysis and moving line interpretation.',
-    applicationCategory: 'LifestyleApplication',
-    operatingSystem: 'Web',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-  }
+  })
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: '中華占卜', path: '/' },
+    { name: '占卜大廳', path: '/divination' },
+    { name: '六爻占卜', path: '/liuyao' },
+  ])
 
   return (
     <div className="flex-1">
@@ -97,6 +82,10 @@ export default function LiuYaoPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-16">

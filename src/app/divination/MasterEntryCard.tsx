@@ -135,8 +135,8 @@ export default function MasterEntryCard({
               onChange={(e) => setQuery(e.target.value)}
               placeholder={T(
                 lang,
-                '心有疑問，直接問玄機大師…',
-                'Ask Master Xuanji what is on your mind...',
+                '心有疑問，直接問玄機…',
+                'Ask XuanJi what is on your mind...',
               )}
               className="flex-1 min-w-0 bg-transparent px-2 py-1.5 text-xs sm:text-sm text-foreground/90 placeholder:text-foreground/40 focus:outline-none font-serif"
             />
@@ -159,7 +159,7 @@ export default function MasterEntryCard({
               type="submit"
               className="px-4 sm:px-5 py-2 rounded-xl font-serif text-xs sm:text-sm tracking-wider font-medium transition-all duration-200 flex items-center justify-center cursor-pointer shrink-0 bg-[#2d1f0e] text-[#faf8f0] hover:bg-[#3f2c15] dark:bg-[#d4a853] dark:text-[#181105] dark:hover:brightness-105 focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80"
             >
-              <span>{T(lang, '請教大師', 'Ask Master')}</span>
+              <span>{T(lang, '請教', 'Ask')}</span>
             </button>
           </div>
 

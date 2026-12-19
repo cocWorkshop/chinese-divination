@@ -95,7 +95,7 @@ export default function MasterFab({ needsMemoryGate, onRequestGate, focusOnMount
         whileHover={reduceMotion ? undefined : { y: -3, scale: 1.05 }}
         whileTap={reduceMotion ? undefined : { y: -1, scale: 0.97 }}
         title={widgetOpener}
-        aria-label={T(lang, '展開玄機大師對話', 'Open Master Xuanji chat')}
+        aria-label={T(lang, '展開玄機對話', 'Open XuanJi chat')}
         className={`master-fab-eclipse relative w-[52px] h-[52px] rounded-full inline-flex items-center justify-center cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-gold/80 focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--bg-primary)] ${
           reduceMotion ? 'master-fab-static' : ''
         }`}

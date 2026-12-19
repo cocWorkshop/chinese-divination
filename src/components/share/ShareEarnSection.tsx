@@ -228,7 +228,7 @@ export default function ShareEarnSection({
       a.download = `xuanji-invite-${String(code || 'card').slice(0, 6)}.png`
       a.click()
       URL.revokeObjectURL(url)
-      toast.success(T(lang, '已下載玄機邀請卡！', 'Invite card downloaded!'))
+      toast.success(T(lang, '已下載中華占卜邀請卡！', 'Invite card downloaded!'))
     } catch {
       toast.error(T(lang, '邀請卡生成失敗，請重試', 'Failed to generate invite card'))
     } finally {
@@ -239,7 +239,7 @@ export default function ShareEarnSection({
   const handleNativeShare = useCallback(async () => {
     if (!shareUrl) return
     const ok = await triggerNativeShare({
-      title: T(lang, '玄機 · 好友邀約', 'Xuanji · Personal Invitation'),
+      title: T(lang, '中華占卜 · 好友邀約', 'Chinese Divination · Personal Invitation'),
       text: generateInviteCopy({
         shareUrl,
         shareBonus: effectiveShareBonus,
@@ -309,7 +309,7 @@ export default function ShareEarnSection({
     )
   }
 
-  const inviteTitle = T(lang, '玄機 · 邀請您體驗東方命理', 'Xuanji · Classical Chinese Divination')
+  const inviteTitle = T(lang, '中華占卜 · 邀請您體驗東方命理', 'Chinese Divination · Classical Chinese Metaphysics')
   const inviteMotto = T(
     lang,
     `透過邀請連結註冊即享 +${combinedReward} 點永久機緣`,
@@ -377,7 +377,7 @@ export default function ShareEarnSection({
       onClick: () =>
         shareUrl &&
         window.open(
-          buildXShareUrl({ title: inviteTitle, motto: inviteMotto, url: shareUrl, hashtags: ['Xuanji'] }),
+          buildXShareUrl({ title: inviteTitle, motto: inviteMotto, url: shareUrl, hashtags: ['ChineseDivination'] }),
           '_blank',
           'noopener,noreferrer',
         ),

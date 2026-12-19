@@ -90,7 +90,7 @@ export default function ClaimPage() {
         {/* Header */}
         <div className="text-center mb-8">
           <div className="mb-3"><YinYangIcon size={48} /></div>
-          <h1 className="text-gold font-serif text-2xl">玄機</h1>
+          <h1 className="text-gold font-serif text-2xl">中華占卜</h1>
           <p className="text-foreground/40 text-xs mt-1 font-serif">Ancient Wisdom, Modern Heritage</p>
         </div>
 

@@ -13,7 +13,7 @@ describe('buildMasterSystemPrompt', () => {
       lang: 'zh-TW',
       currentDateTime: '2026-04-11T00:00:00Z',
     })
-    expect(prompt).toContain('玄機大師') // persona
+    expect(prompt).toContain('玄機') // persona
     expect(prompt).toContain('Available tools') // catalog
     expect(prompt).toContain('Available skills') // skills catalog
     expect(prompt).toContain('bazi_hepan') // a skill id

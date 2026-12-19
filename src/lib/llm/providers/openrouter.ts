@@ -11,10 +11,10 @@ import type { Endpoint } from '../types'
 const OPENROUTER_BASE_URL = 'https://openrouter.ai/api/v1'
 
 const X_TITLE_BY_ENDPOINT: Record<Endpoint, string> = {
-  divination: 'Xuanji Divination',
-  chat: 'Xuanji Chat',
-  master: 'Xuanji Master',
-  masterBackground: 'Xuanji Master (background)',
+  divination: 'Chinese Divination',
+  chat: 'Chinese Divination Chat',
+  master: 'XuanJi',
+  masterBackground: 'XuanJi (background)',
 }
 
 export interface OpenRouterClientOptions {

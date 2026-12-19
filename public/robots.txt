@@ -4,15 +4,41 @@ Disallow: /admin
 Disallow: /api/
 Disallow: /dashboard
 Disallow: /profile
+Disallow: /reading/
+Disallow: /claim/
+Disallow: /share/
+Disallow: /gift/
+Disallow: /delete-account/
 Disallow: /verify-email
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /reset-password
+Disallow: /start/
+Disallow: /notifications
 
 User-agent: GPTBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /reading/
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /reading/
 
 User-agent: ClaudeBot
 Allow: /
+Disallow: /admin
+Disallow: /api/
+Disallow: /dashboard
+Disallow: /profile
+Disallow: /reading/
 
 Sitemap: https://chinese-divination.com/sitemap.xml

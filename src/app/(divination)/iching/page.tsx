@@ -1,53 +1,26 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-const siteUrl = 'https://chinese-divination.com'
-
-export const metadata: Metadata = {
-  title: 'I Ching Oracle (易經) - Book of Changes Divination',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/iching',
+  title: '易經占卜 · I Ching Oracle (周易六十四卦)',
   description:
-    'Consult the I Ching, the ancient Book of Changes. AI-powered hexagram readings interpret all 64 hexagrams with personalized guidance rooted in 3,000 years of Chinese wisdom.',
+    '中華占卜線上易經起卦解卦：承襲《周易》六十四卦與《十翼》經典注疏，結合本卦、變爻與之卦，為決策與人生困惑提供古典易學指引。',
   keywords: [
+    '易經',
+    '易經占卜',
+    '周易六十四卦',
     'I Ching',
     'Yi Jing',
     'Book of Changes',
-    '易經',
-    '易經占卜',
-    'hexagram reading',
     '64 hexagrams',
-    'I Ching divination',
     'Chinese oracle',
-    'Yin Yang',
-    'trigrams',
-    'AI divination',
-    'I Ching online',
-    'free I Ching reading',
-    'Book of Changes oracle',
+    '中華占卜',
   ],
-  openGraph: {
-    type: 'website',
-    url: `${siteUrl}/iching`,
-    title: 'I Ching Oracle (易經) - Book of Changes Divination',
-    description:
-      'Consult the I Ching, the ancient Book of Changes. AI-powered hexagram readings interpret all 64 hexagrams with personalized guidance rooted in 3,000 years of Chinese wisdom.',
-    images: [
-      {
-        url: `${siteUrl}/og-iching.png`,
-        width: 1200,
-        height: 630,
-        alt: 'I Ching Oracle - Book of Changes Divination',
-      },
-    ],
-    siteName: '玄機 Xuanji',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'I Ching Oracle (易經) - Book of Changes Divination',
-    description:
-      'Consult the I Ching, the ancient Book of Changes. AI-powered hexagram readings interpret all 64 hexagrams with personalized guidance rooted in 3,000 years of Chinese wisdom.',
-    images: [`${siteUrl}/og-iching.png`],
-  },
-}
+  ogImage: '/og-iching.png',
+  ogImageAlt: '易經占卜 | 中華占卜 Chinese Divination',
+})
 
 const faqs = [
   {
@@ -85,26 +58,18 @@ const faqJsonLd = {
   })),
 }
 
-const webAppJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Xuanji I Ching Oracle',
-  url: `${siteUrl}/iching`,
-  applicationCategory: 'LifestyleApplication',
-  operatingSystem: 'Any',
+const webAppJsonLd = buildDivinationWebAppJsonLd({
+  name: '中華占卜 · 易經占卜 (I Ching Oracle)',
+  path: '/iching',
   description:
     'AI-powered I Ching divination platform offering personalized hexagram readings based on 3,000 years of Chinese wisdom.',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-  aggregateRating: {
-    '@type': 'AggregateRating',
-    ratingValue: '4.8',
-    ratingCount: '1200',
-  },
-}
+})
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: '中華占卜', path: '/' },
+  { name: '占卜大廳', path: '/divination' },
+  { name: '易經占卜', path: '/iching' },
+])
 
 export default function IChingLandingPage() {
   return (
@@ -117,6 +82,10 @@ export default function IChingLandingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       {/* Hero Section */}
@@ -235,7 +204,7 @@ export default function IChingLandingPage() {
             AI 智慧解卦
           </h2>
           <p className="text-foreground/80 leading-relaxed">
-            在玄機平台上，我們將傳統的起卦方法與先進的人工智慧技術相結合。當您提出問題時，系統會依據傳統蓍草占卜的機率結構，以嚴謹的隨機演算法生成卦象。AI隨後結合《十翼》等經典注疏以及歷代學者的詮釋，針對您的本卦、變爻與之卦進行全面分析，最終呈現一份既忠實於古典智慧、又貼合您具體問題的個人化解讀。無論您是在感情、事業還是自我成長方面尋求指引，易經的智慧都將為您點亮前行的方向。
+            在中華占卜平台上，我們將傳統的起卦方法與先進的人工智慧技術相結合。當您提出問題時，系統會依據傳統蓍草占卜的機率結構，以嚴謹的隨機演算法生成卦象。AI隨後結合《十翼》等經典注疏以及歷代學者的詮釋，針對您的本卦、變爻與之卦進行全面分析，最終呈現一份既忠實於古典智慧、又貼合您具體問題的個人化解讀。無論您是在感情、事業還是自我成長方面尋求指引，易經的智慧都將為您點亮前行的方向。
           </p>
         </div>
       </section>

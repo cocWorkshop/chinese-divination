@@ -52,7 +52,7 @@ function emailWrapper(content: string, isZh: boolean): string {
     <!-- Header -->
     <div style="text-align:center;padding:32px 24px 16px;border-bottom:1px solid #e8dcc8;">
       <img src="https://chinese-divination.com/favicon.svg" alt="☯" width="40" height="40" style="margin-bottom:8px;" />
-      <h1 style="color:#8b6914;font-size:24px;margin:0;font-weight:normal;">玄機</h1>
+      <h1 style="color:#8b6914;font-size:24px;margin:0;font-weight:normal;">中華占卜</h1>
       <p style="color:#9a8b6f;font-size:12px;margin:4px 0 0;">Ancient Wisdom, Modern Heritage</p>
     </div>
     
@@ -63,7 +63,7 @@ function emailWrapper(content: string, isZh: boolean): string {
     
     <!-- Footer -->
     <div style="padding:16px 24px;border-top:1px solid #e8dcc8;text-align:center;">
-      <p style="color:#9a8b6f;font-size:11px;margin:0 0 6px;">玄機 · Xuanji — 古法智慧，現代傳承</p>
+      <p style="color:#9a8b6f;font-size:11px;margin:0 0 6px;">中華占卜 · Chinese Divination — 古法智慧，現代傳承</p>
       <p style="color:#b0a28a;font-size:11px;margin:0;">
         ${TEN(!isZh, '如有疑問，請聯繫', 'Questions? Contact')} <a href="mailto:${FEEDBACK_EMAIL}" style="color:#8b6914;text-decoration:none;">${FEEDBACK_EMAIL}</a>
       </p>
@@ -83,7 +83,7 @@ export async function sendVerificationEmail(email: string, token: string, lang: 
   const verifyUrl = `${baseUrl}/verify-email?token=${token}`
   const isZh = lang !== 'en'
   
-  const subject = T(lang, '玄機 - 驗證您的電子郵件', 'Xuanji - Verify Your Email')
+  const subject = T(lang, '中華占卜 - 驗證您的電子郵件', 'Chinese Divination - Verify Your Email')
   
   const content = `
       ${greeting(isZh)}
@@ -124,7 +124,7 @@ export async function sendPasswordResetEmail(email: string, token: string, lang:
   const resetUrl = `${baseUrl}/reset-password?token=${token}`
   const isZh = lang !== 'en'
 
-  const subject = T(lang, '玄機 - 重置您的密碼', 'Xuanji - Reset Your Password')
+  const subject = T(lang, '中華占卜 - 重置您的密碼', 'Chinese Divination - Reset Your Password')
 
   const content = `
       ${greeting(isZh)}
@@ -169,7 +169,7 @@ export async function sendCompensationEmail(
   if (compensation.bonusChat > 0) items.push(`${T(lang, '聊天機緣', 'Chat Karma')}: +${compensation.bonusChat}`)
   const itemsHtml = items.map(i => `<div style="padding:8px 16px;background:#faf5eb;border-left:3px solid #8b6914;border-radius:0 8px 8px 0;color:#2d1f0e;font-size:14px;margin-bottom:6px;">${i}</div>`).join('')
 
-  const subject = T(lang, '玄機 - 您有一份補償待領取', 'Xuanji - You Have a Compensation to Claim')
+  const subject = T(lang, '中華占卜 - 您有一份補償待領取', 'Chinese Divination - You Have a Compensation to Claim')
 
   const content = `
       ${greeting(isZh)}
@@ -209,7 +209,7 @@ export async function sendDeleteConfirmationEmail(email: string, token: string, 
   const deleteUrl = `${baseUrl}/delete-account/${token}`
   const isZh = lang !== 'en'
 
-  const subject = T(lang, '玄機 - 確認刪除帳號', 'Xuanji - Confirm Account Deletion')
+  const subject = T(lang, '中華占卜 - 確認刪除帳號', 'Chinese Divination - Confirm Account Deletion')
 
   const content = `
       ${greeting(isZh)}

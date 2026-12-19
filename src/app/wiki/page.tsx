@@ -55,7 +55,7 @@ export default function WikiPage() {
           <div className="flex items-center gap-2">
             <YinYangIcon size={20} className="text-gold shrink-0" />
             <h1 className="text-xl sm:text-2xl font-serif tracking-wide text-gold font-medium">
-              {T(lang, '易學知識庫', 'XuanJi Archive')}
+              {T(lang, '易學知識庫', 'Chinese Divination Archive')}
             </h1>
           </div>
         </header>

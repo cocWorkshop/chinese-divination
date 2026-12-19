@@ -43,7 +43,7 @@ export default function Footer({ inline = false }: FooterProps = {}) {
           {T(lang, '用戶協議', 'Terms of Service')}
         </a>
         <span className="opacity-40">·</span>
-        <span>© {new Date().getFullYear()} {T(lang, '玄機 XuanJi', 'XuanJi')}</span>
+        <span>© {new Date().getFullYear()} {T(lang, '中華占卜', 'Chinese Divination')}</span>
       </div>
     </footer>
   )

@@ -1,7 +1,6 @@
 'use client'
 
 import { useMasterChat } from '@/components/master/MasterChatContext'
-import { MasterXuanIcon } from '@/components/DivinationIcons'
 import { motion } from 'framer-motion'
 import { T } from '@/lib/i18n'
 import { useMemo, useEffect } from 'react'
@@ -138,9 +137,8 @@ export default function InContextMasterPrompt({
     >
       <div className="flex items-center justify-between gap-3 mb-3.5">
         <div className="flex items-center gap-2.5">
-          <MasterXuanIcon size={20} className="flex-shrink-0" />
-          <h3 className="font-serif text-base font-medium text-[var(--text-primary)] tracking-wide">
-            {T(lang, '玄機大師', 'Master Xuanji')}
+          <h3 className="xj-master-emblem font-serif text-base font-medium tracking-[0.14em] leading-none">
+            {T(lang, '玄機', 'XuanJi')}
           </h3>
         </div>
         <button

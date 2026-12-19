@@ -97,7 +97,7 @@ function LoginInner() {
         <div className="text-center mb-8">
           <YinYangIcon size={48} className="mx-auto mb-4 text-gold" />
           <h1 className="text-2xl font-serif text-gold">
-            {T(lang, '登入玄機', 'Sign in to Xuanji')}
+            {T(lang, '登入中華占卜', 'Sign in to Chinese Divination')}
           </h1>
           <p className="text-sm mt-1" style={{ color: 'var(--text-secondary)' }}>
             {T(lang, '探索東方命理哲學與運勢解讀', 'Explore oriental metaphysical wisdom')}

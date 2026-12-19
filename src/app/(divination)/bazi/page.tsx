@@ -1,52 +1,28 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'BaZi Reading (四柱八字) - Four Pillars of Destiny Analysis',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/bazi',
+  title: '八字命理排盤 · BaZi Reading (四柱八字)',
   description:
-    'Discover your destiny with a free AI-powered BaZi (Four Pillars) reading. Analyze birth date and time using Chinese metaphysics to reveal career, love, and wealth insights.',
+    '中華占卜免費線上八字排盤與四柱命理精析：結合真太陽時、十神配置、藏干透出與十年大運流年，揭示事業、感情、財運與個人成長脈絡。',
   keywords: [
-    'BaZi',
-    'Four Pillars of Destiny',
     '八字',
     '四柱八字',
+    '八字排盤',
+    '八字命理',
+    'BaZi',
+    'Four Pillars of Destiny',
     'BaZi reading',
-    'Chinese astrology',
-    'birth chart analysis',
-    'five elements',
-    'destiny analysis',
     'BaZi calculator',
-    'four pillars chart',
-    'Chinese metaphysics',
-    'AI BaZi reading',
-    'free BaZi analysis',
-    'BaZi compatibility',
-    'career astrology',
-    'wealth luck cycle',
+    'Chinese astrology',
+    'five elements',
+    '中華占卜',
   ],
-  openGraph: {
-    type: 'website',
-    url: 'https://chinese-divination.com/bazi',
-    title: 'BaZi Reading (四柱八字) - Four Pillars of Destiny Analysis',
-    description:
-      'Discover your destiny with a free AI-powered BaZi (Four Pillars) reading. Analyze birth date and time using Chinese metaphysics to reveal career, love, and wealth insights.',
-    images: [
-      {
-        url: 'https://chinese-divination.com/og-bazi.png',
-        width: 1200,
-        height: 630,
-        alt: 'BaZi Four Pillars of Destiny Reading',
-      },
-    ],
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'BaZi Reading (四柱八字) - Four Pillars of Destiny Analysis',
-    description:
-      'Discover your destiny with a free AI-powered BaZi reading. Analyze your birth chart using the ancient Four Pillars system.',
-    images: ['https://chinese-divination.com/og-bazi.png'],
-  },
-}
+  ogImage: '/og-bazi.png',
+  ogImageAlt: '八字命理排盤 | 中華占卜 Chinese Divination',
+})
 
 const faqs = [
   {
@@ -85,26 +61,18 @@ export default function BaZiPage() {
     })),
   }
 
-  const webAppJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Xuanji BaZi Reading',
-    url: 'https://chinese-divination.com/bazi',
-    applicationCategory: 'LifestyleApplication',
-    operatingSystem: 'Any',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
+  const webAppJsonLd = buildDivinationWebAppJsonLd({
+    name: '中華占卜 · 八字命理排盤 (BaZi Reading)',
+    path: '/bazi',
     description:
       'Free AI-powered BaZi (Four Pillars of Destiny) reading based on Chinese metaphysics. Get personalized insights into your career, relationships, health, and wealth timing.',
-    aggregateRating: {
-      '@type': 'AggregateRating',
-      ratingValue: '4.8',
-      ratingCount: '1260',
-    },
-  }
+  })
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: '中華占卜', path: '/' },
+    { name: '占卜大廳', path: '/divination' },
+    { name: '八字命理', path: '/bazi' },
+  ])
 
   return (
     <div className="flex-1">
@@ -116,6 +84,10 @@ export default function BaZiPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-16">
@@ -228,7 +200,7 @@ export default function BaZiPage() {
               八字命理的独特之处在于“大运”与“流年”的推演。大运以十年为一个周期，每个大运带来不同的五行能量，与命盘中的原局产生交互作用。这意味着八字不仅描绘一个人“是什么样的人”，更揭示“什么时候”会遇到关键的机遇与挑战。事业突破、感情转折、财运起伏、健康变化，都有其对应的时间窗口。借助大运和流年的分析，你可以更有策略地规划人生——何时创业、何时投资、何时养生、何时经营关系。
             </p>
             <p>
-              玄机将传统八字命理的深度解析与精密的现代推演相结合。玄机大师依据海量的经典命理法则，全面分析你的日主强弱、十神配置、藏干透出、刑冲合害以及当前大运流年的影响，生成一份详尽而个性化的命理报告。无论你是初次接触八字，还是希望获得专业级的命盘分析，玄机的解读都能为你提供清晰、实用、根植于正统命理传承的洞见。
+              中華占卜將傳統八字命理的深度解析與精密的現代推演相結合。「玄機」依據經典命理法則，全面分析你的日主強弱、十神配置、藏干透出、刑沖合害以及當前大運流年的影響，生成一份詳盡而個人化的命理報告。無論你是初次接觸八字，還是希望獲得專業級的命盤分析，都能為你提供清晰、實用、根植於正統命理傳承的洞見。
             </p>
           </div>
         </section>

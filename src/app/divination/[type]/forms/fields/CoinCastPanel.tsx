@@ -5,7 +5,14 @@ import { useDivination } from '../../DivinationContext'
 import { T } from '../../constants'
 import { haptics } from '@/lib/native'
 import { tossFairCoins, type CoinFace } from '@/lib/divination/cryptoRandom'
-import { playCastTick, playCastLand } from '@/lib/divination/castSound'
+import {
+  pickRandomLiuyaoProfile,
+  playCoinShake,
+  playCoinRelease,
+  playCoinImpact,
+  playYaoSeal,
+  type LiuyaoSoundProfile,
+} from '@/lib/divination/castSound'
 
 interface CoinCastPanelProps {
   /** Which form field stores the cast lines (JSON string). */
@@ -82,7 +89,9 @@ export default function CoinCastPanel({
   const holdStartMsRef = useRef(0)
   const holdRafRef = useRef<number | null>(null)
   const tossRafRef = useRef<number | null>(null)
-  const tickTimerRef = useRef<ReturnType<typeof setInterval> | null>(null)
+  const tickTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const sealTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null)
+  const soundProfileRef = useRef<LiuyaoSoundProfile | null>(null)
   const coinAnglesRef = useRef<[number, number, number]>([0, 180, 0])
 
   const chargeArcRef = useRef<SVGCircleElement | null>(null)
@@ -117,7 +126,7 @@ export default function CoinCastPanel({
       holdRafRef.current = null
     }
     if (tickTimerRef.current !== null) {
-      clearInterval(tickTimerRef.current)
+      clearTimeout(tickTimerRef.current)
       tickTimerRef.current = null
     }
     setChargeArc(0)
@@ -160,11 +169,12 @@ export default function CoinCastPanel({
     return () => {
       if (holdRafRef.current !== null) cancelAnimationFrame(holdRafRef.current)
       if (tossRafRef.current !== null) cancelAnimationFrame(tossRafRef.current)
-      if (tickTimerRef.current !== null) clearInterval(tickTimerRef.current)
+      if (tickTimerRef.current !== null) clearTimeout(tickTimerRef.current)
+      if (sealTimerRef.current !== null) clearTimeout(sealTimerRef.current)
     }
   }, [])
 
-  const executeBallisticToss = useCallback((charge: number, entropySeed: number) => {
+  const executeBallisticToss = useCallback((charge: number, entropySeed: number, profile: LiuyaoSoundProfile) => {
     if (isTossingRef.current || linesRef.current.length >= 6) return
     isTossingRef.current = true
     setIsTossing(true)
@@ -195,10 +205,14 @@ export default function CoinCastPanel({
     }
 
     if (prefersReducedMotion) {
-      playCastLand(soundOnRef.current, isChanging)
+      playCoinImpact(soundOnRef.current, 0, 0, profile)
+      playYaoSeal(soundOnRef.current, isChanging, profile)
       finalize()
       return
     }
+
+    // Soft upward release breath as the three bronze coins leave the palms
+    playCoinRelease(soundOnRef.current, charge, profile)
 
     const totalDur = 760
     const peakLift = 72 + charge * 46
@@ -213,7 +227,9 @@ export default function CoinCastPanel({
     })
 
     const t0 = performance.now()
-    let clinkPlayed = false
+    const primaryHit = [false, false, false]
+    const settleHit = [false, false, false]
+    let rippleTriggered = false
 
     const stepFrame = (now: number) => {
       let allDone = true
@@ -234,6 +250,21 @@ export default function CoinCastPanel({
           shScale = 1 - 0.14 * Math.sin(b * Math.PI)
         }
 
+        // Sync individual antique bronze coin sound to each coin's physical touchdown & settle bounce
+        if (!primaryHit[i] && p >= 0.76) {
+          primaryHit[i] = true
+          playCoinImpact(soundOnRef.current, i, 0, profile)
+          if (!rippleTriggered) {
+            rippleTriggered = true
+            setRippleState(prev => ({ seq: prev.seq + 1, changing: isChanging }))
+            spawnSparks(isChanging ? 18 : 9, isChanging ? 115 : 75)
+          }
+        }
+        if (!settleHit[i] && p >= 0.96) {
+          settleHit[i] = true
+          playCoinImpact(soundOnRef.current, i, 1, profile)
+        }
+
         const x = spreads[i] * Math.sin(p * Math.PI) * (1 - p * 0.7)
         const easeOut = 1 - Math.pow(1 - p, 2.4)
         const rx = startAngles[i] + (targetAngles[i] - startAngles[i]) * easeOut
@@ -251,18 +282,17 @@ export default function CoinCastPanel({
         }
       }
 
-      if (!clinkPlayed && now - t0 >= totalDur * 0.68) {
-        clinkPlayed = true
-        playCastLand(soundOnRef.current, isChanging)
-        setRippleState(prev => ({ seq: prev.seq + 1, changing: isChanging }))
-        spawnSparks(isChanging ? 18 : 9, isChanging ? 115 : 75)
-      }
-
       if (!allDone) {
         tossRafRef.current = requestAnimationFrame(stepFrame)
       } else {
         tossRafRef.current = null
         finalize()
+        // Solemn bronze temple chime / bell blooms gently as the forged Yao line appears
+        if (sealTimerRef.current !== null) clearTimeout(sealTimerRef.current)
+        sealTimerRef.current = setTimeout(() => {
+          playYaoSeal(soundOnRef.current, isChanging, profile)
+          sealTimerRef.current = null
+        }, 70)
       }
     }
 
@@ -278,6 +308,9 @@ export default function CoinCastPanel({
     isHoldingRef.current = true
     setIsHolding(true)
     holdStartMsRef.current = performance.now()
+    // Randomly select one of the 4 LiuYao acoustic profiles for this toss (non-repeating)
+    const activeProfile = pickRandomLiuyaoProfile(soundProfileRef.current)
+    soundProfileRef.current = activeProfile
 
     const animateHold = () => {
       if (!isHoldingRef.current) return
@@ -302,8 +335,19 @@ export default function CoinCastPanel({
     }
 
     holdRafRef.current = requestAnimationFrame(animateHold)
-    playCastTick(soundOnRef.current)
-    tickTimerRef.current = setInterval(() => playCastTick(soundOnRef.current), 130)
+    // Organic cupped-palm bronze shake cadence (accelerates gently as charge rises)
+    const shakeJitter = [0, 24, -14, 28, -10] as const
+    let shakeStep = 0
+    const scheduleNextShake = () => {
+      if (!isHoldingRef.current) return
+      const elapsed = performance.now() - holdStartMsRef.current
+      const charge = Math.min(1, elapsed / 950)
+      playCoinShake(soundOnRef.current, charge, activeProfile)
+      const baseGap = 178 - charge * 42
+      const nextDelay = Math.max(110, baseGap + shakeJitter[shakeStep++ % shakeJitter.length])
+      tickTimerRef.current = setTimeout(scheduleNextShake, nextDelay)
+    }
+    scheduleNextShake()
   }, [setChargeArc])
 
   const releaseHold = useCallback((e?: PointerEvent<HTMLElement>) => {
@@ -311,8 +355,9 @@ export default function CoinCastPanel({
     const durationMs = performance.now() - holdStartMsRef.current
     const charge = Math.min(1, Math.max(0.2, durationMs / 950))
     const ptrEntropy = e ? (e.clientX * 13 + e.clientY * 7) : 0
+    const activeProfile = soundProfileRef.current ?? pickRandomLiuyaoProfile(null)
     stopHoldVisuals()
-    executeBallisticToss(charge, durationMs + ptrEntropy)
+    executeBallisticToss(charge, durationMs + ptrEntropy, activeProfile)
   }, [executeBallisticToss, stopHoldVisuals])
 
   const cancelHold = useCallback(() => {
@@ -340,6 +385,10 @@ export default function CoinCastPanel({
     if (tossRafRef.current !== null) {
       cancelAnimationFrame(tossRafRef.current)
       tossRafRef.current = null
+    }
+    if (sealTimerRef.current !== null) {
+      clearTimeout(sealTimerRef.current)
+      sealTimerRef.current = null
     }
     isTossingRef.current = false
     setIsTossing(false)

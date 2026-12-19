@@ -58,9 +58,13 @@ describe('Unified Divination Form Layout, Master Icon & Interactive Sky Guards',
     expect(icons).not.toContain('Daoist Beard')
     expect(icons).not.toContain('master-fab-eclipse')
 
-    // Non-FAB surfaces use bare MasterXuanIcon without glass cabochon or spin
-    for (const src of [expanded, prompt, collapsed, homeCard, entryCard]) {
+    // Non-FAB surfaces use bare MasterXuanIcon (or direct xj-master-emblem 「玄機」 in headers) without glass cabochon or spin
+    for (const src of [collapsed, entryCard]) {
       expect(src).toContain('<MasterXuanIcon')
+      expect(src).not.toContain('master-fab-eclipse')
+    }
+    for (const src of [expanded, homeCard, prompt]) {
+      expect(src).toContain('xj-master-emblem')
       expect(src).not.toContain('master-fab-eclipse')
     }
   })

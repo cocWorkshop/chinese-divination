@@ -74,7 +74,7 @@ function VerifySentContent() {
         )}
         <p className="text-xs mt-4 leading-relaxed" style={{ color: 'var(--text-muted)' }}>
           點擊信件中的「驗證」連結即可登入，
-          <br />命盤與玄機大師對話皆已為您保留。
+          <br />命盤與玄機對話皆已為您保留。
         </p>
 
         <div className="my-6 h-px bg-gold/15" />

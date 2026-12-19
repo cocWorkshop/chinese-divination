@@ -95,24 +95,24 @@ describe('socialShare engine', () => {
   describe('generateSocialCopy', () => {
     it('formats WeChat Moments copy with hashtags, subject and QR call to action', () => {
       const copy = generateSocialCopy('wechat_moments', mockParams)
-      expect(copy).toContain('【玄機 · 專屬命理籤卡】')
+      expect(copy).toContain('【中華占卜 · 專屬命理籤卡】')
       expect(copy).toContain('四柱命局推演：逢凶化吉 · 貴人照臨')
       expect(copy).toContain('👤 命主：張道長')
       expect(copy).toContain('掃描海報二維碼')
-      expect(copy).toContain('#玄機')
+      expect(copy).toContain('#中華占卜')
       expect(copy).toContain('#每日靈籤')
     })
 
     it('formats WeChat Chat copy concisely for 1-to-1 conversation', () => {
       const copy = generateSocialCopy('wechat_chat', mockParams)
-      expect(copy).toContain('【玄機靈籤】四柱命局：逢凶化吉 · 貴人照臨')
+      expect(copy).toContain('【中華占卜】四柱命局：逢凶化吉 · 貴人照臨')
       expect(copy).toContain('(命主：張道長)')
-      expect(copy).toContain('這是我在玄機推演的命理解讀')
+      expect(copy).toContain('這是我在中華占卜推演的命理解讀')
     })
 
     it('formats Instagram copy with rich hashtags for engagement', () => {
       const copy = generateSocialCopy('instagram', mockParams)
-      expect(copy).toContain('【玄機靈籤 · 四柱命局】')
+      expect(copy).toContain('【中華占卜 · 四柱命局】')
       expect(copy).toContain('#ChineseDivination')
       expect(copy).toContain('#FortuneTelling')
       expect(copy).toContain('#紫微斗數')
@@ -120,7 +120,7 @@ describe('socialShare engine', () => {
 
     it('formats TikTok copy with viral phrasing and divination tags', () => {
       const copy = generateSocialCopy('tiktok', mockParams)
-      expect(copy).toContain('【玄機東方命理】四柱命局推演：逢凶化吉 · 貴人照臨 ✦')
+      expect(copy).toContain('【中華占卜】四柱命局推演：逢凶化吉 · 貴人照臨 ✦')
       expect(copy).toContain('👉 點擊連結測算你的專屬命盤：')
       expect(copy).toContain('#八字算命')
       expect(copy).toContain('#國學智慧')
@@ -128,25 +128,25 @@ describe('socialShare engine', () => {
 
     it('formats Line copy cleanly with clear CTA', () => {
       const copy = generateSocialCopy('line', mockParams)
-      expect(copy).toContain('【玄機靈籤 · 四柱命局】')
+      expect(copy).toContain('【中華占卜 · 四柱命局】')
       expect(copy).toContain('✦ 逢凶化吉 · 貴人照臨')
       expect(copy).toContain('👉 點此查看專屬命理推演：')
     })
 
     it('formats WhatsApp and X copy concisely with localized CTAs', () => {
       const waCopy = generateSocialCopy('whatsapp', mockParams)
-      expect(waCopy).toContain('【玄機靈籤 · 四柱命局】')
+      expect(waCopy).toContain('【中華占卜 · 四柱命局】')
       expect(waCopy).toContain('👉 點此查看完整命理推演：')
       expect(waCopy).toContain(mockParams.shareUrl)
 
       const xCopyZh = generateSocialCopy('x', mockParams)
-      expect(xCopyZh).toContain('【玄機靈籤 · 四柱命局】')
-      expect(xCopyZh).toContain('#玄機 #Xuanji #命理')
+      expect(xCopyZh).toContain('【中華占卜 · 四柱命局】')
+      expect(xCopyZh).toContain('#中華占卜 #ChineseDivination #命理')
       expect(xCopyZh).toContain(mockParams.shareUrl)
 
       const xCopyEn = generateSocialCopy('x', { ...mockParams, lang: 'en' })
-      expect(xCopyEn).toContain('【Xuanji Oracle · Four Pillars Chart】')
-      expect(xCopyEn).toContain('#Xuanji #ChineseDivination #Astrology')
+      expect(xCopyEn).toContain('【Chinese Divination · Four Pillars Chart】')
+      expect(xCopyEn).toContain('#ChineseDivination #BaZi #Astrology')
     })
 
     it('supports English localization', () => {
@@ -154,7 +154,7 @@ describe('socialShare engine', () => {
         ...mockParams,
         lang: 'en',
       })
-      expect(copyEn).toContain('【Xuanji Oracle · Four Pillars Chart】')
+      expect(copyEn).toContain('【Chinese Divination · Four Pillars Chart】')
       expect(copyEn).toContain('Subject: 張道長')
       expect(copyEn).toContain('Full chart & reading:')
     })

@@ -107,8 +107,8 @@ export async function POST(req: NextRequest) {
           type: 'error',
           message: T(
             lang,
-            '玄機大師暫時未能回應，請稍後再試。',
-            'Master Xuanji is momentarily unavailable. Please try again.',
+            '玄機暫時未能回應，請稍後再試。',
+            'XuanJi is momentarily unavailable. Please try again.',
           ),
         })
       } finally {

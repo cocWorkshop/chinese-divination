@@ -29,8 +29,8 @@ describe('generateReadingMetadata (OpenGraph & Twitter Card SSR)', () => {
     const og = metadata.openGraph as any
     const twitter = metadata.twitter as any
 
-    expect(metadata.title).toBe('【玄機靈籤】四柱命局推演 · 逢凶化吉 · 貴人照臨')
-    expect(og?.title).toBe('【玄機靈籤】四柱命局推演 · 逢凶化吉 · 貴人照臨')
+    expect(metadata.title).toBe('【中華占卜】四柱命局推演 · 逢凶化吉 · 貴人照臨')
+    expect(og?.title).toBe('【中華占卜】四柱命局推演 · 逢凶化吉 · 貴人照臨')
     expect(og?.url).toBe('https://chinese-divination.com/r/test-token-777')
     expect(og?.type).toBe('article')
     expect(og?.locale).toBe('zh_TW')
@@ -51,7 +51,7 @@ describe('generateReadingMetadata (OpenGraph & Twitter Card SSR)', () => {
     const metadata = await generateReadingMetadata('en-token-888')
     const og = metadata.openGraph as any
 
-    expect(metadata.title).toBe('【Xuanji Oracle】Zi Wei Constellation · 洞見星機 · 趨吉避凶')
+    expect(metadata.title).toBe('【Chinese Divination】Zi Wei Constellation · 洞見星機 · 趨吉避凶')
     expect(og?.locale).toBe('en_US')
   })
 
@@ -68,6 +68,6 @@ describe('generateReadingMetadata (OpenGraph & Twitter Card SSR)', () => {
 
     const metadata = await generateReadingMetadata('err-token')
 
-    expect(metadata.title).toBe('專屬命理靈籤 | 玄機 Xuanji')
+    expect(metadata.title).toBe('專屬命理靈籤 | 中華占卜')
   })
 })

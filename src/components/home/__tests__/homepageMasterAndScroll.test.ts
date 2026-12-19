@@ -44,12 +44,23 @@ describe('Homepage 3-page scroll layout & clean Master dialog guards', () => {
     'utf-8',
   )
 
-  it('uses a clean 3-page layout (Hero+Almanac, 6 Cards, Master Dialog) with zero extra section copy or Nine Realms', () => {
+  it('uses a clean 3-page layout (Unified Perpetual Almanac × Hexagram Hero, 6 Cards, Master Dialog) with zero duplicate DailyAlmanacCard or Nine Realms', () => {
     expect(pageContent).toContain('id="section-hero"')
     expect(pageContent).toContain('id="section-arts"')
     expect(pageContent).toContain('id="section-master"')
+    expect(pageContent).not.toContain('id="section-calendar"')
     expect(pageContent).not.toContain('id="section-almanac"')
     expect(pageContent).not.toContain('id="section-realms"')
+
+    // Unified Perpetual Almanac sits directly inside Page 1 (#section-hero), replacing standalone DailyAlmanacCard on '/'
+    expect(pageContent).toContain('<PerpetualAlmanacSection')
+    expect(pageContent).not.toContain('<DailyAlmanacCard')
+    expect(pageContent.indexOf('id="section-hero"')).toBeLessThan(
+      pageContent.indexOf('<PerpetualAlmanacSection'),
+    )
+    expect(pageContent.indexOf('<PerpetualAlmanacSection')).toBeLessThan(
+      pageContent.indexOf('id="section-arts"'),
+    )
 
     // Banned marketing / redundant copy
     expect(pageContent).not.toContain('古法智慧 · 當代精算')
@@ -66,12 +77,12 @@ describe('Homepage 3-page scroll layout & clean Master dialog guards', () => {
     expect(pageContent).not.toContain('Deep Companionship')
     expect(pageContent).not.toContain('道友')
 
-    // Hexagram CTA sits inside the center column (before Right column Yi & Ji)
-    expect(pageContent).toContain('<DailyAlmanacCard')
-    expect(almanacCardContent).toContain("T(lang, '易經起卦 →', 'I Ching Oracle →')")
-    expect(almanacCardContent).not.toContain('叩求今日專屬卦辭')
-    expect(almanacCardContent.indexOf('易經起卦')).toBeLessThan(almanacCardContent.indexOf('今日所宜'))
-    // Minimal downward arrow cue present on Page 1 & Page 2, NOT on Page 3
+    // Page 1 omits the redundant centered 玄機 / XuanJi hero text while keeping an accessible sr-only h1
+    expect(pageContent).toContain('<h1 className="sr-only">{T(lang, \'中華占卜\', \'Chinese Divination\')}</h1>')
+    expect(pageContent).not.toContain('>XuanJi</p>')
+    expect(pageContent).not.toContain('text-5xl sm:text-6xl md:text-7xl font-serif text-gold')
+
+    // Minimal downward arrow cue chains Page 1 -> Arts -> Master (none on final Page 3)
     expect(pageContent).toContain('<ScrollDownCue')
     expect(pageContent).toContain('targetId="section-arts"')
     expect(pageContent).toContain('nextSectionId="section-master"')
@@ -108,8 +119,9 @@ describe('Homepage 3-page scroll layout & clean Master dialog guards', () => {
     expect(scrollContent).not.toContain('lineScaleX')
   })
 
-  it('mirrors the real Master chat UI without fluff copy, uses 朋友 greeting, random everyday prompts, and zero client storage', () => {
-    expect(cardContent).toContain("T(lang, '玄機大師', 'Master Xuanji')")
+  it('mirrors the real Master chat UI without fluff copy, uses 玄機 header, 朋友 greeting, random everyday prompts, and zero client storage', () => {
+    expect(cardContent).toContain("T(lang, '玄機', 'XuanJi')")
+    expect(cardContent).toContain('xj-master-emblem')
     expect(cardContent).toContain('朋友你好')
     expect(cardContent).toContain('pickRandomStarterQuestions(3)')
     expect(cardContent).toContain('GUEST_MAX_TURNS')
@@ -202,11 +214,75 @@ describe('Homepage 3-page scroll layout & clean Master dialog guards', () => {
     expect(cardContent).toContain('if (isAuthenticated && masterChat.enabled)')
     expect(cardContent).toContain('mode="inline"')
 
-    // ExpandedView inline mode uses viewport-safe oriental-sanctuary-card height so Page 3 + Footer fit in 1 viewport
+    // ExpandedView inline mode uses viewport-safe oriental-sanctuary-card height and brushed-metallic 「玄機」 title on Page 3
     expect(expandedContent).toContain("mode?: 'overlay' | 'inline'")
     expect(expandedContent).toContain("const isInline = mode === 'inline'")
     expect(expandedContent).toContain('if (isInline) return')
     expect(expandedContent).toContain('{!isInline && (')
+    expect(expandedContent).toContain("T(lang, '玄機', 'XuanJi')")
     expect(expandedContent).toContain('oriental-sanctuary-card relative w-full h-[min(520px,calc(100vh-14rem))] sm:h-[min(600px,calc(100vh-13rem))]')
+  })
+
+  it('strictly shares card titles and descriptions between Home Page 2 and /divination via DIVINATION_SERVICE_CATALOG while preserving homepage-only metadata', () => {
+    expect(pageContent).toContain("from '@/lib/divination/serviceCatalog'")
+    expect(divinationPageContent).toContain("from '@/lib/divination/serviceCatalog'")
+    expect(pageContent).toContain('DIVINATION_SERVICE_CATALOG[p.id]')
+    expect(divinationPageContent).toContain('DIVINATION_SERVICE_CATALOG')
+
+    // Regression guard: never invent divergent titles on Home Page 2
+    expect(pageContent).not.toContain('四柱八字')
+    expect(pageContent).not.toContain('六爻神課')
+    expect(pageContent).not.toContain('環境風水')
+    expect(pageContent).not.toContain('Mei Hua Yi Shu')
+    expect(pageContent).not.toContain('Feng Shui Harmony')
+
+    // Preserve homepage-only card fields that /divination cards do not have,
+    // and lock highlight tags into a single non-wrapping tidy row
+    expect(pageContent).toContain('p.tag')
+    expect(pageContent).toContain('p.highlights')
+    expect(pageContent).toContain('p.btnText')
+    expect(pageContent).toContain('flex flex-nowrap items-center gap-1 mb-6')
+    expect(pageContent).not.toContain('flex flex-wrap gap-1.5 mb-6')
+  })
+
+  it('renders Plan A Dual-Chamber PerpetualAlmanacSection with fixed desktop dimensions, integrated Daily Hexagram, and streamlined mobile view', () => {
+    const perpetualContent = fs.readFileSync(
+      path.resolve(__dirname, '../../almanac/PerpetualAlmanacSection.tsx'),
+      'utf-8',
+    )
+
+    // Fixed desktop dimensions (1120 × 620) & strictly 6-row grid (zero layout shift)
+    expect(perpetualContent).toContain('oriental-sanctuary-card')
+    expect(perpetualContent).toContain('max-w-[1120px]')
+    expect(perpetualContent).toContain('lg:h-[620px]')
+    expect(perpetualContent).toContain('grid-rows-6')
+
+    // Mobile hides left monthly calendar panel & streamlines secondary content
+    expect(perpetualContent).toContain('data-testid="almanac-left-calendar"')
+    expect(perpetualContent).toContain('hidden lg:flex lg:flex-col')
+    expect(perpetualContent).toContain('data-testid="almanac-hexagram-desktop"')
+    expect(perpetualContent).toContain('data-testid="almanac-hexagram-mobile"')
+
+    // Integrated Daily Oracle Hexagram & I Ching CTA
+    expect(perpetualContent).toContain('今日天機卦')
+    expect(perpetualContent).toContain("T(lang, '易經起卦 →', 'I Ching Oracle →')")
+    expect(perpetualContent).toContain('href="/divination/iching"')
+
+    // Core almanac features & floating Shichen popover
+    expect(perpetualContent).toContain('getPerpetualDayDetail')
+    expect(perpetualContent).toContain('getPerpetualMonthGrid')
+    expect(perpetualContent).toContain('getYearHolidayJumpOptions')
+    expect(perpetualContent).toContain('吉日查詢')
+    expect(perpetualContent).toContain('返回今天')
+    expect(perpetualContent).toContain('彭祖百忌')
+    expect(perpetualContent).toContain('吉神宜趨')
+    expect(perpetualContent).toContain('凶煞宜忌')
+    expect(perpetualContent).toContain('黃道日')
+    expect(perpetualContent).toContain('bottom-[calc(100%+8px)]')
+
+    // Strict i18n circuit breaker & no portal clutter
+    expect(perpetualContent).not.toMatch(/lang\s*===\s*['"]en['"]\s*\?/)
+    expect(perpetualContent).not.toContain('APP下載')
+    expect(perpetualContent).not.toContain('APP下载')
   })
 })

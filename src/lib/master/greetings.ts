@@ -226,8 +226,8 @@ const STATE_1_TEXT: Record<GreetingLang, string> = {
 }
 
 const STATE_1_SUGGESTIONS: Record<GreetingLang, string[]> = {
-  'zh-TW': ['玄機大師能為我做什麼？', '請為我起八字命盤', '我有疑問，請為我起一卦'],
-  en: ['What can Master Xuanji do?', 'Cast my BaZi chart', 'I have a question — cast a hexagram'],
+  'zh-TW': ['玄機能為我做什麼？', '請為我起八字命盤', '我有疑問，請為我起一卦'],
+  en: ['What can XuanJi do?', 'Cast my BaZi chart', 'I have a question — cast a hexagram'],
 }
 
 /**
@@ -369,7 +369,7 @@ function buildState2Suggestions(
   const generic1En = ['Show me my last reading', 'Review my saved reading records']
   const generic2Zh = [`${yearLabel}的運勢如何？`, `${yearLabel}有哪些關鍵機遇？`]
   const generic2En = [`How does ${yearLabel} look for me?`, `What key opportunities are in ${yearLabel}?`]
-  const generic3Zh = ['玄機大師還能為我做什麼？', '為我分析未來的行運節奏']
+  const generic3Zh = ['玄機還能為我做什麼？', '為我分析未來的行運節奏']
   const generic3En = ['What else can you do for me?', 'Analyze my future life timing rhythm']
 
   const gIdx1 = Math.floor(Math.random() * generic1Zh.length)

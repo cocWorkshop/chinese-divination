@@ -239,7 +239,7 @@ export default function MysticalLoader({
             {T(
               lang,
               '天機深邃，宗師正逐層參詳命脈氣候 — 靜候片刻，機緣即顯。',
-              'The celestial path runs deep. Master Xuanji is contemplating the chart layers — please remain peacefully present.',
+              'The celestial path runs deep. XuanJi is contemplating the chart layers — please remain peacefully present.',
             )}
           </motion.p>
         )}

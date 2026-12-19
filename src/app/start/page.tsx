@@ -198,7 +198,7 @@ function StartPageInner() {
       <div className="text-center mb-6 sm:mb-8">
         <div className="flex items-center justify-center gap-2 mb-2">
           <YinYangIcon size={28} />
-          <span className="font-serif text-xl sm:text-2xl text-gold tracking-wider">玄機 · XuanJi</span>
+          <span className="font-serif text-xl sm:text-2xl text-gold tracking-wider">中華占卜 · Chinese Divination</span>
         </div>
         <p className="text-xs uppercase tracking-[0.25em] text-foreground/50">
           {T(lang, '東方命理新用戶導引 · 本命啟蒙', 'Oriental Metaphysics Onboarding & Natal Spark')}
@@ -593,7 +593,7 @@ function StartPageInner() {
           >
             <div className="text-center mb-2">
               <span className="px-3 py-1 rounded-full bg-gold/15 border border-gold/30 text-gold text-xs font-serif uppercase tracking-widest inline-block mb-2">
-                {T(lang, '玄機三道 · 術數通關攻略', 'The Three Pillars of Xuanji')}
+                {T(lang, '中華占卜 · 術數三道攻略', 'The Three Pillars of Chinese Divination')}
               </span>
               <h2 className="text-2xl sm:text-3xl font-serif text-gold-light font-medium mb-2">
                 {T(lang, '遊戲攻略式模組導覽', 'Module Strategy & Mastery Roadmap')}
@@ -706,8 +706,8 @@ function StartPageInner() {
               <p className="text-xs text-foreground/70 leading-relaxed mb-5">
                 {T(
                   lang,
-                  '若跳過出生信息，您將無法直接使用基於個人八字生辰的「玄機大師」深度對談與專屬命盤推演。您確認現在跳過嗎？（後續可在個人資料中隨時補全）',
-                  'Skipping birth info means personalized Master Xuanji chat and natal chart analysis will be unavailable until added in your profile. Continue?'
+                  '若跳過出生信息，您將無法直接使用基於個人八字生辰的「玄機」深度對談與專屬命盤推演。您確認現在跳過嗎？（後續可在個人資料中隨時補全）',
+                  'Skipping birth info means personalized XuanJi chat and natal chart analysis will be unavailable until added in your profile. Continue?'
                 )}
               </p>
 

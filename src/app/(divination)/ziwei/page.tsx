@@ -1,40 +1,25 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Zi Wei Dou Shu (紫微斗數) - Purple Star Astrology Reading',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/ziwei',
+  title: '紫微斗數排盤 · Zi Wei Dou Shu (Purple Star Astrology)',
   description:
-    'Discover Zi Wei Dou Shu, the ancient Chinese Purple Star Astrology system. Explore your 12 life palaces, major stars, and destiny through AI-powered birth chart analysis.',
+    '中華占卜線上紫微斗數十二宮排盤：十四主星、四化飛星、三方四正與十年大限流年精析，深入解讀命格天賦、事業官祿與姻緣走勢。',
   keywords: [
-    'Zi Wei Dou Shu',
     '紫微斗數',
+    '紫微排盤',
+    '十二宮',
+    '四化飛星',
+    'Zi Wei Dou Shu',
     'Purple Star Astrology',
     'Chinese astrology',
-    'birth chart',
-    '12 palaces',
-    'star chart reading',
-    'destiny analysis',
-    'Emperor astrology',
-    'fortune telling',
-    'life path analysis',
-    'Chinese metaphysics',
+    '中華占卜',
   ],
-  openGraph: {
-    title: 'Zi Wei Dou Shu (紫微斗數) - Purple Star Astrology Reading',
-    description:
-      'Discover Zi Wei Dou Shu, the ancient Chinese Purple Star Astrology system. Explore your 12 life palaces, major stars, and destiny through AI-powered birth chart analysis.',
-    type: 'website',
-    locale: 'en_US',
-    siteName: 'Xuanji - 玄機',
-    url: '/ziwei',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Zi Wei Dou Shu (紫微斗數) - Purple Star Astrology Reading',
-    description:
-      'Discover Zi Wei Dou Shu, the ancient Chinese Purple Star Astrology. Explore 12 life palaces and major stars through AI-powered chart analysis.',
-  },
-}
+  ogImage: '/og-ziwei.png',
+  ogImageAlt: '紫微斗數排盤 | 中華占卜 Chinese Divination',
+})
 
 const faqs = [
   {
@@ -72,21 +57,18 @@ const faqJsonLd = {
   })),
 }
 
-const webAppJsonLd = {
-  '@context': 'https://schema.org',
-  '@type': 'WebApplication',
-  name: 'Xuanji Zi Wei Dou Shu Reading',
+const webAppJsonLd = buildDivinationWebAppJsonLd({
+  name: '中華占卜 · 紫微斗數排盤 (Zi Wei Dou Shu)',
+  path: '/ziwei',
   description:
     'AI-powered Zi Wei Dou Shu (Purple Star Astrology) birth chart analysis based on classical Chinese astrology.',
-  applicationCategory: 'LifestyleApplication',
-  operatingSystem: 'Web',
-  offers: {
-    '@type': 'Offer',
-    price: '0',
-    priceCurrency: 'USD',
-  },
-  url: '/divination/ziwei',
-}
+})
+
+const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+  { name: '中華占卜', path: '/' },
+  { name: '占卜大廳', path: '/divination' },
+  { name: '紫微斗數', path: '/ziwei' },
+])
 
 export default function ZiWeiLandingPage() {
   return (
@@ -99,6 +81,10 @@ export default function ZiWeiLandingPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-16 space-y-12">

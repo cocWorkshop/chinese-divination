@@ -131,7 +131,7 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
           <div className="flex items-center justify-between py-2 px-1 mb-6">
             <Link href="/" className="flex items-center gap-2 text-gold hover:opacity-80 transition-opacity">
               <YinYangIcon size={22} />
-              <span className="font-serif font-medium text-base tracking-wider">玄機 · Xuanji</span>
+              <span className="font-serif font-medium text-base tracking-wider">{T(visitorLang, '中華占卜', 'Chinese Divination')}</span>
             </Link>
             <button
               onClick={toggleTheme}
@@ -179,7 +179,7 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
                     href="/divination"
                     className="px-5 py-2.5 rounded-xl text-xs sm:text-sm font-serif font-medium bg-[#261a0b] text-[#faf8f0] dark:bg-gold dark:text-[#191205] hover:opacity-90 transition-opacity"
                   >
-                    {T(visitorLang, '前往玄機免費測算 →', 'Try Xuanji Free →')}
+                    {T(visitorLang, '前往中華占卜免費測算 →', 'Try Chinese Divination Free →')}
                   </Link>
                   <Link
                     href="/"
@@ -213,7 +213,7 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
         <div className="flex items-center justify-between py-2 px-1 mb-5 border-b border-gold/15 pb-3">
           <Link href="/" className="flex items-center gap-2 text-gold hover:opacity-80 transition-opacity">
             <YinYangIcon size={22} />
-            <span className="font-serif font-medium text-base tracking-wider">玄機 · Xuanji</span>
+            <span className="font-serif font-medium text-base tracking-wider">{T(lang, '中華占卜', 'Chinese Divination')}</span>
           </Link>
           <div className="flex items-center gap-2">
             <button
@@ -320,7 +320,7 @@ export default function PublicReadingClient({ token: initialToken }: { token?: s
         {/* Footer branding */}
         <div className="text-center mt-6 text-[var(--text-muted)] text-xs font-serif">
           <Link href="/" className="hover:text-gold transition-colors">
-            {T(lang, '玄機 · Xuanji — 古法智慧，現代傳承', 'Xuanji — Ancient Wisdom, Modern Heritage')}
+            {T(lang, '中華占卜 · Chinese Divination — 古法智慧，現代傳承', 'Chinese Divination — Ancient Wisdom, Modern Heritage')}
           </Link>
         </div>
       </div>

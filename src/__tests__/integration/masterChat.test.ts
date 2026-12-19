@@ -190,7 +190,7 @@ describe('Master System Prompt', () => {
 
   it('S14: en prompt', () => {
     const p = buildMasterSystemPrompt({ lang: 'en', currentDateTime: new Date().toISOString() })
-    expect(p).toContain('Xuanji')
+    expect(p).toContain('XuanJi')
     expect(p.length).toBeGreaterThan(500)
   })
 

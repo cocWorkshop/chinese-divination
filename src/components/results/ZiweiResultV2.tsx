@@ -761,8 +761,8 @@ export default function ZiweiResultV2({ data, isShared, rawResult, readingId, ch
               ) : streaming ? (
                 <p className="text-[var(--text-muted)] leading-relaxed">
                   {T(lang,
-                    '此段正在由玄機大師撰寫，將根據命盤結構性數據進行深度分析，請稍候片刻…',
-                    'This section is being composed by Master Xuanji based on your chart data…')}
+                    '此段正在由玄機撰寫，將根據命盤結構性數據進行深度分析，請稍候片刻…',
+                    'This section is being composed by XuanJi based on your chart data…')}
                 </p>
               ) : (
                 <span className="text-[var(--text-muted)] text-sm">

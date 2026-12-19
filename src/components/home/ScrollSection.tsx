@@ -177,9 +177,9 @@ export function useMagneticPageSnap(sectionIds: readonly string[]): void {
       const currentRect = currentEl.getBoundingClientRect()
       const availableH = window.innerHeight - NAV_HEIGHT
 
-      // If the active section is taller than the viewport (e.g. stacked cards on small screens),
+      // If the active section is taller than the viewport (e.g. Perpetual Almanac or stacked mobile cards),
       // let the user scroll natively through it until reaching its boundary.
-      if (currentRect.height > availableH + 64) {
+      if (currentRect.height > availableH + 16) {
         if (e.deltaY > 0 && currentRect.bottom > window.innerHeight + 12) return
         if (e.deltaY < 0 && currentRect.top < NAV_HEIGHT - 12) return
       }
@@ -249,7 +249,7 @@ export function useMagneticPageSnap(sectionIds: readonly string[]): void {
         const nearestIdx = findNearestIndex(sections)
         const nearestEl = sections[nearestIdx]
         const availableH = window.innerHeight - NAV_HEIGHT
-        if (nearestEl.getBoundingClientRect().height > availableH + 64) return
+        if (nearestEl.getBoundingClientRect().height > availableH + 16) return
 
         const targetY = getCenteredSectionScrollTop(nearestEl)
         const distance = Math.abs(window.scrollY - targetY)
@@ -343,6 +343,8 @@ export function ScrollDownCue({ targetId, ariaLabel }: ScrollDownCueProps) {
 export interface ScrollSectionProps {
   id: string
   maxWidthClass?: string
+  /** Slightly tighter top/bottom padding for dense full-viewport modules like the Perpetual Almanac. */
+  compactPadding?: boolean
   nextSectionId?: string
   nextSectionAriaLabel?: string
   /** Optional edge-to-edge footer docked cleanly inside the bottom of the final section (adds zero extra page height). */
@@ -356,6 +358,7 @@ export interface ScrollSectionProps {
 export function ScrollSection({
   id,
   maxWidthClass = 'max-w-5xl',
+  compactPadding = false,
   nextSectionId,
   nextSectionAriaLabel,
   footer,
@@ -399,11 +402,15 @@ export function ScrollSection({
     )
   }
 
+  const paddingClass = compactPadding
+    ? 'pt-5 pb-12 sm:pt-6 sm:pb-14'
+    : 'pt-10 pb-14 sm:pt-12 sm:pb-16'
+
   return (
     <section
       id={id}
       ref={sectionRef}
-      className={`relative min-h-[calc(100vh-4rem)] flex flex-col justify-center pt-10 pb-14 sm:pt-12 sm:pb-16 px-4 ${maxWidthClass} mx-auto scroll-mt-16`}
+      className={`relative min-h-[calc(100vh-4rem)] flex flex-col justify-center ${paddingClass} px-4 ${maxWidthClass} mx-auto scroll-mt-16`}
     >
       <motion.div
         style={prefersReducedMotion ? undefined : { y, opacity, scale }}

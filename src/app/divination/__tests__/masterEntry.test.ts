@@ -8,18 +8,18 @@ import {
 describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3)', () => {
   it('should return correct localized strings for Traditional Chinese', () => {
     const config = getMasterEntryConfig('zh-TW')
-    expect(config.title).toContain('玄機大師')
-    expect(config.role).toContain('命理總顧問')
+    expect(config.title).toBe('玄機')
+    expect(config.role).toContain('命理顧問')
     expect(config.description).toBeDefined()
-    expect(config.ctaButton).toBeDefined()
+    expect(config.ctaButton).toBe('請教')
   })
 
   it('should return correct localized strings for English', () => {
     const config = getMasterEntryConfig('en')
-    expect(config.title).toContain('Master Xuanji')
+    expect(config.title).toBe('XuanJi')
     expect(config.role).toContain('Destiny Consultant')
     expect(config.description).toBeDefined()
-    expect(config.ctaButton).toBeDefined()
+    expect(config.ctaButton).toBe('Ask')
   })
 
   it('should provide 8 localized quick prompt chips with themes (2*4 mobile, 4*2 desktop)', () => {
@@ -145,9 +145,10 @@ describe('Master Xuanji Entry Configuration and Logic (Issue #147 & Refactor C-3
     // Domain-based subtle themes must be mapped
     expect(cardContent).toContain('PROMPT_THEMES')
 
-    // Must feature the clean command bar input with 請教大師 (no arrow)
+    // Must feature the clean command bar input with 請教 (no Master suffix, no arrow)
     expect(cardContent).toContain('<input')
-    expect(cardContent).toContain("T(lang, '請教大師', 'Ask Master')")
+    expect(cardContent).toContain("T(lang, '請教', 'Ask')")
+    expect(cardContent).not.toContain('請教大師')
     expect(cardContent).not.toContain('向大師提問')
     // User explicitly requested removing '正統術數', '自選起盤', and any top divider line above oracle cards
     expect(pageContent).not.toContain('正統術數')

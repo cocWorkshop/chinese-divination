@@ -283,8 +283,8 @@ export function generateInviteCopy(params: {
   const total = params.shareBonus + params.registerBonus
   return T(
     lang,
-    `邀你體驗「玄機」— 融合傳統八字、紫微、六爻與當代精算的東方命理空間。\n透過專屬邀請連結註冊，立即獲得 ${total} 點永久機緣（註冊禮 ${params.registerBonus} + 好友加贈 ${params.shareBonus}）：\n${params.shareUrl}`,
-    `Try Xuanji — classical Chinese BaZi, Zi Wei, and I Ching divination crafted for modern clarity.\nRegister via my invite link to receive ${total} permanent Karma (${params.registerBonus} welcome + ${params.shareBonus} referral bonus):\n${params.shareUrl}`,
+    `邀你體驗「中華占卜」— 融合傳統八字、紫微、六爻與當代精算的東方命理空間。\n透過專屬邀請連結註冊，立即獲得 ${total} 點永久機緣（註冊禮 ${params.registerBonus} + 好友加贈 ${params.shareBonus}）：\n${params.shareUrl}`,
+    `Try Chinese Divination — classical Chinese BaZi, Zi Wei, and I Ching divination crafted for modern clarity.\nRegister via my invite link to receive ${total} permanent Karma (${params.registerBonus} welcome + ${params.shareBonus} referral bonus):\n${params.shareUrl}`,
   )
 }
 
@@ -313,7 +313,7 @@ export function buildXShareUrl(params: {
  */
 export function generateSocialCopy(platform: SocialPlatform, params: ShareCopyParams): string {
   const lang = params.lang || 'zh-TW'
-  const title = T(lang, `【玄機靈籤 · ${params.typeZh}】`, `【Xuanji Oracle · ${params.typeEn}】`)
+  const title = T(lang, `【中華占卜 · ${params.typeZh}】`, `【Chinese Divination · ${params.typeEn}】`)
   const motto = params.motto ? `✦ ${params.motto}` : ''
   const subject = params.subjectName ? T(lang, `命主：${params.subjectName}`, `Subject: ${params.subjectName}`) : ''
   const snippet = params.summary ? `「${params.summary.slice(0, 70)}${params.summary.length > 70 ? '...' : ''}」` : ''
@@ -346,12 +346,12 @@ export function generateSocialCopy(platform: SocialPlatform, params: ShareCopyPa
         `${title}${motto ? ` ${motto}` : ''}`,
         snippet,
         params.shareUrl,
-        T(lang, '#玄機 #Xuanji #命理', '#Xuanji #ChineseDivination #Astrology'),
+        T(lang, '#中華占卜 #ChineseDivination #命理', '#ChineseDivination #BaZi #Astrology'),
       ].filter(Boolean).join('\n')
 
     case 'wechat_moments':
       return [
-        T(lang, `【玄機 · 專屬命理籤卡】`, `【Xuanji · Fortune Poster】`),
+        T(lang, `【中華占卜 · 專屬命理籤卡】`, `【Chinese Divination · Fortune Poster】`),
         `${params.typeZh}推演：${params.motto}`,
         subject ? `👤 ${subject}` : '',
         snippet,
@@ -359,15 +359,15 @@ export function generateSocialCopy(platform: SocialPlatform, params: ShareCopyPa
         T(lang, '📜 掃描海報二維碼或點擊連結親解 👇', '📜 Scan poster QR or tap link below 👇'),
         params.shareUrl,
         '',
-        '#玄機 #東方命理 #易經八字 #每日靈籤',
+        '#中華占卜 #東方命理 #易經八字 #每日靈籤',
       ].filter(Boolean).join('\n')
 
     case 'wechat_chat':
       return [
-        T(lang, `【玄機靈籤】${params.typeZh}：${params.motto}`, `【Xuanji】${params.typeEn}: ${params.motto}`),
+        T(lang, `【中華占卜】${params.typeZh}：${params.motto}`, `【Chinese Divination】${params.typeEn}: ${params.motto}`),
         subject ? `(${subject})` : '',
         snippet,
-        T(lang, '這是我在玄機推演的命理解讀，點此親解：', 'Here is my divination reading from Xuanji:'),
+        T(lang, '這是我在中華占卜推演的命理解讀，點此親解：', 'Here is my divination reading from Chinese Divination:'),
         params.shareUrl,
       ].filter(Boolean).join('\n')
 
@@ -382,18 +382,18 @@ export function generateSocialCopy(platform: SocialPlatform, params: ShareCopyPa
         T(lang, '🔗 完整推演報告請見個人簡介連結或：', '🔗 Full chart & reading:'),
         params.shareUrl,
         '.',
-        '#玄機 #Xuanji #ChineseDivination #八字 #命理 #易經 #紫微斗數 #東方美學 #FortuneTelling #Horoscope',
+        '#中華占卜 #ChineseDivination #八字 #命理 #易經 #紫微斗數 #東方美學 #FortuneTelling #Horoscope',
       ].filter(Boolean).join('\n')
 
     case 'tiktok':
       return [
-        T(lang, `【玄機東方命理】${params.typeZh}推演：${params.motto} ✦`, `【Xuanji】${params.typeEn}: ${params.motto} ✦`),
+        T(lang, `【中華占卜】${params.typeZh}推演：${params.motto} ✦`, `【Chinese Divination】${params.typeEn}: ${params.motto} ✦`),
         snippet,
         '',
         T(lang, '👉 點擊連結測算你的專屬命盤：', '👉 Decode your fate chart here:'),
         params.shareUrl,
         '',
-        '#玄機 #命理 #八字算命 #紫微斗數 #國學智慧 #占卜 #命運',
+        '#中華占卜 #命理 #八字算命 #紫微斗數 #國學智慧 #占卜 #命運',
       ].filter(Boolean).join('\n')
 
     case 'general':

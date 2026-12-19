@@ -163,8 +163,8 @@ export const REALM_TIERS: RealmTierInfo[] = [
     minXp: 800,
     maxXp: 1600,
     description: {
-      zh: '星度推移、奇门演局洞若观火，与玄机大师意气相通，见微知著。',
-      'zh-TW': '星度推移、奇門演局洞若觀火，與玄機大師意氣相通，見微知著。',
+      zh: '星度推移、奇门演局洞若观火，与玄机意气相通，见微知著。',
+      'zh-TW': '星度推移、奇門演局洞若觀火，與玄機意氣相通，見微知著。',
       en: 'Observing celestial orbits and strategic charts with crystal clarity, perceiving the faint origins of all outcomes.',
     },
     quote: {
@@ -258,9 +258,9 @@ export function checkAchievements(stats: GrowthStats, currentTier: number): Achi
       icon: '師',
       name: { zh: '大匠知音', 'zh-TW': '大匠知音', en: 'Master Confidant' },
       description: {
-        zh: '与玄机大师探讨请益累计达 10 轮',
-        'zh-TW': '與玄機大師探討請益累計達 10 輪',
-        en: 'Converse with Master Xuanji for at least 10 turns',
+        zh: '与玄机探讨请益累计达 10 轮',
+        'zh-TW': '與玄機探討請益累計達 10 輪',
+        en: 'Converse with XuanJi for at least 10 turns',
       },
       unlocked: masterCount >= 10,
       currentVal: masterCount,

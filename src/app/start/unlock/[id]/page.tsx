@@ -148,7 +148,7 @@ export default function StartUnlockPage() {
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            placeholder="玄機大師可以這樣稱呼您"
+            placeholder="玄機可以這樣稱呼您"
             className={inputCls}
             style={inputStyle}
           />
@@ -169,7 +169,7 @@ export default function StartUnlockPage() {
 
           <p className="text-[11px] text-center leading-relaxed" style={{ color: 'var(--text-muted)' }}>
             完成註冊即享 <span style={{ color: 'var(--gold)' }}>50 機緣</span>，
-            可解讀完整命盤與多次玄機大師對話
+            可解讀完整命盤與多次玄機對話
           </p>
         </motion.form>
       </div>

@@ -195,7 +195,7 @@ describe('Unified Modern Oriental Sanctuary Reading Results Guard', () => {
 
     expect(prompt).not.toContain('連貫上下文解盤')
     expect(prompt).not.toContain('#{idx + 1}')
-    expect(prompt).toContain("T(lang, '玄機大師', 'Master Xuanji')")
+    expect(prompt).toContain("T(lang, '玄機', 'XuanJi')")
     expect(prompt).toContain("T(lang, '展開', 'Expand')")
     expect(prompt).not.toContain('向玄機大師追問')
     expect(prompt).not.toContain('展開對話')

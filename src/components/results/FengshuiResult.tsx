@@ -367,7 +367,7 @@ export default function FengshuiResult({ data, isShared, rawResult, readingId, c
               {hasContent ? (
                 <ReactMarkdown remarkPlugins={[remarkGfm]}>{content}</ReactMarkdown>
               ) : streaming ? (
-                <p className="text-[var(--text-muted)] leading-relaxed">{T(lang, '此段正在由玄機大師撰寫，請稍候片刻…', 'Being composed by Master Xuanji…')}</p>
+                <p className="text-[var(--text-muted)] leading-relaxed">{T(lang, '此段正在由玄機撰寫，請稍候片刻…', 'Being composed by XuanJi…')}</p>
               ) : (
                 <span className="text-[var(--text-muted)] text-sm">{T(lang, '暫無內容', 'No content')}</span>
               )}

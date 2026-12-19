@@ -222,7 +222,7 @@ function SubscribeContent() {
                 <ul className="space-y-2.5 mb-6 flex-1">
                   <li className="flex items-baseline gap-2 text-xs font-serif text-foreground/85 leading-relaxed">
                     <span className="text-gold shrink-0">·</span>
-                    <span>{T(lang, '全站七派術數與玄機大師通用', 'Works across all 7 arts & Master Xuanji')}</span>
+                    <span>{T(lang, '全站七派術數與玄機通用', 'Works across all 7 arts & XuanJi')}</span>
                   </li>
                   <li className="flex items-baseline gap-2 text-xs font-serif text-foreground/60 leading-relaxed">
                     <span className="text-gold/70 shrink-0">≈</span>

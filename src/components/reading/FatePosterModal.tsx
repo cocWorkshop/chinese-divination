@@ -376,7 +376,7 @@ export default function FatePosterModal({
       ctx.textBaseline = 'alphabetic'
       ctx.fillStyle = gold
       ctx.font = '500 30px "Noto Serif TC", "Noto Serif SC", serif'
-      ctx.fillText('玄機 · XuanJi', 228, footCenterY - 8)
+      ctx.fillText('中華占卜 · chinese-divination.com', 228, footCenterY - 8)
       ctx.fillStyle = textMuted
       ctx.font = '22px sans-serif'
       ctx.fillText(
@@ -477,7 +477,7 @@ export default function FatePosterModal({
       )
 
       const success = await triggerNativeShare({
-        title: T(lang, `【玄機靈籤】${info.zh}推演`, `【Xuanji Oracle】${info.en}`),
+        title: T(lang, `【中華占卜】${info.zh}推演`, `【Chinese Divination】${info.en}`),
         text: `${info.motto}\n${cleanSummary}`,
         url: urlToShare,
         files: [file],
@@ -501,7 +501,7 @@ export default function FatePosterModal({
   ) => {
     const urlToShare = await ensurePublicShareUrl()
     const targetUrl = buildUrl({
-      title: T(lang, `【玄機靈籤 · ${info.zh}】`, `【Xuanji Oracle · ${info.en}】`),
+      title: T(lang, `【中華占卜 · ${info.zh}】`, `【Chinese Divination · ${info.en}】`),
       motto: info.motto,
       url: urlToShare,
     })
@@ -579,7 +579,7 @@ export default function FatePosterModal({
       labelEn: 'X',
       onClick: () => {
         void handleDirectUrlShare(
-          (args) => buildXShareUrl({ ...args, hashtags: ['Xuanji', 'ChineseDivination'] }),
+          (args) => buildXShareUrl({ ...args, hashtags: ['ChineseDivination', '中華占卜'] }),
           'X',
           'X',
         )
@@ -692,7 +692,7 @@ export default function FatePosterModal({
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={previewDataUrl}
-                  alt="Xuanji Fate Poster"
+                  alt="Chinese Divination Fate Poster"
                   className="w-full h-full object-contain select-none"
                 />
               ) : (
@@ -828,7 +828,7 @@ export default function FatePosterModal({
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
               src={previewDataUrl}
-              alt="Xuanji Fate Poster Preview"
+              alt="Chinese Divination Fate Poster Preview"
               className="max-h-[82vh] w-auto rounded-xl border border-gold/30 shadow-2xl"
             />
           </div>

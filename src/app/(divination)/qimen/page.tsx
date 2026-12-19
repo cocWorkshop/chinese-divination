@@ -1,41 +1,25 @@
 import type { Metadata } from 'next'
 import Link from 'next/link'
+import { buildBreadcrumbJsonLd, buildDivinationWebAppJsonLd, buildPageMetadata } from '@/lib/seo'
 
-export const metadata: Metadata = {
-  title: 'Qi Men Dun Jia (奇門遁甲) - Strategic Divination & Timing',
+export const metadata: Metadata = buildPageMetadata({
+  path: '/qimen',
+  title: '奇門遁甲排盤 · Qi Men Dun Jia (時空運籌與擇吉)',
   description:
-    'Explore Qi Men Dun Jia, the ancient Chinese art of strategic timing. Master the 9 palaces, 8 doors, and 3 wonders for business, travel, and life decisions.',
+    '中華占卜線上奇門遁甲排盤：九宮八卦、八門九星八神與三奇六儀全盤推演，洞察商戰決策、出行擇吉與方位吉凶時機。',
   keywords: [
-    'Qi Men Dun Jia',
     '奇門遁甲',
-    'Chinese divination',
+    '奇門排盤',
+    '九宮八卦',
+    '三奇六儀',
+    'Qi Men Dun Jia',
     'strategic timing',
-    '9 palaces',
-    '8 doors',
-    '8 gods',
-    '3 wonders',
-    '6 Yi',
-    'Zhuge Liang strategy',
-    'Chinese metaphysics',
-    'timing chart',
-    'feng shui',
-    'business divination',
-    'ancient Chinese wisdom',
+    'Chinese divination',
+    '中華占卜',
   ],
-  openGraph: {
-    title: 'Qi Men Dun Jia (奇門遁甲) - Strategic Divination & Timing',
-    description:
-      'Explore Qi Men Dun Jia, the ancient Chinese art of strategic timing. Master the 9 palaces, 8 doors, and 3 wonders for business, travel, and life decisions.',
-    type: 'website',
-    locale: 'en_US',
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Qi Men Dun Jia (奇門遁甲) - Strategic Divination & Timing',
-    description:
-      'Explore Qi Men Dun Jia, the ancient Chinese art of strategic timing. Master the 9 palaces, 8 doors, and 3 wonders for business, travel, and life decisions.',
-  },
-}
+  ogImage: '/og-qimen.png',
+  ogImageAlt: '奇門遁甲排盤 | 中華占卜 Chinese Divination',
+})
 
 const faqs = [
   {
@@ -74,20 +58,18 @@ export default function QimenPage() {
     })),
   }
 
-  const webAppJsonLd = {
-    '@context': 'https://schema.org',
-    '@type': 'WebApplication',
-    name: 'Qi Men Dun Jia Divination',
+  const webAppJsonLd = buildDivinationWebAppJsonLd({
+    name: '中華占卜 · 奇門遁甲 (Qi Men Dun Jia)',
+    path: '/qimen',
     description:
       'Interactive Qi Men Dun Jia strategic timing and divination tool based on ancient Chinese metaphysics.',
-    applicationCategory: 'LifestyleApplication',
-    operatingSystem: 'Web',
-    offers: {
-      '@type': 'Offer',
-      price: '0',
-      priceCurrency: 'USD',
-    },
-  }
+  })
+
+  const breadcrumbJsonLd = buildBreadcrumbJsonLd([
+    { name: '中華占卜', path: '/' },
+    { name: '占卜大廳', path: '/divination' },
+    { name: '奇門遁甲', path: '/qimen' },
+  ])
 
   return (
     <div className="flex-1">
@@ -99,6 +81,10 @@ export default function QimenPage() {
       <script
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(webAppJsonLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbJsonLd) }}
       />
 
       <div className="max-w-4xl mx-auto px-4 py-16">

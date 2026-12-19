@@ -20,14 +20,14 @@ export function getFeedbackPromptContent(
   if (isEn) {
     let message = 'This reading took longer than usual to synthesize. Was this response helpful?'
     if (reason === 'timeout') {
-      message = 'Master Xuanji experienced a timeout or delay. We apologize. How was your experience?'
+      message = 'XuanJi experienced a timeout or delay. We apologize. How was your experience?'
     } else if (reason === 'milestone') {
-      message = 'You have had an in-depth consultation with Master Xuanji. How satisfied are you with the insights?'
+      message = 'You have had an in-depth consultation with XuanJi. How satisfied are you with the insights?'
     }
 
     return {
       message,
-      thankYouMessage: 'Thank you! Master Xuanji noted your feedback.',
+      thankYouMessage: 'Thank you! XuanJi noted your feedback.',
       options: [
         { id: 'helpful', label: 'Helpful', rating: 5, icon: '👍' },
         { id: 'slow', label: 'Too slow', rating: 3, icon: '⏳' },
@@ -38,14 +38,14 @@ export function getFeedbackPromptContent(
 
   let message = '本次推演耗時較長，感謝您的耐心等候。這則解答是否對您有啟發？'
   if (reason === 'timeout') {
-    message = '玄機大師推演遇到了超時延遲，向您致歉。請問您此刻體驗如何？'
+    message = '玄機推演遇到了超時延遲，向您致歉。請問您此刻體驗如何？'
   } else if (reason === 'milestone') {
-    message = '您已與玄機大師深入交流多輪，請問目前的解答是否滿意？'
+    message = '您已與玄機深入交流多輪，請問目前的解答是否滿意？'
   }
 
   return {
     message,
-    thankYouMessage: '感謝反饋，玄機大師已悉知，將持續精進！',
+    thankYouMessage: '感謝反饋，玄機已悉知，將持續精進！',
     options: [
       { id: 'helpful', label: '很有啟發', rating: 5, icon: '👍' },
       { id: 'slow', label: '推演偏慢', rating: 3, icon: '⏳' },

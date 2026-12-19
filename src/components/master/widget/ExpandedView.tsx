@@ -21,7 +21,7 @@ import { renderGreeting } from '@/lib/master/greetings'
 import { withCtaNonce } from '@/lib/master/ctaNav'
 import MessageBubble from './MessageBubble'
 import type { GateIntent } from './CollapsedBar'
-import { MasterXuanIcon, PlusIcon, CloseIcon, CopyIcon } from '@/components/DivinationIcons'
+import { PlusIcon, CloseIcon, CopyIcon } from '@/components/DivinationIcons'
 import { copyToClipboard, formatMessagesForCopy } from './chatCopy'
 import { MasterWelcomeBoard } from './MasterWelcomeBoard'
 import { T } from '@/lib/i18n'
@@ -434,7 +434,7 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
           }
           role={isInline || isWorkspace ? 'region' : 'dialog'}
           aria-modal={isInline || isWorkspace ? undefined : true}
-          aria-label={T(lang, '玄機大師對話', 'Master Xuanji chat')}
+          aria-label={T(lang, '玄機對話', 'XuanJi chat')}
         >
           {!isInline && (
             <div className="absolute inset-0" style={{ backgroundColor: 'var(--bg-primary)', opacity: 0.98 }} />
@@ -446,7 +446,9 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
             style={{ borderBottom: '1px solid var(--card-border)' }}
           >
             <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0 shrink">
-              <MasterXuanIcon size={22} className="shrink-0" />
+              <h2 className="xj-master-emblem font-serif font-medium text-lg tracking-[0.14em] leading-none select-none whitespace-nowrap shrink-0">
+                {T(lang, '玄機', 'XuanJi')}
+              </h2>
               <button
                 ref={memoryTriggerRef}
                 type="button"
@@ -464,7 +466,7 @@ export default function ExpandedView({ needsMemoryGate, gateVisible, onRequestGa
                 }`}
                 title={
                   loading
-                    ? T(lang, '玄機大師推演中 · 點擊調整記憶設定', 'Master responding · Click for memory settings')
+                    ? T(lang, '玄機推演中 · 點擊調整記憶設定', 'XuanJi responding · Click for memory settings')
                     : T(lang, '大師記憶設定', 'Master memory settings')
                 }
                 aria-label={T(lang, '大師記憶設定', 'Master memory settings')}

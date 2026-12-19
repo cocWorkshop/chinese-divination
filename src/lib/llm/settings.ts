@@ -43,6 +43,8 @@ const DEFAULT_MASTER_MODEL = 'openai/gpt-4o'
 // Master background tasks (summarization / portrait extraction) default to a
 // cheap, fast model — these are infrastructure calls, not user-facing answers.
 const DEFAULT_MASTER_BACKGROUND_MODEL = 'openai/gpt-4o-mini'
+const DEFAULT_MASTER_EMBEDDING_MODEL = 'openai/text-embedding-3-small'
+const DEFAULT_MASTER_CONTEXT_BUDGET_TOKENS = 36_000
 const DEFAULT_MAX_TOKENS = 8192
 // Master background tasks (summary / portrait extraction) emit short outputs;
 // a small default keeps them cheap/fast. Admin can override per-function.
@@ -62,9 +64,11 @@ const DEFAULT_MASTER_BACKGROUND_REASONING: ReasoningEffort = 'off'
 const SETTING_KEYS = [
   'model1Name',
   'chatModelName',
-  // Per-function master models: main answer vs. background tasks.
+  // Per-function master models: main answer vs. background tasks vs. embeddings.
   'masterModelName',
   'masterBackgroundModelName',
+  'masterEmbeddingModelName',
+  'masterContextBudgetTokens',
   // Legacy key kept as a fallback for masterBackground (was the portrait model).
   'portraitModelName',
   // Per-function reasoning effort.
@@ -272,10 +276,34 @@ export async function resolveLLMConfig(opts: ResolveOptions): Promise<LLMConfig>
   }
 }
 
+export async function resolveEmbeddingModel(
+  settingsMap?: Record<string, string | undefined>,
+): Promise<string> {
+  const map = settingsMap ?? (await loadLLMSettings())
+  return (
+    firstSet(map.masterEmbeddingModelName, process.env.MASTER_EMBEDDING_MODEL) ??
+    DEFAULT_MASTER_EMBEDDING_MODEL
+  )
+}
+
+export async function resolveMasterContextBudget(
+  settingsMap?: Record<string, string | undefined>,
+): Promise<number> {
+  const map = settingsMap ?? (await loadLLMSettings())
+  const resolved = parseIntOrDefault(
+    firstSet(map.masterContextBudgetTokens, process.env.MASTER_CONTEXT_BUDGET_TOKENS),
+    DEFAULT_MASTER_CONTEXT_BUDGET_TOKENS,
+  )
+  // Clamp to a sensible operational band (12K .. 240K tokens)
+  return Math.max(12_000, Math.min(240_000, resolved))
+}
+
 export const LLM_DEFAULTS = {
   MODEL: DEFAULT_MODEL,
   MASTER_MODEL: DEFAULT_MASTER_MODEL,
   MASTER_BACKGROUND_MODEL: DEFAULT_MASTER_BACKGROUND_MODEL,
+  MASTER_EMBEDDING_MODEL: DEFAULT_MASTER_EMBEDDING_MODEL,
+  MASTER_CONTEXT_BUDGET_TOKENS: DEFAULT_MASTER_CONTEXT_BUDGET_TOKENS,
   MAX_TOKENS: DEFAULT_MAX_TOKENS,
   TIMEOUT_SECONDS: DEFAULT_TIMEOUT_SECONDS,
   DIVINATION_REASONING: DEFAULT_DIVINATION_REASONING,
